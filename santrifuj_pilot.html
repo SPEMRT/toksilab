@@ -172,7 +172,8 @@ const fmt=(n,d=0)=>Number(n).toLocaleString('tr-TR',{minimumFractionDigits:d,max
 const mmss=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const SPEED=20,DEV_MAX=15000;
 const ROTORS={ang:{n:'Açılı rotor · 12 × 5 mL',max:5000,N:12,tol:.5},mic:{n:'Mikrotüp rotoru · 24 × 1,5/2 mL',max:14000,N:24,tol:.15},buc:{n:'Kovalı rotor · 4 kova × 4 × 15 mL',max:4500,N:16,tol:.5}};
-const ROTSIRA=['buc','mic','ang'];
+/* derslerde kullanılan iki rotor: kovalı ↔ mikrotüp (açılı rotor tanımlı ama takılamıyor) */
+const ROTSIRA=['buc','mic'];
 const PROGS=[{rpm:3000,sec:300},{rpm:13000,sec:600},{rpm:1500,sec:900}];
 const SETS={
  bos:{n:'Numune yok',rotor:'buc',intro:'Rafta numune yok. Kontroller panelinin altındaki <b>Numune seç</b> ile bir numune seti getir.',tubes:()=>[],bal:[]},
@@ -189,7 +190,7 @@ const PARTS=[['lid','Kapak (kilitli)','Rotor dönerken kilitlenir; rotor tamamen
  ['lcd','Ekran','P: program numarası · rpm: hız · dk:sn: süre. Çalışırken anlık hız ve kalan süre görünür.'],
  ['keys','Tuşlar','PROG hazır programı seçer · RCF (bu laboratuvarda kullanmıyoruz) · SELECT hız/süre alanını seçer · START/STOP başlatır ya da durdurur.'],
  ['knob','Ayar düğmesi','SELECT ile seçili alanı (hız ya da süre) değiştirir: sağa çevirince artar, sola çevirince azalır.'],
- ['rotor','Rotor','Açılı rotor 12 × 5 mL (en fazla 5000 rpm), mikrotüp rotoru 24 × 1,5/2 mL (en fazla 14000 rpm) ya da kovalı rotor 4 × 4 × 15 mL (en fazla 4500 rpm; kovalar dönerken yatay açılır). Tüpler karşılıklı ve eşit ağırlıkta dizilir.'],
+ ['rotor','Rotor','Kovalı rotor 4 × 4 × 15 mL (en fazla 4500 rpm; kovalar dönerken yatay açılır) ya da mikrotüp rotoru 24 × 1,5/2 mL (en fazla 14000 rpm). Tüpler karşılıklı ve eşit ağırlıkta dizilir.'],
  ['hub','Rotor somunu (mil)','Rotoru motor miline sabitler. Rotoru taktıktan sonra somunun sıkıldığından emin olunur.'],
  ['bowl','Rotor haznesi','Tüp kırılırsa dökülen sıvıyı tutar. Temiz ve kuru tutulur; çalışmadan önce içinde yabancı cisim olmamalı.']];
 const INFO=Object.fromEntries(PARTS.map(p=>[p[0],[p[1],p[2]]]));
@@ -468,21 +469,21 @@ function steps(){if(S.task==='parts'){let cur=false;return PARTS.map(p=>{const d
  return L.map(([t,d])=>{let st=d?'done':'todo';if(!d&&!cur){st='cur';cur=true}return {t,st}})}
 /* ---------- eylemler ---------- */
 function checkRotor(){S.f.rotor=S.f.opened&&S.rotor===SETS[S.set].rotor}
-function rotorHint(){const need=SETS[S.set].rotor;if(S.rotor!==need)say(need==='buc'?'<b>Rotoru değiştir!</b> 15 mL Falkon tüpleri açılı rotora da mikrotüp rotoruna da sığmaz. Rotor boşken <b>Rotoru değiştir</b> ile <b>kovalı rotoru</b> tak.':need==='mic'?'<b>Dikkat: rotoru değiştirmen gerekiyor!</b> Takılı olan 12 × 5 mL açılı rotor; mikrotüpler bu rotora uymaz. Rotor boşken <b>Rotoru değiştir</b> ile mikrotüp rotorunu tak.':'<b>Rotoru değiştir!</b> Takılı olan mikrotüp rotoru; 5 mL tüpler bu rotora sığmaz. 12 × 5 mL açılı rotoru tak.');return S.rotor!==need}
+function rotorHint(){const need=SETS[S.set].rotor;if(S.rotor!==need)say(need==='buc'?'<b>Rotoru değiştir!</b> 15 mL Falkon tüpleri mikrotüp rotoruna sığmaz. Rotor boşken <b>Rotoru değiştir</b> ile <b>kovalı rotoru</b> tak.':need==='mic'?'<b>Dikkat: rotoru değiştirmen gerekiyor!</b> Takılı olan kovalı rotor; mikrotüpler bu rotora uymaz. Rotor boşken <b>Rotoru değiştir</b> ile mikrotüp rotorunu tak.':'<b>Rotoru değiştir!</b> Takılı olan mikrotüp rotoru; 5 mL tüpler bu rotora sığmaz. Kovalı rotoru tak.');return S.rotor!==need}
 function toggleLid(){if(S.mode!=='use')return;if(S.cur>0||S.phase!=='idle'){say('<b>Kapak kilitli.</b> Rotor dönerken kapak açılmaz; tamamen durmasını bekle.');return}
  S.lid=S.lid==='open'?'closed':'open';S.msg=null;
  if(S.lid==='open'){S.f.opened=true;checkRotor();if(S.result&&!S.f.done){S.f.done=true;showResult()}else if(!rotorHint()&&!S.f.placed)say(`Kapak açık ve doğru rotor takılı (${R().n}). Raftan bir tüpe dokun, sonra rotorda bir yuvaya dokun. Tüpler <b>karşılıklı</b> ve eşit ağırlıkta olmalı.`)}
  else{if(S.f.placed)S.f.closed=true;say(S.f.placed?`Kapak kapalı. Şimdi hızı (rpm) ve süreyi ayarla: cihazdaki tuşlarla ya da sağdaki panelden. Bu rotor en fazla <b>${fmt(R().max)} rpm</b> çıkar.`:'Kapak kapalı ama yerleşim tamamlanmadı.')}
  render()}
-function changeRotor(){if(S.phase!=='idle'||S.lid!=='open'){say('Rotoru değiştirmek için kapak açık ve cihaz durmuş olmalı.');return}if(nPlaced()){say('Önce rotordaki bütün tüpleri çıkar.');return}
+function changeRotor(){if(S.phase!=='idle'||S.lid!=='open'){kn('Rotor değişmedi: kapak açık ve cihaz durmuş olmalı.');say('Rotoru değiştirmek için kapak açık ve cihaz durmuş olmalı.');return}if(nPlaced()){kn('Rotor değişmedi: rotorda tüp var.');say('Önce rotordaki bütün tüpleri çıkar.');return}
  S.rotor=ROTSIRA[(ROTSIRA.indexOf(S.rotor)+1)%ROTSIRA.length];S.slots=Array(R().N).fill(null);S.tray.forEach(t=>t.where=null);
  say(`${R().n} takıldı. Rotorun milde tam oturduğunu ve somununun sıkıldığını kontrol ettin. Bu rotor en fazla <b>${fmt(R().max)} rpm</b> çıkar.${S.rotor===SETS[S.set].rotor?'':' Ama bu görev için doğru rotor değil!'}`);render()}
 function pickTube(id){if(S.mode!=='use')return;{const kp=$('#kpop');if(kp)kp.hidden=true}const t=S.tray.find(x=>x.id===id);if(t.where!=null){slot(t.where);return}S.sel=S.sel===id?null:id;if(S.lid!=='open'&&S.sel)say('Tüpü yerleştirmek için önce <b>kapağı aç</b>.');else if(S.sel)say(`<b>${t.n}</b> seçildi (${fmt(t.m,2)} g). Şimdi rotorda bir yuvaya dokun.`);render()}
 function vent(id){const t=S.tray.find(x=>x.id===id);t.vent=true;say(`<b>${t.id}</b>: kapağı çeker ocakta yavaşça açtın, <i>pıss</i> diye basınç çıktı ve kapağı sıkıca kapattın. Organik çözücü buharı tüpte basınç yapar; gazı alınmayan tüp santrifüjde sızdırabilir ya da kapağı fırlayabilir.`);render()}
-function slot(k){if(S.mode!=='use')return;if(S.lid!=='open'){say('Kapak kapalıyken rotora tüp koyamazsın.');return}if(S.cur>0)return;const t=S.slots[k];
+function slot(k){if(S.mode!=='use')return;if(S.lid!=='open'){kn('Kapak kapalı: rotora tüp konamıyor.');say('Kapak kapalıyken rotora tüp koyamazsın.');return}if(S.cur>0)return;const t=S.slots[k];
  if(t){S.slots[k]=null;t.where=null;S.sel=null;checkPlaced();say(`${t.n} rotordan alındı.`);render();return}
- if(!S.sel){say('Önce raftan bir tüp seç.');return}const tube=S.tray.find(x=>x.id===S.sel);
-if(!fits(tube)){if(KDL)KDL.uymaz++;say((tube.kind==='fal'||tube.kind==='wf')?'<b>Falkon tüpü bu rotora sığmaz.</b> 15 mL tüpler <b>kovalı rotora</b> konur; rotoru değiştir.':S.rotor==='buc'?'<b>Bu tüp kovalı rotorun Falkon adaptörüne uymaz.</b> Tüp tipine uygun rotoru tak.':tube.kind==='epp'||tube.kind==='wm'?'<b>Mikrotüp bu rotora uymaz!</b> 5 mL yuvalarda mikrotüp boşta kalır ve santrifüjde kırılır. Rotoru <b>mikrotüp rotoruyla değiştir</b>.':'<b>Bu tüp mikrotüp yuvasına sığmaz.</b> 5 mL tüpler için açılı rotoru tak.');return}
+ if(!S.sel){kn('Elinde tüp yok: önce raftan bir tüpe dokun.');say('Önce raftan bir tüp seç.');return}const tube=S.tray.find(x=>x.id===S.sel);
+if(!fits(tube)){if(KDL)KDL.uymaz++;kn('Bu tüp, takılı rotorun yuvasına oturmuyor.');say((tube.kind==='fal'||tube.kind==='wf')?'<b>Falkon tüpü bu rotora sığmaz.</b> 15 mL tüpler <b>kovalı rotora</b> konur; rotoru değiştir.':S.rotor==='buc'?'<b>Bu tüp kovalı rotorun Falkon adaptörüne uymaz.</b> Tüp tipine uygun rotoru tak.':tube.kind==='epp'||tube.kind==='wm'?'<b>Mikrotüp bu rotora uymaz!</b> 5 mL yuvalarda mikrotüp boşta kalır ve santrifüjde kırılır. Rotoru <b>mikrotüp rotoruyla değiştir</b>.':'<b>Bu tüp mikrotüp yuvasına sığmaz.</b> Bu tüpler için kovalı rotoru tak.');return}
  if((tube.kind==='ea'||tube.kind==='dcm')&&!tube.vent&&!sessiz()){say(`<b>Dur!</b> ${tube.id} tüpünde uçucu organik çözücü var. Santrifüje koymadan önce <b>gazını al</b> (Kontroller panelindeki <b>💨 Gazını al</b>).`);return}
  if(tube.where!=null)S.slots[tube.where]=null;S.slots[k]=tube;tube.where=k;S.sel=null;if(!checkPlaced())say(`${tube.n} → yuva ${k+1}. ${samplesAll()?'':'Sıradaki tüpü karşısına yerleştir.'}`);render()}
 function checkPlaced(){const v=imb();const ok=samplesAll()&&v.m<=R().tol;const was=S.f.placed;S.f.placed=ok;S.f.closed=S.f.closed&&ok;
@@ -511,15 +512,15 @@ function knobPop(){let k=$('#kpop');if(!k){k=document.createElement('div');k.id=
 function knobPopYaz(){const k=$('#kpop');if(!k||k.hidden)return;$('#kpT').textContent='Ayar düğmesi · '+{v:'HIZ',t:'SÜRE',c:'SICAKLIK'}[S.sel2];$('#kpV').textContent=S.sel2==='t'?mmss(S.sec):S.sel2==='c'?Math.round(S.tset)+' °C':fmt(S.rpm)+' rpm';
  try{const p=window.scrOf('keys.knob');k.style.left=Math.max(8,Math.min(innerWidth-230,p[0]+40))+'px';k.style.top=Math.max(8,Math.min(innerHeight-170,p[1]-70))+'px'}catch(e){}}
 /* ön soğutma (FAST TEMP): kapak kapalıyken hazne ayarlanan sıcaklığa iner; START'a kadar o sıcaklıkta tutulur */
-function onSogutma(){if(S.mode!=='use'||S.phase!=='idle')return;{const kp=$('#kpop');if(kp)kp.hidden=true}if(!S.cool&&S.lid==='open'){S.msg='LId';say('Ön soğutma için <b>kapak kapalı</b> olmalı: açık haznede soğuk hava kaçar.');render();return}
+function onSogutma(){if(S.mode!=='use'||S.phase!=='idle')return;{const kp=$('#kpop');if(kp)kp.hidden=true}if(!S.cool&&S.lid==='open'){S.msg='LId';kn('Ön soğutma başlamadı: ekranda LId (kapak açık).');say('Ön soğutma için <b>kapak kapalı</b> olmalı: açık haznede soğuk hava kaçar.');render();return}
  S.cool=!S.cool;S.msg=null;say(S.cool?`Ön soğutma başladı: hazne ${fmt(S.temp,1)} °C, hedef <b>${fmt(S.tset)} °C</b>. Hazne soğuyunca tüpleri hızlıca yerleştirip kapağı kapat.`:'Ön soğutma durduruldu.');render()}
 /* tüp kapağı: gevşek kapak santrifüjde açılır, tüp sızdırır */
 function kapakSik(id){const t=S.tray.find(x=>x.id===id);if(!t||S.mode!=='use')return;t.cap=true;say(`<b>${t.n}</b>: kapağı sıkıca kapattın.`);render()}
 function kapakGevset(id){const t=S.tray.find(x=>x.id===id);if(!t||S.mode!=='use')return;t.cap=false;if(GAZLI(t)&&!t.vent){t.vent=true;say(`<b>${t.id}</b>: kapağı yavaşça gevşettin, <i>pıss</i> diye basınç çıktı. Kapak şimdi gevşek.`)}else say(`<b>${t.n}</b>: kapağı gevşettin.`);render()}
 function start(){if(S.mode!=='use')return;S.msg=null;const kp=$('#kpop');if(kp)kp.hidden=true;
- if(S.lid==='open'){S.msg='LId';say('<b>Kapak açık!</b> Santrifüj kapak kilitlenmeden çalışmaz. Önce kapağı kapat.');render();return}
- if(!nPlaced()){S.msg='Err';say('Rotor boş. Önce tüpleri yerleştir.');render();return}
- if(S.rpm>R().max){S.msg='Err';if(KDL)KDL.sinir++;if(ot()){const t='Takılı rotorun sınırının üstünde bir hızla ('+fmt(S.rpm)+' rpm; '+R().n+' en fazla '+fmt(R().max)+' rpm) başlatma denendi';if(OT.tehlike.indexOf(t)<0)OT.tehlike.push(t)}say(`<b>Dur!</b> ${fmt(S.rpm)} rpm, takılı rotorun sınırının (<b>${R().n}: en fazla ${fmt(R().max)} rpm</b>) üstünde. Rotor ya da tüpler zarar görebilir; hızı düşür.${S.prog===2?' İpucu: ekranda mikrotüp programı P2 kalmış.':''}`);render();return}
+ if(S.lid==='open'){S.msg='LId';kn('Cihaz başlamadı: ekranda LId (kapak açık).');say('<b>Kapak açık!</b> Santrifüj kapak kilitlenmeden çalışmaz. Önce kapağı kapat.');render();return}
+ if(!nPlaced()){S.msg='Err';kn('Cihaz başlamadı: ekranda Err (rotor boş).');say('Rotor boş. Önce tüpleri yerleştir.');render();return}
+ if(S.rpm>R().max){S.msg='Err';if(KDL)KDL.sinir++;kn('Cihaz başlamadı: ekranda Err (hız, takılı rotorun sınırının üstünde).');if(ot()){const t='Takılı rotorun sınırının üstünde bir hızla ('+fmt(S.rpm)+' rpm; '+R().n+' en fazla '+fmt(R().max)+' rpm) başlatma denendi';if(OT.tehlike.indexOf(t)<0)OT.tehlike.push(t)}say(`<b>Dur!</b> ${fmt(S.rpm)} rpm, takılı rotorun sınırının (<b>${R().n}: en fazla ${fmt(R().max)} rpm</b>) üstünde. Rotor ya da tüpler zarar görebilir; hızı düşür.${S.prog===2?' İpucu: ekranda mikrotüp programı P2 kalmış.':''}`);render();return}
  S.phase='accel';S.left=S.sec;S.elapsed=0;S.result=null;S.t0=S.temp;S.cool=false;otAc();if(window.__kdOlay)window.__kdOlay('start');S.f.done=false;S.tray.forEach(t=>t.st=null);$('#res').innerHTML='';say('Santrifüj hızlanıyor… Kapak kilitlendi.');render()}
 function stop(){if(S.phase==='accel'||S.phase==='run'){S.phase='decel';say('Durduruluyor. Rotor tamamen durana kadar kapak açılmaz.');render()}}
 /* ---------- sonuç ---------- */
@@ -581,6 +582,8 @@ window.serbestRapor={ac:raporAc,ot:()=>OT};
    cihaz gerçekte olacağı gibi tepki verir (dengesizlikte durur, sınırın üstündeki hızda başlamaz, gevşek kapaklı tüp sızdırır).
    Her çalıştırma kaydedilir; ✅ Değerlendir son tamamlanan çalıştırmayı makaleye ve laboratuvar kurallarına göre puanlar. */
 let KDG=null,KDL=null;
+/* görevde maskot susar; cihazın kendisinden gelen yalın geri bildirim (ipucu değil) panelde kısa süre görünür */
+const kn=t=>{if(KDL)KDL.not={t,z:Date.now()}};
 const kdKutle=t=>t.kutle||(t.kind==='ww'?6.8+t.ml*1.01:t.kind==='wf'?6.8+t.ml:t.kind==='epp'?1.0+t.ml*(t.yog||1):t.kind==='wm'?1.0+t.ml:6.5+t.ml*(t.yog||1));
 function kdKur(g){if(S.phase!=='idle')return;KDG=g;const b=g.baslangic;SETS.kd={n:g.id+' · '+g.ad,rotor:g.hedef.rotor,intro:'',tubes:()=>[],bal:[]};
  S.slots.fill(null);reset('bos');S.mode='use';S.set='kd';S.task='kd';S.rotor=b.rotor;S.slots=Array(ROTORS[b.rotor].N).fill(null);S.temp=b.temp;S.tset=b.tset;S.cool=false;S.rpm=13000;S.sec=600;S.prog=2;
@@ -622,7 +625,7 @@ function kdDegerlendir(){if(!kdDegerlenir())return null;const g=KDG,T=g.hedef,ks
 /* görev sırasında seçili tüp için kapak işlemleri (her tüpte aynı düğmeler: ipucu vermez) */
 function kdTup(){const t=S.tray.find(x=>x.id===S.sel);return t?{id:t.id,n:t.n,info:t.info,vida:GAZLI(t)||BIG(t.kind),cap:t.cap!==false}:null}
 window.KD_CIHAZ={kur:kdKur,degerlenir:kdDegerlenir,degerlendir:kdDegerlendir,tup:kdTup,kapakSik:id=>kapakSik(id),kapakGevset:id=>kapakGevset(id),
- durum:()=>{if(!KDL)return '';const n=KDL.kosu.length,t=KDL.kosu.filter(k=>k.tamam).length;return n?`<b>${n}</b> çalıştırma kaydedildi${t?` · <b>${t}</b> tanesi süresini tamamladı`:''}.`:'Henüz çalıştırma yok.'},
+ durum:()=>{if(!KDL)return '';const n=KDL.kosu.length,t=KDL.kosu.filter(k=>k.tamam).length;const nt=KDL.not&&Date.now()-KDL.not.z<7000?`<br><b style="color:#FFC9A8">⚠ ${KDL.not.t}</b>`:'';return (n?`<b>${n}</b> çalıştırma kaydedildi${t?` · <b>${t}</b> tanesi süresini tamamladı`:''}.`:'Henüz çalıştırma yok.')+nt},
  kosuSay:()=>KDL?KDL.kosu.length:0};
 /* ---------- döngü ---------- */
 let last=performance.now();
@@ -645,7 +648,7 @@ function goLab(e){if(e&&e.preventDefault)e.preventDefault();const ret=new URLSea
 $('#mHome').onclick=goLab;{const a=document.getElementById('hLab');if(a)a.onclick=goLab}
 $('#mTasks').onclick=$('#tOpen').onclick=()=>$('#tdlg').showModal();$('#tClose').onclick=()=>$('#tdlg').close();
 $('#mParts').onclick=()=>{if(S.phase!=='idle')return;S.slots.fill(null);reset('parts');S.mode='parts';render()};$('#mUse').onclick=()=>{if(S.task==='parts')reset('kan');S.mode='use';render()};
-$('#mReset').onclick=()=>{if(S.phase!=='idle')return;S.done={};S.seen={};S.rotor='ang';reset('parts');S.mode='parts';render()};
+$('#mReset').onclick=()=>{if(S.phase!=='idle')return;S.done={};S.seen={};S.rotor='buc';reset('parts');S.mode='parts';render()};
 $('#bLid').onclick=toggleLid;$('#bRot').onclick=changeRotor;$('#bCool').onclick=onSogutma;$('#bStart').onclick=start;$('#bStop').onclick=stop;
 document.querySelectorAll('#setCard [data-d]').forEach(b=>b.onclick=()=>spinStep(b.dataset.d,+b.dataset.s));
 $('#iRpm').onchange=e=>{setRpm(+String(e.target.value).replace(/\D/g,''));S.msg=null;render()};
