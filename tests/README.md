@@ -49,3 +49,10 @@ adımda (ör. hücreye yazı yazmak, animasyon görevi) durur; bu hata sayılmaz
 
 "Laboratuvarı Tanı" turunu başlatır ("nasıl gezilir" tanıtımından geçer), kat planından
 6 odanın hepsine gider, açık odalara ve gaz tüp odasına girip tura döner, 9 cihazın bilgi kartını açar.
+
+## Kendini Dene testi
+
+`node tests/kendini_dene.js` (ya da `node tests/kendini_dene.js TL-02`): santrifüjün üç makale görevini önce doğru,
+sonra hatalı yapar. Doğru yolda iki puanın da tam olmasını ve görevin "tamamlandı" kaydını; hatalı yolda beklenen kritik
+hatayı (TL-01 dengesizlik, TL-02 gevşek kapak, TL-03 gaz basıncı) ve görevin tamamlanmış sayılmamasını denetler.
+Bu makinede 3B yavaş olduğu için ön soğutma ve santrifüj süresi testte hızlandırılır.
