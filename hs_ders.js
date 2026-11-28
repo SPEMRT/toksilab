@@ -730,6 +730,8 @@ css.textContent=
 '#dersP .liste button.bitti .no{background:#2DBE5B;color:#062126}'+
 '#dersP .liste b{display:block;font:700 17px "Barlow Condensed",sans-serif;letter-spacing:.02em}#dersP .liste small{display:block;font-weight:400;font-size:13px;color:#B9CBD0;line-height:1.35}'+
 '#dersP .liste em{font:600 11px "IBM Plex Mono",monospace;font-style:normal;color:#7FDCD0;white-space:nowrap}'+
+'#dersP .kdLK{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;text-align:left;width:100%;border-radius:12px;padding:12px;background:#25333A;border:1.5px solid #3B4C53;border-left:6px solid #5A5030;color:#CFE0E4;opacity:.75;cursor:pointer}'+
+'#dersP .kdLK .ki{font-size:22px}#dersP .kdLK b{display:block;font:700 17px "Barlow Condensed",sans-serif}#dersP .kdLK small{display:block;font-style:italic;font-size:13px}#dersP .kdLK em{display:block;font:600 11px "IBM Plex Mono",monospace;font-style:normal;color:#CFC08A;margin-top:3px}'+
 '.hs.dersK{animation:dersK 1.1s infinite;z-index:3}@keyframes dersK{0%,100%{box-shadow:0 0 0 2px rgba(242,182,50,.35) inset}50%{box-shadow:0 0 0 4px #F2B632 inset,0 0 14px rgba(242,182,50,.9);background:rgba(242,182,50,.22)}}'+
 '.dersH{outline:3px solid #F2B632!important;outline-offset:2px;animation:dersD 1.1s infinite}'+
 'body.ders .hs.pulse:not(.dersK){animation:none}'+
@@ -742,8 +744,10 @@ function oku(){var o;try{o=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(
  if(!o.sistani&&o.hstani&&o.hstani.bitti&&o.gctani&&o.gctani.bitti)o.sistani={bitti:1};return o}
 function kayit(){try{var o=oku();o[D]={bitti:1,puan:puan,soru:SORU.length,t:Date.now()};localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
 var bolumler=[];ADIM.forEach(function(a){if(bolumler.indexOf(a.bolum)<0)bolumler.push(a.bolum)});
-var cikis='<div class="alt">'+(L?'<button class="ince" id="dListe">☰ Bölümler</button>':'')+(PILOT?'':'<button class="ince" id="dSerbest">Dersten çık · serbest kullanım</button>')+'</div>';
-function cikisBagla(){var l=P.querySelector('#dListe'),s=P.querySelector('#dSerbest');if(l)l.onclick=function(){ac(GID)};if(s)s.onclick=function(){var k=L?D:'',t=/^(gc)/.test(k)?'gc':/^(pc|da)/.test(k)||GID==='da'?'pc':'hs';location.href=location.pathname+'?serbest='+t}}
+var cikis=L?'<div class="alt"><button class="ince" id="dListe">☰ Bölümler</button></div>':'';
+function cikisBagla(){var l=P.querySelector('#dListe');if(l)l.onclick=function(){ac(GID)}}
+/* Kendini Dene: HS-GC-MS için makale görevleri henüz yok (kendini_dene_veri.js'te görev eklenince burası da açılır) */
+var KD_KART='<button class="kdLK" id="dKD" title="Kendini Dene: makale görevleri yakında"><span class="ki">🔒</span><span><b>Kendini Dene</b><small>Gerçek bir makaledeki adımı tezgâhta uygula</small><em>Yakında: makale görevleri hazırlanıyor</em></span></button>';
 
 /* ---------- bölüm listesi ---------- */
 function liste(){
@@ -752,7 +756,8 @@ function liste(){
  SIRA.forEach(function(id,k){var d=DERS[id],b=o[id]&&o[id].bitti;
   h+='<button data-d="'+id+'" class="'+(b?'bitti':'')+'"><span class="no">'+(b?'✓':k+1)+'</span><span><b>'+d.ad+'</b><small>'+d.ozet+'</small></span><em>'+(b?'Tekrarla':'Başla ›')+'</em></button>'});
  if(PILOT)['hsgc','da'].forEach(function(dg){if(dg!==GID)h+='<button data-d="'+dg+'"><span class="no">⇄</span><span><b>'+GRUP[dg].ad+' dersleri</b><small>Bu grubun bölümlerine geçin.</small></span><em>Aç ›</em></button>'});
- P.innerHTML=h+'</div>'+mkart('bekle','Merhaba, ben <b>'+(MK?MK.ad:'')+'</b>! Numunenin yolculuğunda yanındayım.')+cikis;cikisBagla();
+ P.innerHTML=h+'</div>'+(PILOT||GID!=='hsgc'?'':KD_KART)+mkart('bekle','Merhaba, ben <b>'+(MK?MK.ad:'')+'</b>! Numunenin yolculuğunda yanındayım.')+cikis;cikisBagla();
+ var kk=P.querySelector('#dKD');if(kk)kk.onclick=function(){var m=P.querySelector('.mskKart p');if(m)m.innerHTML='<b>Kendini Dene</b>: HS-GC-MS için makale görevleri hazırlanıyor. <b>Yakında</b> burada olacak!'};
  P.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){ac(b.dataset.d)}})}
 
 /* ---------- ders ---------- */

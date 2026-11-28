@@ -121,6 +121,7 @@ html.dersOn body::after{content:"";position:fixed;z-index:19;top:0;right:0;botto
 .row{display:grid;grid-template-columns:62px 34px 1fr 34px;gap:5px;align-items:center}.row span{font:600 12px var(--f-mono);color:var(--muted)}.row input{min-width:0;background:#132228;border:1px solid var(--line);border-radius:9px;color:#fff;font:600 15px var(--f-mono);padding:6px;text-align:center}
 .row .bt{padding:5px 0}
 .tray{display:grid;gap:4px}.tw{display:grid;grid-template-columns:1fr auto;gap:4px}.tube{display:flex;gap:7px;align-items:center;text-align:left;background:var(--card2);border:1.5px solid var(--line);border-radius:9px;padding:5px 8px;font-size:13px}.tube i{width:10px;height:22px;border-radius:3px;flex:none}.tube.sel{border-color:#F2B632;background:#3A3420}.tube.used{opacity:.6}.tube em{color:#F2B632;font-style:normal;font-weight:700}
+#bCool{background:#1C3440;border-color:#2F6E8C;color:#CFEFFF}#bCool.on{background:#1F6FA8;border-color:#1F6FA8;color:#fff}
 .vent{border:0;border-radius:9px;background:#B7791F;color:#fff;font-weight:700;font-size:12px;padding:0 9px}
 .balp{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px;color:var(--muted)}.balp button{border:1px solid var(--line);background:var(--card2);border-radius:8px;padding:3px 8px;font-weight:700;font-size:12px}
 .hw{animation:hwP 1s infinite}
@@ -148,7 +149,9 @@ html.dersOn body::after{content:"";position:fixed;z-index:19;top:0;right:0;botto
      <div class="row"><span>Program</span><button class="bt" data-d="p" data-s="-1">−</button><input id="iP" readonly><button class="bt" data-d="p" data-s="1">+</button></div>
      <div class="row"><span>Hız</span><button class="bt" data-d="rpm" data-s="-1">−</button><input id="iRpm" inputmode="numeric"><button class="bt" data-d="rpm" data-s="1">+</button></div>
      <div class="row"><span>Süre</span><button class="bt" data-d="t" data-s="-1">−</button><input id="iT"><button class="bt" data-d="t" data-s="1">+</button></div>
+     <div class="row"><span>Sıcaklık</span><button class="bt" data-d="c" data-s="-1">−</button><input id="iC" inputmode="numeric"><button class="bt" data-d="c" data-s="1">+</button></div>
     </div>
+    <button class="bt" id="bCool" title="FAST TEMP: kapak kapalı, rotor boşken hazne ayarlanan sıcaklığa soğutulur">❄ Ön soğutma (FAST TEMP)</button>
     <div class="acts"><button class="bt" id="bStart" style="background:#2DBE5B;border-color:#2DBE5B;color:#fff">START</button><button class="bt" id="bStop" style="background:#C2312B;border-color:#C2312B;color:#fff">STOP</button></div>
     <div class="sub">Tepsi (tüpe dokun, sonra rotorda yuvaya)</div>
     <div class="tray" id="tray"></div>
@@ -191,11 +194,11 @@ const PARTS=[['lid','Kapak (kilitli)','Rotor dönerken kilitlenir; rotor tamamen
  ['bowl','Rotor haznesi','Tüp kırılırsa dökülen sıvıyı tutar. Temiz ve kuru tutulur; çalışmadan önce içinde yabancı cisim olmamalı.']];
 const INFO=Object.fromEntries(PARTS.map(p=>[p[0],[p[1],p[2]]]));
 Object.assign(INFO,{k_prog:['PROG tuşu','Kayıtlı hazır programları sırayla yükler: P1, P2, P3. Program yalnız bir başlangıç ayarıdır; numuneye ve takılı rotora uygun mu, her seferinde kontrol edilir.'],k_rcf:['RCF tuşu','Hızı g kuvveti (RCF, yerçekiminin katı) olarak gösterir. Bu laboratuvarda ayarlar rpm ile yapılır.'],k_select:['SELECT tuşu','Ayar alanını hız ↔ süre arasında değiştirir. Ekranda seçili alanın altı çizilidir; ayar düğmesi o alanı değiştirir.'],k_start:['START/STOP tuşu','Çalıştırmayı başlatır; çalışırken basılırsa durdurur. Rotor tamamen durana kadar kapak kilitli kalır.']});INFO.rack=['Tüp rafı (tepsi)','Santrifüjlenecek tüpler burada bekler. Tüpe dokun, sonra rotorda bir yuvaya dokun.'];
-const KINF={fal:'Falkon tüpü 15 mL (idrar)',wf:'Denge Falkonu (su)',blood:'Kan tüpü (5 mL)',ea:'Etil asetatlı LLE tüpü',dcm:'DCM’li LLE tüpü',water:'Denge tüpü (su)',epp:'Eppendorf mikrotüpü',wm:'Denge mikrotüpü (su)'};
-const CAPC={fal:'#2F7DE1',wf:'#CFE6EF',blood:'#2F6FD8',ea:'#2E9E5B',dcm:'#E07A2A',water:'#E8EEF0',epp:'#F4EEDC',wm:'#CFE6EF'};
+const KINF={ww:'Falkon tüpü 15 mL (atık su)',fal:'Falkon tüpü 15 mL (idrar)',wf:'Denge Falkonu (su)',blood:'Kan tüpü (5 mL)',ea:'Etil asetatlı LLE tüpü',dcm:'DCM’li LLE tüpü',water:'Denge tüpü (su)',epp:'Eppendorf mikrotüpü',wm:'Denge mikrotüpü (su)'};
+const CAPC={ww:'#2F7DE1',fal:'#2F7DE1',wf:'#CFE6EF',blood:'#2F6FD8',ea:'#2E9E5B',dcm:'#E07A2A',water:'#E8EEF0',epp:'#F4EEDC',wm:'#CFE6EF'};
 let S;
 function reset(task){const id=task||'parts';const set=id==='parts'?'kan':id;const rotor=S?S.rotor:'buc',seen=S?S.seen:{},done=S?S.done:{},mode=S?S.mode:'parts';
- S={task:id,mode,set,lid:'closed',lidA:0,rotor,prog:2,rpm:13000,sec:600,phase:'idle',cur:0,left:600,elapsed:0,temp:22,slots:Array(ROTORS[rotor].N).fill(null),tray:SETS[set].tubes().map(t=>({...t,where:null,st:null})),sel:null,msg:null,sel2:'v',
+ S={task:id,mode,set,lid:'closed',lidA:0,rotor,prog:2,rpm:13000,sec:600,phase:'idle',cur:0,left:600,elapsed:0,temp:22,tset:20,cool:false,t0:22,spill:false,slots:Array(ROTORS[rotor].N).fill(null),tray:SETS[set].tubes().map(t=>({...t,where:null,st:null,cap:t.cap!==false,leak:false})),sel:null,msg:null,sel2:'v',
   f:{opened:false,rotor:false,placed:false,closed:false,set:false,started:false,done:false},result:null,rot:0,seen,done,shake:0};
  $('#res').innerHTML='';clearTubes();
  say(id==='bos'?SETS.bos.intro:id==='parts'?'Merhaba! Bu bizim masaüstü santrifüjümüz. Fareyi merak ettiğin parçanın üzerine getir, açıklaması çıksın (telefonda dokun). Kapağın içini görmek için <b>Kullanım</b>’da kapağı açabilirsin.':`${SETS[set].intro} Önce <b>kapağa dokunarak</b> aç.`);render()}
@@ -209,12 +212,15 @@ function imb(){let x=0,y=0;S.slots.forEach((t,k)=>{if(t){const p=POS(k);x+=t.m*p
 const nPlaced=()=>S.slots.filter(Boolean).length;
 const BAL=k=>k==='water'||k==='wm'||k==='wf';
 const samplesAll=()=>S.tray.filter(t=>!BAL(t.kind)).every(t=>t.where!=null);
-const fits=t=>(t.kind==='epp'||t.kind==='wm')?S.rotor==='mic':(t.kind==='fal'||t.kind==='wf')?S.rotor==='buc':S.rotor==='ang'||S.rotor==='buc';
+const BIG=k=>k==='fal'||k==='wf'||k==='ww';
+const fits=t=>(t.kind==='epp'||t.kind==='wm')?S.rotor==='mic':BIG(t.kind)?S.rotor==='buc':S.rotor==='ang'||S.rotor==='buc';
+/* vidalı kapaklı, organik çözücülü tüp: santrifüjden önce gazı alınır */
+const GAZLI=t=>t.kind==='ea'||t.kind==='dcm';
 function verdict(kind,rpm,min){
  if(kind==='blood'){if((rpm>=4000&&min>=5)||(rpm>=3500&&min>=10))return 'ok';if(rpm>=2500&&min>=5)return 'mid';return 'bad'}
  if(kind==='ea'||kind==='dcm'){if((rpm>=4000&&min>=5)||(rpm>=2500&&min>=5)||(rpm>=3000&&min>=3))return 'ok';if(rpm>=1500&&min>=2)return 'mid';return 'bad'}
  if(kind==='epp'){if(rpm>=10000&&min>=5)return 'ok';if(rpm>=5000&&min>=3)return 'mid';return 'bad'}
- if(kind==='fal'){if(rpm>=2500&&min>=5)return 'ok';if(rpm>=1500&&min>=3)return 'mid';return 'bad'}return 'ok'}
+ if(kind==='fal'||kind==='ww'){if(rpm>=2500&&min>=5)return 'ok';if(rpm>=1500&&min>=3)return 'mid';return 'bad'}return 'ok'}
 /* ================= 3B ================= */
 const box=$('#cv3');let R3=null;const K={tubes:{},slotHot:{ang:[],mic:[],buc:[]},rotorG:{},keys:{},buckets:[]};const HOT=[];
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
@@ -265,6 +271,8 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
   hot(add(g,M.white,0,1,0,C),'part:bowl')}
  add(new THREE.CylinderGeometry(9.4,9.4,12.6,48,1,true),M.bowl,0,7.6,-2,C,false);add(new THREE.CircleGeometry(9.4,48),M.bowl,0,1.6,-2,C,false).rotation.x=-Math.PI/2;
  hot(add(new THREE.TorusGeometry(9.45,.18,8,64),M.dark,0,14.05,-2,C,false),'part:bowl').rotation.x=Math.PI/2;
+ /* sızan tüpün sıvısı rotor haznesinin dibinde birikir */
+ K.spill=add(new THREE.RingGeometry(2.5,9.2,48),new THREE.MeshPhysicalMaterial({color:'#7A5A36',transparent:true,opacity:.75,roughness:.1,clearcoat:1,depthWrite:false}),0,1.66,-2,C,false);K.spill.rotation.x=-Math.PI/2;K.spill.visible=false;
  /* ön teal panel */
  add(RB(24.8,11.2,7.2,.9),M.teal,0,6.6,12.6,C);
  const face=canvasTex(1000,440,(c,w,h)=>{const P=(x,y)=>[(x+12.5)*40,(5.5-(y-6.6))*40];c.clearRect(0,0,w,h);c.fillStyle='#E6F6F6';c.textAlign='center';
@@ -341,24 +349,25 @@ function layers(t){const k=t.kind,v=t.st;const RED='#7A0F18',AQ='#D9C49A',EM='#E
  if(k==='blood'){if(v==='ok')return [[.55,RED,.97],[.45,'#E9C46A',.9]];if(v==='mid')return [[.5,RED,.97],[.15,'#A0402F',.9],[.35,'#D59A63',.85]];return [[1,RED,.97]]}
  if(k==='ea'||k==='dcm'){const org=k==='ea'?'#F3EBC8':'#EEF1E8';const em=v==='ok'?.03:v==='mid'?.12:v==='bad'?.4:1;if(!v)return [[1,EM,.92]];
   const a=[[.25-em/2,AQ,.92],[em,'#FFFFFF',.95],[.75-em/2,org,.6]];return k==='ea'?a:[a[2],a[1],a[0]]}
+ if(k==='ww'){if(v==='ok')return [[.06,'#4A3320',.97],[.94,'#E3D7A8',.55]];if(v==='mid')return [[.04,'#4A3320',.8],[.96,'#B9A27A',.8]];return [[1,'#8B6A45',.88]]}
  if(k==='fal'){if(v==='ok')return [[.05,'#B98D3E',.95],[.95,'#F3E3A0',.55]];if(v==='mid')return [[.03,'#B98D3E',.7],[.97,'#E9D58F',.75]];return [[1,'#E6D08A',.85]]}
  if(k==='epp'||k==='wm'){if(k==='wm')return [[1,'#BFE3EE',.6]];if(v==='ok')return [[.1,'#B9825A',.98],[.9,'#F1ECDD',.7]];if(v==='mid')return [[.12,'#B9825A',.6],[.88,'#E2CFC0',.8]];return [[1,'#E4D3C6',.9]]}
  return [[1,'#BFE3EE',.6]]}
-function tubeObj(t){let o=K.tubes[t.id];if(o)return o;o=new THREE.Group();const micro=t.kind==='epp'||t.kind==='wm',big=t.kind==='fal'||t.kind==='wf';const add=addF;
+function tubeObj(t){let o=K.tubes[t.id];if(o)return o;o=new THREE.Group();const micro=t.kind==='epp'||t.kind==='wm',big=BIG(t.kind);const add=addF;
  if(big){add(new THREE.CylinderGeometry(.64,.64,5.9,24,1,true),M.pp,0,4.05,0,o,false);add(new THREE.CylinderGeometry(.64,.12,1.1,24,1,true),M.pp,0,.55,0,o,false);
-  add(new THREE.CylinderGeometry(.78,.78,.95,24),new THREE.MeshStandardMaterial({color:CAPC[t.kind],roughness:.45}),0,7.45,0,o);
+  o.userData.cap=add(new THREE.CylinderGeometry(.78,.78,.95,24),new THREE.MeshStandardMaterial({color:CAPC[t.kind],roughness:.45}),0,7.45,0,o);
   const lab=canvasTex(128,64,(c,w,h)=>{c.fillStyle='#FFFFFF';c.fillRect(0,0,w,h);c.fillStyle='#132228';c.font='700 40px "Source Sans 3",sans-serif';c.textAlign='center';c.fillText(t.lab,w/2,48)});add(new THREE.CylinderGeometry(.66,.66,1.4,24,1,true,-Math.PI/2.4,Math.PI/1.2),new THREE.MeshStandardMaterial({map:lab,roughness:.6}),0,5.2,0,o,false)}
- else if(micro){add(new THREE.CylinderGeometry(.46,.46,2.4,20,1,true),M.pp,0,2.4,0,o,false);add(new THREE.CylinderGeometry(.46,.12,1.2,20,1,true),M.pp,0,.6,0,o,false);add(new THREE.CylinderGeometry(.54,.54,.4,20),new THREE.MeshStandardMaterial({color:CAPC[t.kind],roughness:.4}),0,3.8,0,o)}
+ else if(micro){add(new THREE.CylinderGeometry(.46,.46,2.4,20,1,true),M.pp,0,2.4,0,o,false);add(new THREE.CylinderGeometry(.46,.12,1.2,20,1,true),M.pp,0,.6,0,o,false);o.userData.cap=add(new THREE.CylinderGeometry(.54,.54,.4,20),new THREE.MeshStandardMaterial({color:CAPC[t.kind],roughness:.4}),0,3.8,0,o)}
  else{add(new THREE.CylinderGeometry(.58,.58,6.6,24,1,true),M.pp,0,3.9,0,o,false);add(new THREE.SphereGeometry(.58,20,10,0,Math.PI*2,Math.PI/2,Math.PI/2),M.pp,0,.6,0,o,false);
-  add(new THREE.CylinderGeometry(.7,.7,1.2,24),new THREE.MeshStandardMaterial({color:CAPC[t.kind],roughness:.45}),0,7.7,0,o);
+  o.userData.cap=add(new THREE.CylinderGeometry(.7,.7,1.2,24),new THREE.MeshStandardMaterial({color:CAPC[t.kind],roughness:.45}),0,7.7,0,o);
   const lab=canvasTex(128,64,(c,w,h)=>{c.fillStyle='#FFFFFF';c.fillRect(0,0,w,h);c.fillStyle='#132228';c.font='700 40px "Source Sans 3",sans-serif';c.textAlign='center';c.fillText(t.lab,w/2,48)});add(new THREE.CylinderGeometry(.6,.6,1.4,24,1,true,-Math.PI/2.4,Math.PI/1.2),new THREE.MeshStandardMaterial({map:lab,roughness:.6}),0,5.6,0,o,false)}
- const L=new THREE.Group();o.add(L);o.userData.L=L;o.userData.lk='';o.userData.micro=micro;o.userData.big=big;
+ const L=new THREE.Group();o.add(L);o.userData.L=L;o.userData.lk='';o.userData.micro=micro;o.userData.big=big;if(o.userData.cap)o.userData.capY=o.userData.cap.position.y;
  /* tıklama alanı tüpün kendi biçiminde (silindir): kutu, önündeki/arkasındaki tüpün tıklamasını yakalıyordu */
  const hb=o.userData.hb=hot(add(new THREE.CylinderGeometry(micro?.62:.74,micro?.62:.74,micro?4.1:big?8.0:8.3,16),new THREE.MeshBasicMaterial({visible:false}),0,micro?2.05:big?4.0:4.15,0,o,false),'tube:'+t.id);
  R3.scene.add(o);K.tubes[t.id]=o;return o}
-function setLayers(t,o){const key=t.st+'|'+t.kind+'|'+t.info;if(o.userData.lk===key)return;o.userData.lk=key;const L=o.userData.L;while(L.children.length)L.remove(L.children[0]);
+function setLayers(t,o){const key=t.st+'|'+t.kind+'|'+t.info+'|'+t.leak;if(o.userData.lk===key)return;o.userData.lk=key;const L=o.userData.L;while(L.children.length)L.remove(L.children[0]);
  const micro=o.userData.micro,big=o.userData.big;const fill=big?Math.min(.95,parseFloat(t.info.replace(',','.'))/12):micro?(t.kind==='wm'?.45+parseFloat(t.info.replace(',','.'))*.3:.75):(t.kind==='water'||t.kind==='wm'?Math.min(.95,parseFloat(t.info.replace(',','.'))/5):.8);
- const r=big?.58:micro?.41:.52,y0=big?.35:micro?.5:.25,H=(big?6.4:micro?3.1:7.0)*fill;let y=y0;
+ const r=big?.58:micro?.41:.52,y0=big?.35:micro?.5:.25,H=(big?6.4:micro?3.1:7.0)*fill*(t.leak?.55:1);let y=y0;
  layers(t).forEach(([f,c,op])=>{const h=Math.max(.02,H*f);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),new THREE.MeshPhysicalMaterial({color:c,transparent:true,opacity:op,roughness:.2,depthWrite:false}));m.position.y=y+h/2;L.add(m);y+=h})}
 /* olaylar */
 function onHot(h){if(window.__izin&&!window.__izin(h)){if(window.__izinUyari)window.__izinUyari(h);return}
@@ -394,12 +403,13 @@ let lastSy=performance.now();function sync(t){const nw=performance.now(),dt=Math
  {const ph=Math.min(1,S.cur/1200)*1.05;K.buckets.forEach(P=>{P.rotation.z+=(ph-P.rotation.z)*.2})}
  const sh=S.phase==='error'?.25:S.cur>800?.015:0;K.C.position.set((Math.random()-.5)*sh,0,(Math.random()-.5)*sh);
  const Y=new THREE.Vector3(0,1,0);
- S.tray.forEach((tb,i)=>{const o=tubeObj(tb);setLayers(tb,o);
+ if(K.spill)K.spill.visible=!!S.spill;
+ S.tray.forEach((tb,i)=>{const o=tubeObj(tb);setLayers(tb,o);{const c=o.userData.cap;if(c){const ac=tb.cap===false;c.position.y=o.userData.capY+(ac?(o.userData.micro?.28:.45):0);c.rotation.z=ac?.32:0}}
   if(tb.where!=null&&S.slots[tb.where]===tb){const s=K.slotHot[S.rotor][tb.where],par=s.par||rg;if(o.parent!==par)par.add(o);const sink=(s.par||o.userData.big)?0:o.userData.micro?1.6:3.0;o.position.copy(s.E).addScaledVector(s.d,-sink);o.quaternion.setFromUnitVectors(Y,s.d)}
   else{if(o.parent!==R3.scene)R3.scene.add(o);const [x,z]=rackPos(i);o.position.set(x,S.sel===tb.id?3.4:1.0,z);o.quaternion.identity()}});
  drawLcd(t);
  curWarn.forEach(o=>{const k=.55+.45*Math.sin(t/160);o.material.opacity=k;o.children[0].material.opacity=.06+.12*k})}
-function drawLcd(t){const v=S.phase==='idle'?S.rpm:Math.round(S.cur/10)*10;const tm=mmss(S.phase==='idle'?S.sec:S.left);const blink=S.msg&&Math.floor(t/450)%2;const val=S.msg?(blink?'':S.msg):String(Math.min(99999,v));const key=[S.prog,val,tm,S.sel2,S.phase].join('|');if(key===lastLcd)return;lastLcd=key;
+function drawLcd(t){const v=S.phase==='idle'?S.rpm:Math.round(S.cur/10)*10;const tm=mmss(S.phase==='idle'?S.sec:S.left);const blink=S.msg&&Math.floor(t/450)%2;const val=S.msg?(blink?'':S.msg):S.sel2==='c'&&S.phase==='idle'?Math.round(S.tset)+'°C':String(Math.min(99999,v));const key=[S.prog,val,tm,S.sel2,S.phase].join('|');if(key===lastLcd)return;lastLcd=key;
  const c=lcdCv.getContext('2d');const g=c.createLinearGradient(0,0,0,160);g.addColorStop(0,'#FBC13A');g.addColorStop(1,'#EE9B17');c.fillStyle=g;c.fillRect(0,0,640,160);
  c.font='700 76px "IBM Plex Mono",monospace';c.textAlign='right';c.fillStyle='rgba(58,28,0,.1)';c.fillText('8',82,112);c.fillText('88888',370,112);c.fillText('88:88',628,112);
  c.fillStyle='#3A1C00';c.fillText(String(S.prog||'-'),82,112);c.fillText(val,370,112);c.fillText(tm,628,112);
@@ -428,21 +438,21 @@ function animate(t){requestAnimationFrame(animate);if(!R3)return;const ck=S.mode
 /* açıklama */
 function partOf(h){if(!h)return null;const [a,b]=h.split(':');if(a==='part')return b;if(a==='key')return b==='knob'?'knob':'k_'+b;if(a==='slot')return 'rotor';if(a==='tube')return 'T:'+b;return a}
 let tipId=null;function hideTip(){tipId=null;$('#tip').hidden=true}
-function tipAt(h,e){const id=partOf(h);let inf=id&&INFO[id];if(id&&id.startsWith('T:')){const t=S.tray.find(x=>x.id===id.slice(2));if(t)inf=[t.n,`${KINF[t.kind]} · ${t.info} · ${fmt(t.m,2)} g`]}if(!inf){hideTip();return}
+function tipAt(h,e){const id=partOf(h);let inf=id&&INFO[id];if(id&&id.startsWith('T:')){const t=S.tray.find(x=>x.id===id.slice(2));if(t)inf=[t.n,`${t.tur||KINF[t.kind]} · ${t.info} · ${fmt(t.m,2)} g · kapak ${t.cap===false?'<b style="color:#FFB4A8">gevşek</b>':'sıkı'}${t.leak?' · <b style="color:#FFB4A8">sızdırmış</b>':''}`]}if(!inf){hideTip();return}
  const tp=$('#tip'),rc=box.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;
  if(tipId!==id){tipId=id;tp.innerHTML=`<b>${inf[0]}</b><span>${inf[1]}</span>`;tp.hidden=false;const sid=id.startsWith('k_')?'keys':id;if(PARTS.some(p=>p[0]===sid)&&!S.seen[sid]){S.seen[sid]=1;panel();if(PARTS.every(p=>S.seen[p[0]])&&!S.done.parts){S.done.parts=1;panel();say('Harika, santrifüjün bütün parçalarını tanıdın! Şimdi <b>Görevler</b>’den “Kan: plazma ayırma” ile başla.')}}}
  const W=box.clientWidth,H=box.clientHeight,tw=tp.offsetWidth,th=tp.offsetHeight;let lx=x+18,ly=y+18;if(lx+tw>W-8)lx=x-tw-18;if(ly+th>H-8)ly=y-th-18;tp.style.left=Math.max(8,lx)+'px';tp.style.top=Math.max(8,ly)+'px'}
 /* ---------- arayüz ---------- */
 function render(){if(S.mode!=='parts')hideTip();$('.rot').style.visibility=S.mode==='parts'?'hidden':'visible';checkRotor();panel();live();lastHint=''}
 function live(){const run=S.phase!=='idle';$('#dsp').hidden=S.mode!=='use';
- $('#dPh').textContent={idle:'HAZIR',accel:'HIZLANIYOR…',run:'ÇALIŞIYOR',decel:'YAVAŞLIYOR…',error:'DENGESİZLİK! DURUYOR'}[S.phase];$('#dPh').style.color=S.phase==='error'?'#FF6B6B':run?'#7CF2D8':'#9BB0B6';
+ $('#dPh').textContent=S.phase==='idle'&&S.cool?(S.temp>S.tset+.5?'ÖN SOĞUTMA…':'HAZIR · SOĞUTULDU'):{idle:'HAZIR',accel:'HIZLANIYOR…',run:'ÇALIŞIYOR',decel:'YAVAŞLIYOR…',error:'DENGESİZLİK! DURUYOR'}[S.phase];$('#dPh').style.color=S.phase==='error'?'#FF6B6B':run?'#7CF2D8':'#9BB0B6';
  $('#dRpm').textContent=`${fmt(Math.round(S.cur/10)*10)} rpm`;$('#dTgt').textContent=`hedef ${fmt(S.rpm)} rpm · ${R().n.split(' · ')[0]} (en fazla ${fmt(R().max)})`;
- $('#dLeft').textContent=`Kalan ${mmss(run?S.left:S.sec)}`;$('#dTmp').textContent=`${fmt(S.temp,1)} °C`;$('#dBar').style.width=(run?Math.min(100,(1-S.left/S.sec)*100):0)+'%';
+ $('#dLeft').textContent=`Kalan ${mmss(run?S.left:S.sec)}`;$('#dTmp').textContent=`${fmt(S.temp,1)} °C (ayar ${fmt(S.tset)} °C)`;$('#dBar').style.width=(run?Math.min(100,(1-S.left/S.sec)*100):0)+'%';
  const v=imb(),bad=v.m>R().tol,N=R().N;let s=`<circle r="46" fill="#0F191D" stroke="#34454D" stroke-width="3"/>`;for(let k=0;k<N;k++){const p=POS(k),t=S.slots[k];s+=`<circle cx="${(S.rotor==='buc'?30:34)*p[0]}" cy="${(S.rotor==='buc'?30:34)*p[1]}" r="${N>12?4:6}" fill="${t?CAPC[t.kind]:'#26323A'}" stroke="#52636B"/>`}
  if(nPlaced()&&v.m>.02){const L=Math.min(30,v.m*(S.rotor==='mic'?120:22));s+=`<line x1="0" y1="0" x2="${L*v.x/v.m}" y2="${L*v.y/v.m}" stroke="${bad?'#E5484D':'#2DBE5B'}" stroke-width="5" stroke-linecap="round"/>`}
  $('#dImb').innerHTML=s+'<circle r="6" fill="#C9CFD2"/>';$('#dImbT').innerHTML=nPlaced()?`Dengesizlik<br><b style="color:${bad?'#FF6B6B':'#2DBE5B'}">${fmt(v.m,2)} g</b> / sınır ${fmt(R().tol,2)} g`:'Rotor boş';
  const hd=$('#held');const st=S.tray.find(t=>t.id===S.sel);hd.hidden=!(S.mode==='use'&&st);if(st)hd.textContent='Seçili: '+st.n+' — rotorda bir yuvaya dokun';
- const ae=document.activeElement;if(ae!==$('#iRpm'))$('#iRpm').value=fmt(S.rpm);if(ae!==$('#iT'))$('#iT').value=mmss(S.sec);$('#iP').value=S.prog?'P'+S.prog:'—';
+ const ae=document.activeElement;if(ae!==$('#iRpm'))$('#iRpm').value=fmt(S.rpm);if(ae!==$('#iT'))$('#iT').value=mmss(S.sec);$('#iP').value=S.prog?'P'+S.prog:'—';if(ae!==$('#iC'))$('#iC').value=fmt(S.tset)+' °C';$('#bCool').textContent=S.cool?'❄ Ön soğutmayı durdur':'❄ Ön soğutma (FAST TEMP)';$('#bCool').classList.toggle('on',!!S.cool);$('#bCool').disabled=S.mode!=='use'||run;
  $('#bStart').disabled=S.mode!=='use'||run;$('#bStop').disabled=S.mode!=='use'||!run||S.phase==='decel'||S.phase==='error';$('#bLid').textContent=S.lid==='open'?'Kapağı kapat':'Kapağı aç';$('#bLid').disabled=S.mode!=='use'||S.cur>0;
  $('#bRot').disabled=S.mode!=='use'||run||S.lid!=='open'||nPlaced()>0;document.querySelectorAll('#setCard button,#setCard input').forEach(b=>b.disabled=S.mode!=='use'||run)}
 function panel(){const use=S.mode==='use';$('#mParts').classList.toggle('on',!use);$('#mUse').classList.toggle('on',use);$('#tName').textContent=(TASKS.find(x=>x.id===S.task)||{t:SETS[S.set]?SETS[S.set].n:''}).t;
@@ -467,12 +477,12 @@ function toggleLid(){if(S.mode!=='use')return;if(S.cur>0||S.phase!=='idle'){say(
 function changeRotor(){if(S.phase!=='idle'||S.lid!=='open'){say('Rotoru değiştirmek için kapak açık ve cihaz durmuş olmalı.');return}if(nPlaced()){say('Önce rotordaki bütün tüpleri çıkar.');return}
  S.rotor=ROTSIRA[(ROTSIRA.indexOf(S.rotor)+1)%ROTSIRA.length];S.slots=Array(R().N).fill(null);S.tray.forEach(t=>t.where=null);
  say(`${R().n} takıldı. Rotorun milde tam oturduğunu ve somununun sıkıldığını kontrol ettin. Bu rotor en fazla <b>${fmt(R().max)} rpm</b> çıkar.${S.rotor===SETS[S.set].rotor?'':' Ama bu görev için doğru rotor değil!'}`);render()}
-function pickTube(id){if(S.mode!=='use')return;const t=S.tray.find(x=>x.id===id);if(t.where!=null){slot(t.where);return}S.sel=S.sel===id?null:id;if(S.lid!=='open'&&S.sel)say('Tüpü yerleştirmek için önce <b>kapağı aç</b>.');else if(S.sel)say(`<b>${t.n}</b> seçildi (${fmt(t.m,2)} g). Şimdi rotorda bir yuvaya dokun.`);render()}
+function pickTube(id){if(S.mode!=='use')return;{const kp=$('#kpop');if(kp)kp.hidden=true}const t=S.tray.find(x=>x.id===id);if(t.where!=null){slot(t.where);return}S.sel=S.sel===id?null:id;if(S.lid!=='open'&&S.sel)say('Tüpü yerleştirmek için önce <b>kapağı aç</b>.');else if(S.sel)say(`<b>${t.n}</b> seçildi (${fmt(t.m,2)} g). Şimdi rotorda bir yuvaya dokun.`);render()}
 function vent(id){const t=S.tray.find(x=>x.id===id);t.vent=true;say(`<b>${t.id}</b>: kapağı çeker ocakta yavaşça açtın, <i>pıss</i> diye basınç çıktı ve kapağı sıkıca kapattın. Organik çözücü buharı tüpte basınç yapar; gazı alınmayan tüp santrifüjde sızdırabilir ya da kapağı fırlayabilir.`);render()}
 function slot(k){if(S.mode!=='use')return;if(S.lid!=='open'){say('Kapak kapalıyken rotora tüp koyamazsın.');return}if(S.cur>0)return;const t=S.slots[k];
  if(t){S.slots[k]=null;t.where=null;S.sel=null;checkPlaced();say(`${t.n} rotordan alındı.`);render();return}
  if(!S.sel){say('Önce raftan bir tüp seç.');return}const tube=S.tray.find(x=>x.id===S.sel);
- if(!fits(tube)){say((tube.kind==='fal'||tube.kind==='wf')?'<b>Falkon tüpü bu rotora sığmaz.</b> 15 mL tüpler <b>kovalı rotora</b> konur; rotoru değiştir.':S.rotor==='buc'?'<b>Bu tüp kovalı rotorun Falkon adaptörüne uymaz.</b> Tüp tipine uygun rotoru tak.':tube.kind==='epp'||tube.kind==='wm'?'<b>Mikrotüp bu rotora uymaz!</b> 5 mL yuvalarda mikrotüp boşta kalır ve santrifüjde kırılır. Rotoru <b>mikrotüp rotoruyla değiştir</b>.':'<b>Bu tüp mikrotüp yuvasına sığmaz.</b> 5 mL tüpler için açılı rotoru tak.');return}
+if(!fits(tube)){if(KDL)KDL.uymaz++;say((tube.kind==='fal'||tube.kind==='wf')?'<b>Falkon tüpü bu rotora sığmaz.</b> 15 mL tüpler <b>kovalı rotora</b> konur; rotoru değiştir.':S.rotor==='buc'?'<b>Bu tüp kovalı rotorun Falkon adaptörüne uymaz.</b> Tüp tipine uygun rotoru tak.':tube.kind==='epp'||tube.kind==='wm'?'<b>Mikrotüp bu rotora uymaz!</b> 5 mL yuvalarda mikrotüp boşta kalır ve santrifüjde kırılır. Rotoru <b>mikrotüp rotoruyla değiştir</b>.':'<b>Bu tüp mikrotüp yuvasına sığmaz.</b> 5 mL tüpler için açılı rotoru tak.');return}
  if((tube.kind==='ea'||tube.kind==='dcm')&&!tube.vent&&!sessiz()){say(`<b>Dur!</b> ${tube.id} tüpünde uçucu organik çözücü var. Santrifüje koymadan önce <b>gazını al</b> (Kontroller panelindeki <b>💨 Gazını al</b>).`);return}
  if(tube.where!=null)S.slots[tube.where]=null;S.slots[k]=tube;tube.where=k;S.sel=null;if(!checkPlaced())say(`${tube.n} → yuva ${k+1}. ${samplesAll()?'':'Sıradaki tüpü karşısına yerleştir.'}`);render()}
 function checkPlaced(){const v=imb();const ok=samplesAll()&&v.m<=R().tol;const was=S.f.placed;S.f.placed=ok;S.f.closed=S.f.closed&&ok;
@@ -486,32 +496,40 @@ function makeBalance(v){if(S.mode!=='use')return;const sk=S.set,mic=sk==='epp';c
  const ref=S.tray.find(t=>!BAL(t.kind));say(`Su ile <b>${fmt(v,1)} mL</b> denge tüpü hazır (${fmt(m,2)} g). Karşılaştır: ${ref.n} ${fmt(ref.m,2)} g. Şimdi bu tüpü bir yuvaya yerleştir.`);checkPlaced();render()}
 function checkSet(){const min=S.sec/60;const kinds=[...new Set(S.tray.filter(t=>!BAL(t.kind)).map(t=>t.kind))];S.f.set=S.rpm<=ROTORS[SETS[S.set].rotor].max&&kinds.every(k=>verdict(k,S.rpm,min)==='ok')}
 function setRpm(r){S.rpm=Math.max(500,Math.min(DEV_MAX,Math.round(r/10)*10));S.prog=0;checkSet()}
-function spinStep(d,s){if(S.phase!=='idle'||S.mode!=='use')return;if(d==='rpm')setRpm(S.rpm+s*100);else if(d==='t'){S.sec=Math.max(30,Math.min(5940,S.sec+s*30));S.prog=0;checkSet()}else if(d==='p'){S.prog=(((S.prog||1)-1+s+3)%3)+1;const p=PROGS[S.prog-1];S.rpm=p.rpm;S.sec=p.sec;checkSet()}S.msg=null;render()}
+function spinStep(d,s){if(S.phase!=='idle'||S.mode!=='use')return;if(d==='rpm')setRpm(S.rpm+s*100);else if(d==='t'){S.sec=Math.max(30,Math.min(5940,S.sec+s*30));S.prog=0;checkSet()}else if(d==='c'){S.tset=Math.max(-9,Math.min(40,Math.round(S.tset)+s))}else if(d==='p'){S.prog=(((S.prog||1)-1+s+3)%3)+1;const p=PROGS[S.prog-1];S.rpm=p.rpm;S.sec=p.sec;checkSet()}S.msg=null;render()}
 function devBtn(id){if(S.mode!=='use')return;if(id==='start'){S.phase==='idle'?start():stop();return}if(S.phase!=='idle'){say('Çalışırken yalnızca <b>START/STOP</b> tuşu kullanılabilir.');return}
  if(id==='rcf'){say('Bu laboratuvarda ayarları <b>rpm</b> ile yapıyoruz; RCF tuşunu kullanmana gerek yok.')}
- else if(id==='select'){S.sel2=S.sel2==='t'?'v':'t';knobPopYaz();say(`Ayar alanı: <b>${S.sel2==='t'?'süre':'hız'}</b>. Sağdaki yuvarlak <b>ayar düğmesi</b>: sağa çevirince artar, sola çevirince azalır.`)}
+ else if(id==='select'){S.sel2=S.sel2==='v'?'t':S.sel2==='t'?'c':'v';knobPopYaz();say(`Ayar alanı: <b>${{v:'hız',t:'süre',c:'sıcaklık'}[S.sel2]}</b>. Sağdaki yuvarlak <b>ayar düğmesi</b>: sağa çevirince artar, sola çevirince azalır.`)}
  else if(id==='prog'){spinStep('p',1);say(`Program <b>P${S.prog}</b> yüklendi: ${fmt(S.rpm)} rpm, ${mmss(S.sec)}. Programlar hazır ayarlardır; takılı rotor ve numunen için uygun mu, kontrol et.`);return}
- else if(id==='knob'||id==='knobR'||id==='knobL'||id==='minus'){spinStep(S.sel2==='t'?'t':'rpm',id==='knobL'||id==='minus'?-1:1);knobPopYaz();return}
+ else if(id==='knob'||id==='knobR'||id==='knobL'||id==='minus'){spinStep(S.sel2==='t'?'t':S.sel2==='c'?'c':'rpm',id==='knobL'||id==='minus'?-1:1);knobPopYaz();return}
  S.msg=null;render()}
 /* ayar düğmesi: tıklayınca açılan kutuda sola (azalt) / sağa (artır) çevrilir; basılı tutunca hızlı değişir */
 function knobPop(){let k=$('#kpop');if(!k){k=document.createElement('div');k.id='kpop';k.innerHTML='<div id="kpT"></div><div class="kpB"><button id="kL" title="Sola çevir: azalt">↺</button><b id="kpV"></b><button id="kR" title="Sağa çevir: artır">↻</button></div><div class="kpA"><span>sola: azalt</span><span>sağa: artır</span></div><button id="kX">Kapat</button>';k.hidden=true;document.body.appendChild(k);
   const rep=(btn,id)=>{let iv=null,to=null;const stop=()=>{clearTimeout(to);clearInterval(iv)};btn.addEventListener('pointerdown',e=>{e.preventDefault();devBtn(id);to=setTimeout(()=>{iv=setInterval(()=>devBtn(id),90)},420)});['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,stop))};
   rep(k.querySelector('#kL'),'knobL');rep(k.querySelector('#kR'),'knobR');k.querySelector('#kX').onclick=()=>{k.hidden=true}}
  if(S.phase!=='idle'){say('Çalışırken ayar değiştirilmez.');return}k.hidden=!k.hidden;knobPopYaz()}
-function knobPopYaz(){const k=$('#kpop');if(!k||k.hidden)return;$('#kpT').textContent='Ayar düğmesi · '+(S.sel2==='t'?'SÜRE':'HIZ');$('#kpV').textContent=S.sel2==='t'?mmss(S.sec):fmt(S.rpm)+' rpm';
+function knobPopYaz(){const k=$('#kpop');if(!k||k.hidden)return;$('#kpT').textContent='Ayar düğmesi · '+{v:'HIZ',t:'SÜRE',c:'SICAKLIK'}[S.sel2];$('#kpV').textContent=S.sel2==='t'?mmss(S.sec):S.sel2==='c'?Math.round(S.tset)+' °C':fmt(S.rpm)+' rpm';
  try{const p=window.scrOf('keys.knob');k.style.left=Math.max(8,Math.min(innerWidth-230,p[0]+40))+'px';k.style.top=Math.max(8,Math.min(innerHeight-170,p[1]-70))+'px'}catch(e){}}
+/* ön soğutma (FAST TEMP): kapak kapalıyken hazne ayarlanan sıcaklığa iner; START'a kadar o sıcaklıkta tutulur */
+function onSogutma(){if(S.mode!=='use'||S.phase!=='idle')return;{const kp=$('#kpop');if(kp)kp.hidden=true}if(!S.cool&&S.lid==='open'){S.msg='LId';say('Ön soğutma için <b>kapak kapalı</b> olmalı: açık haznede soğuk hava kaçar.');render();return}
+ S.cool=!S.cool;S.msg=null;say(S.cool?`Ön soğutma başladı: hazne ${fmt(S.temp,1)} °C, hedef <b>${fmt(S.tset)} °C</b>. Hazne soğuyunca tüpleri hızlıca yerleştirip kapağı kapat.`:'Ön soğutma durduruldu.');render()}
+/* tüp kapağı: gevşek kapak santrifüjde açılır, tüp sızdırır */
+function kapakSik(id){const t=S.tray.find(x=>x.id===id);if(!t||S.mode!=='use')return;t.cap=true;say(`<b>${t.n}</b>: kapağı sıkıca kapattın.`);render()}
+function kapakGevset(id){const t=S.tray.find(x=>x.id===id);if(!t||S.mode!=='use')return;t.cap=false;if(GAZLI(t)&&!t.vent){t.vent=true;say(`<b>${t.id}</b>: kapağı yavaşça gevşettin, <i>pıss</i> diye basınç çıktı. Kapak şimdi gevşek.`)}else say(`<b>${t.n}</b>: kapağı gevşettin.`);render()}
 function start(){if(S.mode!=='use')return;S.msg=null;const kp=$('#kpop');if(kp)kp.hidden=true;
  if(S.lid==='open'){S.msg='LId';say('<b>Kapak açık!</b> Santrifüj kapak kilitlenmeden çalışmaz. Önce kapağı kapat.');render();return}
  if(!nPlaced()){S.msg='Err';say('Rotor boş. Önce tüpleri yerleştir.');render();return}
- if(S.rpm>R().max){S.msg='Err';if(ot()){const t='Takılı rotorun sınırının üstünde bir hızla ('+fmt(S.rpm)+' rpm; '+R().n+' en fazla '+fmt(R().max)+' rpm) başlatma denendi';if(OT.tehlike.indexOf(t)<0)OT.tehlike.push(t)}say(`<b>Dur!</b> ${fmt(S.rpm)} rpm, takılı rotorun sınırının (<b>${R().n}: en fazla ${fmt(R().max)} rpm</b>) üstünde. Rotor ya da tüpler zarar görebilir; hızı düşür.${S.prog===2?' İpucu: ekranda mikrotüp programı P2 kalmış.':''}`);render();return}
- S.phase='accel';S.left=S.sec;S.elapsed=0;S.result=null;otAc();S.f.done=false;S.tray.forEach(t=>t.st=null);$('#res').innerHTML='';say('Santrifüj hızlanıyor… Kapak kilitlendi.');render()}
+ if(S.rpm>R().max){S.msg='Err';if(KDL)KDL.sinir++;if(ot()){const t='Takılı rotorun sınırının üstünde bir hızla ('+fmt(S.rpm)+' rpm; '+R().n+' en fazla '+fmt(R().max)+' rpm) başlatma denendi';if(OT.tehlike.indexOf(t)<0)OT.tehlike.push(t)}say(`<b>Dur!</b> ${fmt(S.rpm)} rpm, takılı rotorun sınırının (<b>${R().n}: en fazla ${fmt(R().max)} rpm</b>) üstünde. Rotor ya da tüpler zarar görebilir; hızı düşür.${S.prog===2?' İpucu: ekranda mikrotüp programı P2 kalmış.':''}`);render();return}
+ S.phase='accel';S.left=S.sec;S.elapsed=0;S.result=null;S.t0=S.temp;S.cool=false;otAc();if(window.__kdOlay)window.__kdOlay('start');S.f.done=false;S.tray.forEach(t=>t.st=null);$('#res').innerHTML='';say('Santrifüj hızlanıyor… Kapak kilitlendi.');render()}
 function stop(){if(S.phase==='accel'||S.phase==='run'){S.phase='decel';say('Durduruluyor. Rotor tamamen durana kadar kapak açılmaz.');render()}}
 /* ---------- sonuç ---------- */
 function tubeSide(t,v,x){const cap=CAPC[t.kind];
+ if(t.kind==='wm')return `<g transform="translate(${x} 20)"><path d="M2 8 h20 v58 l-10 28 l-10 -28 z" fill="rgba(255,255,255,.18)" stroke="#AEB9BE"/><rect x="0" y="0" width="24" height="9" rx="2" fill="${cap}"/><path d="M3.5 30 h17 v36 l-8.5 24 l-8.5 -24 z" fill="#BFE3EE" opacity=".85"/></g>`;
  if(t.kind==='epp'||t.kind==='wm'){const sup=v==='ok'?'#F1ECDD':v==='mid'?'#E2CFC0':'#CDB3A3';return `<g transform="translate(${x} 20)"><path d="M2 8 h20 v58 l-10 28 l-10 -28 z" fill="rgba(255,255,255,.18)" stroke="#AEB9BE"/><rect x="0" y="0" width="24" height="9" rx="2" fill="${cap}"/><path d="M3.5 22 h17 v44 l-8.5 24 l-8.5 -24 z" fill="${sup}" opacity=".9"/>${v==='ok'?'<path d="M7 80 l5 10 l5 -10 z" fill="#B9825A"/>':v==='mid'?'<path d="M6 76 l6 14 l6 -14 z" fill="#B9825A" opacity=".6"/>':''}</g>`}
  const body=inner=>`<g transform="translate(${x} 0)"><rect x="0" y="10" width="22" height="110" rx="10" fill="rgba(255,255,255,.15)" stroke="#AEB9BE"/><rect x="-1" y="2" width="24" height="12" rx="3" fill="${cap}"/>${inner}</g>`;
  if(t.kind==='blood'){if(v==='bad')return body('<rect x="2" y="30" width="18" height="88" rx="8" fill="#8E1B2A"/>');const pl=v==='ok'?46:30;return body(`<rect x="2" y="30" width="18" height="${pl}" fill="${v==='ok'?'#E9C46A':'#D59A63'}"/>${v==='mid'?`<rect x="2" y="${30+pl-12}" width="18" height="14" fill="#7A0F18" opacity=".45"/>`:''}<rect x="2" y="${30+pl}" width="18" height="${88-pl}" rx="8" fill="#7A0F18"/>`)}
  if(t.kind==='water'||t.kind==='wf')return body('<rect x="2" y="50" width="18" height="68" rx="8" fill="#BFE3EE" opacity=".8"/>');
+ if(t.kind==='ww'){const sd=v==='ok'?9:v==='mid'?5:0;return body(`<rect x="2" y="34" width="18" height="${84-sd}" fill="${v==='ok'?'#E3D7A8':v==='mid'?'#B9A27A':'#8B6A45'}" opacity=".92"/>${sd?`<rect x="2" y="${118-sd}" width="18" height="${sd}" rx="6" fill="#4A3320"/>`:''}`)}
  if(t.kind==='fal'){const sd=v==='ok'?8:v==='mid'?4:0;return body(`<rect x="2" y="34" width="18" height="${84-sd}" fill="${v==='ok'?'#F3E3A0':'#E6D08A'}" opacity=".9"/>${sd?`<rect x="2" y="${118-sd}" width="18" height="${sd}" rx="6" fill="#B98D3E"/>`:''}`)}
  const em=v==='ok'?3:v==='mid'?12:30;const org=t.kind==='ea'?'#F3EBC8':'#EEF1E8',aq='#D9C49A';
  if(t.kind==='ea')return body(`<rect x="2" y="30" width="18" height="${60-em/2}" fill="${org}" opacity=".95"/><rect x="2" y="${90-em/2}" width="18" height="${em}" fill="#FFFFFF" opacity=".9"/><rect x="2" y="${90+em/2}" width="18" height="${28-em/2}" rx="8" fill="${aq}"/>`);
@@ -558,15 +576,69 @@ function raporAc(){if(!OT)return;
 function serbestKur(){if(S.phase!=='idle')return;S.slots.fill(null);reset('bos');S.mode='use';otBasla();render()}
 function serbestYenile(){if(S.phase!=='idle')return;const o=OT;S.slots.fill(null);reset('bos');S.mode='use';OT=o;if(OT)OT.cur=null;render()}
 window.serbestRapor={ac:raporAc,ot:()=>OT};
+/* ===== Kendini Dene (kendini_dene.js + kendini_dene_veri.js): görevin tezgâhı, sessiz kayıt ve değerlendirme =====
+   Görev verisi (başlangıç durumu, hedefler, kontroller) kendini_dene_veri.js'te. Görev sırasında ipucu ve uyarı yoktur;
+   cihaz gerçekte olacağı gibi tepki verir (dengesizlikte durur, sınırın üstündeki hızda başlamaz, gevşek kapaklı tüp sızdırır).
+   Her çalıştırma kaydedilir; ✅ Değerlendir son tamamlanan çalıştırmayı makaleye ve laboratuvar kurallarına göre puanlar. */
+let KDG=null,KDL=null;
+const kdKutle=t=>t.kutle||(t.kind==='ww'?6.8+t.ml*1.01:t.kind==='wf'?6.8+t.ml:t.kind==='epp'?1.0+t.ml*(t.yog||1):t.kind==='wm'?1.0+t.ml:6.5+t.ml*(t.yog||1));
+function kdKur(g){if(S.phase!=='idle')return;KDG=g;const b=g.baslangic;SETS.kd={n:g.id+' · '+g.ad,rotor:g.hedef.rotor,intro:'',tubes:()=>[],bal:[]};
+ S.slots.fill(null);reset('bos');S.mode='use';S.set='kd';S.task='kd';S.rotor=b.rotor;S.slots=Array(ROTORS[b.rotor].N).fill(null);S.temp=b.temp;S.tset=b.tset;S.cool=false;S.rpm=13000;S.sec=600;S.prog=2;
+ S.tray=b.tupler.map(t=>({id:t.id,lab:t.lab,n:t.ad,kind:t.kind,tur:t.tur,m:kdKutle(t),info:fmt(t.ml,t.ml<1?1:0)+' mL',where:null,st:null,cap:t.cap!==false,leak:false,vent:t.gaz?false:true}));
+ clearTubes();KDL={t0:Date.now(),kosu:[],sinir:0,uymaz:0};window.__kdOlay=kdOlay;render()}
+/* hedefe göre ayrım: hız ve süre makaledekinin %95'i ve üstü → tam; %60–70 → kısmi */
+function kdKalite(k){const T=KDG.hedef,r=k.rpm/T.rpm,m=k.gecen/60/T.dk;return r>=.95&&m>=.95?'ok':r>=.7&&m>=.6?'mid':'bad'}
+function kdOlay(tip){if(!KDL)return;
+ if(tip==='start'){const v=imb();KDL.kosu.push({rotor:S.rotor,rn:R().n,rpm:S.rpm,sec:S.sec,tset:S.tset,t0:S.t0,imb:v.m,tol:R().tol,
+   tup:S.slots.filter(Boolean).map(t=>({id:t.id,kind:t.kind,n:t.n,info:t.info})),
+   risk:S.slots.filter(Boolean).map(t=>GAZLI(t)&&!t.vent?{id:t.id,neden:'gaz'}:t.cap===false?{id:t.id,neden:'kapak'}:null).filter(Boolean),bitti:false,hata:false,gecen:0});return}
+ const k=KDL.kosu[KDL.kosu.length-1];if(!k)return;k.gecen=S.elapsed;k.hata=tip==='hata';k.bitti=!k.hata;k.tamam=k.bitti&&S.elapsed>=k.sec-1;
+ if(k.bitti){const q=kdKalite(k);S.tray.forEach(t=>{if(t.where!=null)t.st=q})}}
+function kdDegerlenir(){return !!KDL&&KDL.kosu.some(k=>k.tamam)}
+function kdDegerlendir(){if(!kdDegerlenir())return null;const g=KDG,T=g.hedef,ks=KDL.kosu,k=ks.filter(x=>x.tamam).pop();
+ const numuneler=S.tray.filter(t=>!BAL(t.kind)).map(t=>t.id),risk=n=>ks.some(x=>x.risk.some(r=>r.neden===n));
+ const OK={rotor:k.rotor===T.rotor,hiz:Math.abs(k.rpm-T.rpm)<=T.rpm*.05,sure:Math.abs(k.sec-T.dk*60)<=T.dk*60*.05,sicaklik:Math.abs(k.tset-T.c)<=1,
+  onsogutma:k.t0<=T.c+2,kapak:!risk('kapak'),gaz:!risk('gaz'),denge:!ks.some(x=>x.hata),numune:numuneler.every(id=>k.tup.some(t=>t.id===id))};
+ const AY={rotor:'Kullanılan: '+k.rn,hiz:'Ayarlanan: '+fmt(k.rpm)+' rpm',sure:'Ayarlanan: '+mmss(k.sec),sicaklik:'Ayarlanan: '+fmt(k.tset)+' °C',
+  onsogutma:'Başlarken hazne '+fmt(k.t0,1)+' °C',denge:ks.filter(x=>x.hata).length?'Dengesizlikten duran çalıştırma: '+ks.filter(x=>x.hata).length:'',
+  kapak:'',gaz:'',numune:k.tup.filter(t=>numuneler.indexOf(t.id)>=0).length+' / '+numuneler.length+' numune'};
+ const satir=g.kontroller.map(c=>({id:c.id,kaynak:c.kaynak,tur:c.tur,ok:!!OK[c.id],metin:OK[c.id]?c.iyi:c.kotu,ayrinti:AY[c.id]||'',ders:c.ders}));
+ if(KDL.sinir)satir.push({id:'sinir',kaynak:'ders',tur:'kritik',ok:false,metin:'Takılı rotorun hız sınırının üstünde başlatma denendi ('+KDL.sinir+' kez); cihaz izin vermedi. Rotor ya da tüpler zarar görebilirdi.',ayrinti:'',ders:'senepp'});
+ const say=s=>({ok:satir.filter(x=>x.kaynak===s&&x.ok).length,top:satir.filter(x=>x.kaynak===s).length}),kritik=satir.some(x=>!x.ok&&x.tur==='kritik');
+ const KISA={rotor:'yanlış rotor kullandın',hiz:'hızı makaledeki gibi ayarlamadın',sure:'süreyi makaledeki gibi ayarlamadın',sicaklik:'sıcaklığı makaledeki gibi ayarlamadın',onsogutma:'cihazı önceden soğutmadın',
+  kapak:'bir tüpün kapağı gevşek kaldı ve tüp sızdırdı',gaz:'tüplerin gaz basıncını boşaltmadın',denge:'rotoru dengesiz yükledin',numune:'numunelerin hepsini santrifüjlemedin',sinir:'rotorun hız sınırını aştın'};
+ const SONUC={onsogutma:'Gerçek bir çalışmada bu, analitlerin kararlılığını etkileyebilirdi.',kapak:'Gerçekte numune kaybolur, hazne kirlenir.',gaz:'Gerçekte numune kaybolur, çözücü buharı yayılır.',denge:'Gerçekte bu, rotora ve cihaza zarar verir.',rotor:'Sonuçlar makaledekiyle karşılaştırılamaz.',sinir:'Gerçekte rotor ya da tüpler zarar görebilir.'};
+ const m=say('makale'),d=say('ders'),yan=satir.filter(x=>!x.ok);
+ let oz=m.ok===m.top?'Makaledeki protokole tam uyum sağladın ('+m.ok+'/'+m.top+').':'Makaledeki koşulların '+(m.top-m.ok)+' tanesine uymadın ('+m.ok+'/'+m.top+').';
+ const dy=yan.filter(x=>x.kaynak==='ders'),my=yan.filter(x=>x.kaynak==='makale');
+ if(!yan.length)oz+=' Laboratuvar uygulamaların da eksiksizdi. Tebrikler, bir araştırmacı gibi çalıştın!';
+ else{const ilk=(kritik?yan.filter(x=>x.tur==='kritik'):dy.length?dy:my)[0];oz+=(m.ok===m.top?' Ancak ':' Ayrıca ')+(dy.length?dy:my).map(x=>KISA[x.id]).filter(Boolean).join(', ')+'.'+(SONUC[ilk.id]?' '+SONUC[ilk.id]:'');
+  if(kritik)oz+=' Kritik hata olduğu için görev tamamlanmış sayılmadı; düzeltip tekrar dene.'}
+ /* sonuç görüntüsü: değerlendirilen çalıştırmadaki tüpler */
+ const q=kdKalite(k),sizan=new Set();ks.forEach(x=>x.risk.forEach(r=>sizan.add(r.id)));
+ const list=k.tup;const svg=`<svg viewBox="0 0 ${Math.max(170,list.length*30+10)} 150" role="img" aria-label="Santrifüj sonrası tüpler">${list.map((t,i)=>tubeSide(t,BAL(t.kind)?'ok':q,6+i*30)+(sizan.has(t.id)?`<text x="${17+i*30}" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="#C62828">sızdı</text>`:'')).join('')}</svg>`;
+ const gor={ok:'Ayrım tam: çöken madde dipte, üstteki sıvı berrak.',mid:'Ayrım kısmi: çökelti gevşek, üstteki sıvı biraz bulanık.',bad:'Ayrım olmadı: tüpler hâlâ bulanık.'}[q]+(sizan.size?' Sızdıran tüp(ler): '+[...sizan].join(', ')+'.':'');
+ return {gorev:g.id,makale:m,ders:d,kritik,satir,ozet:oz,svg,gorunum:gor,kosu:{rpm:k.rpm,sec:k.sec,rotor:k.rn,tset:k.tset,t0:k.t0},sure:Math.round((Date.now()-KDL.t0)/60000)}}
+/* görev sırasında seçili tüp için kapak işlemleri (her tüpte aynı düğmeler: ipucu vermez) */
+function kdTup(){const t=S.tray.find(x=>x.id===S.sel);return t?{id:t.id,n:t.n,info:t.info,vida:GAZLI(t)||BIG(t.kind),cap:t.cap!==false}:null}
+window.KD_CIHAZ={kur:kdKur,degerlenir:kdDegerlenir,degerlendir:kdDegerlendir,tup:kdTup,kapakSik:id=>kapakSik(id),kapakGevset:id=>kapakGevset(id),
+ durum:()=>{if(!KDL)return '';const n=KDL.kosu.length,t=KDL.kosu.filter(k=>k.tamam).length;return n?`<b>${n}</b> çalıştırma kaydedildi${t?` · <b>${t}</b> tanesi süresini tamamladı`:''}.`:'Henüz çalıştırma yok.'},
+ kosuSay:()=>KDL?KDL.kosu.length:0};
 /* ---------- döngü ---------- */
 let last=performance.now();
 function loop(){const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;let ch=false;
  if(S.phase==='accel'){S.cur=Math.min(S.rpm,S.cur+3000*dt);ch=true;const v=imb();if(S.cur>900&&v.m>R().tol){S.phase='error';S.msg='Imb';say(`<b>Dengesizlik!</b> Rotor ${fmt(v.m,2)} g dengesiz; cihaz titreşimi algılayıp durdu. Gerçekte bu, rotora ve yataklara zarar verir. Rotor durunca kapağı aç ve tüpleri <b>karşılıklı</b> diz.`);render()}
   else if(S.cur>=S.rpm){S.phase='run';S.f.started=true;say(`Çalışıyor: ${fmt(S.rpm)} rpm. Süre hızlandırılmış gösteriliyor (1 sn ≈ ${SPEED} sn).`);render()}}
- else if(S.phase==='run'){S.left-=dt*SPEED;S.elapsed+=dt*SPEED;S.temp=Math.min(26,S.temp+dt*.02);ch=true;if(S.left<=0){S.left=0;S.elapsed=S.sec;S.phase='decel';render()}}
+ else if(S.phase==='run'){S.left-=dt*SPEED;S.elapsed+=dt*SPEED;ch=true;if(S.left<=0){S.left=0;S.elapsed=S.sec;S.phase='decel';render()}}
  else if(S.phase==='decel'||S.phase==='error'){S.cur=Math.max(0,S.cur-(S.phase==='error'?6000:3000)*dt);ch=true;if(S.cur<=0){const wasErr=S.phase==='error';S.phase='idle';S.left=S.sec;
-   otKapat(wasErr);if(!wasErr&&S.elapsed>0){S.result={rpm:S.rpm,min:Math.round(S.elapsed)/60};S.tray.forEach(t=>{if(t.where!=null)t.st=verdict(t.kind,S.result.rpm,S.result.min)});S.msg='End';say('Rotor durdu, kapak kilidi açıldı. Şimdi <b>kapağı aç</b> ve sonuca bak.')}render()}}
+   /* gevşek kapaklı ya da gazı alınmamış tüp dönerken sızdırır */
+   S.slots.forEach(t=>{if(t&&!t.leak&&(t.cap===false||(GAZLI(t)&&!t.vent))){t.leak=true;S.spill=true}});
+   otKapat(wasErr);if(!wasErr&&S.elapsed>0){S.result={rpm:S.rpm,min:Math.round(S.elapsed)/60};S.tray.forEach(t=>{if(t.where!=null)t.st=verdict(t.kind,S.result.rpm,S.result.min)});S.msg='End';say('Rotor durdu, kapak kilidi açıldı. Şimdi <b>kapağı aç</b> ve sonuca bak.')}if(window.__kdOlay)window.__kdOlay(wasErr?'hata':'bitti');render()}}
  if(S.cur>0)S.rot+=Math.min(S.cur,900)/60*2*Math.PI*dt*.35;
+ /* hazne sıcaklığı (dakika başına, hızlandırılmış zamanla): çalışırken ya da ön soğutmada soğutucu ayara götürür; boşta oda sıcaklığına (22 °C) döner */
+ {const dm=dt*SPEED/60,on=S.cool||S.phase!=='idle',hedef=on?S.tset:22,acik=S.lid==='open',T0=S.temp;
+  const hiz=S.temp>hedef?(on?(acik?.6:2):(acik?1:.3)):(on?1.5:(acik?1:.3));S.temp+=Math.sign(hedef-S.temp)*Math.min(Math.abs(hedef-S.temp),hiz*dm);
+  if(Math.abs(S.temp-T0)>1e-6&&Math.floor(S.temp*10)!==Math.floor(T0*10))ch=true}
  if(ch)live()}
 /* ---------- girişler ---------- */
 function goLab(e){if(e&&e.preventDefault)e.preventDefault();const ret=new URLSearchParams(location.search).get('ret');location.href=(/github\.io$/.test(location.hostname)?'':'https://spemrt.github.io/toksilab/')+'lab_giris.html'+(ret?'#'+ret:'')}
@@ -574,15 +646,16 @@ $('#mHome').onclick=goLab;{const a=document.getElementById('hLab');if(a)a.onclic
 $('#mTasks').onclick=$('#tOpen').onclick=()=>$('#tdlg').showModal();$('#tClose').onclick=()=>$('#tdlg').close();
 $('#mParts').onclick=()=>{if(S.phase!=='idle')return;S.slots.fill(null);reset('parts');S.mode='parts';render()};$('#mUse').onclick=()=>{if(S.task==='parts')reset('kan');S.mode='use';render()};
 $('#mReset').onclick=()=>{if(S.phase!=='idle')return;S.done={};S.seen={};S.rotor='ang';reset('parts');S.mode='parts';render()};
-$('#bLid').onclick=toggleLid;$('#bRot').onclick=changeRotor;$('#bStart').onclick=start;$('#bStop').onclick=stop;
+$('#bLid').onclick=toggleLid;$('#bRot').onclick=changeRotor;$('#bCool').onclick=onSogutma;$('#bStart').onclick=start;$('#bStop').onclick=stop;
 document.querySelectorAll('#setCard [data-d]').forEach(b=>b.onclick=()=>spinStep(b.dataset.d,+b.dataset.s));
 $('#iRpm').onchange=e=>{setRpm(+String(e.target.value).replace(/\D/g,''));S.msg=null;render()};
+$('#iC').onchange=e=>{const v=parseInt(String(e.target.value).replace(/[^\d-]/g,''),10);if(!isNaN(v))S.tset=Math.max(-9,Math.min(40,v));render()};
 $('#iT').onchange=e=>{const m=String(e.target.value).match(/(\d+)(?::(\d+))?/);if(m){S.sec=Math.max(30,Math.min(5940,m[2]!=null?+m[1]*60+ +m[2]:+m[1]*60));S.prog=0;checkSet()}render()};
 reset('parts');
 try{build()}catch(err){console.error(err);$('#nogl').hidden=false}
 setInterval(loop,50);
 window.scrOf=n=>{const o=n.split('.').reduce((a,k)=>a[k],K);const v=o.getWorldPosition(new THREE.Vector3()).project(R3.cam);const rc=box.getBoundingClientRect();return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]};
-Object.assign(window,{serbestKur,autoBalance,reset,render,toggleLid,changeRotor,pickTube,vent,slot,makeBalance,spinStep,devBtn,start,stop,setRpm,onHot,imb});Object.defineProperty(window,'S',{get:()=>S});window.__cen=1;
+Object.assign(window,{onSogutma,kapakSik,kapakGevset,serbestKur,autoBalance,reset,render,toggleLid,changeRotor,pickTube,vent,slot,makeBalance,spinStep,devBtn,start,stop,setRpm,onHot,imb});Object.defineProperty(window,'S',{get:()=>S});window.__cen=1;
 window.TL_GOREV=()=>S&&S.done; /* eğitim çubuğu için (salt okunur) */
 
 /* tam sayfa yardımcıları */

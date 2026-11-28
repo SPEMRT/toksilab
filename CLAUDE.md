@@ -30,17 +30,44 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   sistani (hstani + gctani adımları çalışma anında birleşir), hsyukle, hstus, gctus, pctani, pcsekans, hsbaslat,
   hsgctest (her dersin ilk sorusu). Eski `?ders=hs` / `?ders=gc` buraya açılır; hstani+gctani bitmişse sistani ✓.
   Veri analizi (`?ders=da`) ve metot geliştirme (`?mod=metot`) ayrı.
-- HS-GC-MS serbest kullanım `hs_serbest.js`: `?serbest=hs|gc|pc` ya da parametresiz açılışta; üç sekme, alt düğmeler,
-  sağda "Burada neler yapabilirsin?" + maskot (sayfanın `#say` uyarılarını aktarır). SOP ekranı (16 adım) yalnızca
-  "Kanda etanol" modülü aktifken (localStorage `toksilab_egitim_v1`.aktif) ya da `?gorev=`/`?mod=`/`?egitim=`/`?sop=` ile.
-  Dersten "serbest kullanım"a geçişte bölümün cihazının sekmesi açılır.
+- Serbest kullanım kaldırıldı (kullanıcı isteği; yerine **Kendini Dene**). Arayüzde "Serbest kullanım" yazmaz. Cihaz
+  sayfalarında eski `?serbest=1`/`?gorev=free` adresi Kendini Dene listesini açar (kilitliyse kilit mesajı). Sayfaların içindeki
+  eski serbest kullanım kodu (sessiz kayıt, rapor) yerinde duruyor; santrifüjde Kendini Dene görevi o düzeni kullanıyor
+  (`SERB`, `kontrolEk`). HS-GC-MS `hs_serbest.js`: parametresiz ya da `?serbest=` ile açılınca `?ders=hsgc` listesine gider;
+  yalnız başka sayfaların görünüm bağlantıları (`hsgcms_pilot.html#prep`) eski sekmeli düzende açılır. SOP ekranı (16 adım)
+  yalnızca "Kanda etanol" modülü aktifken (localStorage `toksilab_egitim_v1`.aktif) ya da `?gorev=`/`?mod=`/`?egitim=`/`?sop=` ile.
+  `araclar/model_cikar.js` sayfaları `?serbest=1` ile açıyor: artık ders listesi açılır; modeli yeniden çıkarırken sahneyi kontrol et.
+- **Kendini Dene** (`kendini_dene.js` ekranlar + `kendini_dene_veri.js` veri): bir cihazın bütün dersleri bitince açılır.
+  Kurgusal makale ("ToksiLab Training Papers", yazarlar ToksiLab ekibi, her makalede iki dilde kurgusallık notu; gerçek
+  dergi/yayıncı logosu kullanılmaz), fosforlu kalemle işaretli adım tezgâhta ipucusuz uygulanır, ✅ Değerlendir ile rapor:
+  📄 makaleye uyum (rotor, hız, süre, sıcaklık) ve 🎓 laboratuvar uygulama bilgisi iki ayrı puan; hatalarda "dersi tekrarla"
+  kısayolu; sonuç görüntüsü. Kritik hata (dengesizlik, gevşek kapak/gazı alınmamış tüp sızıntısı, rotor, hız sınırı) varsa
+  görev "tamamlandı" sayılmaz. Cihaz kritik hatada gerçekteki gibi tepki verir (durur, Err, sızıntı) ama maskot ipucu vermez.
+  Akış: cihaz sayfasında sol menüde sarı **📝 Kendini Dene** düğmesi (dersler bitmeden 🔒 + "3/5"; görevi olmayan cihazda
+  "Yakında") ve bölüm listesinin altında kart → makale listesi (`KD.liste`) → makale paneli (`KD.makale`, referans tasarım,
+  Türkçe/İngilizce) → "Görevi başlat" = `<cihaz>_pilot.html?kd=TL-01` → rapor (`KD.rapor`: Tekrar dene, Sonraki makale,
+  Makale listesi, Yazdır). Son ders bitince tebrik penceresi bir kez (`KD.tebrik`; kaçırılırsa sonraki girişte). Ana sayfada
+  Eğitimler ile Adli Vakalar arasında kart → cihaz seçimi (`KD.cihazlar`, adresle `index.html#kendini`): kilitli cihaz derse
+  götürür, görevi olmayan "Yakında". İlerleme: localStorage `toksilab_kendini_dene_v1` (en iyi puan, tamamlandı, tebrik).
+  Şimdilik yalnız santrifüjde 3 görev: TL-01 atık su (15 mL tüp, 3.500 rpm, kovalı), TL-02 plazma protein çöktürme
+  (13.000 rpm, mikrotüp rotoru, 3 tüp 120°), TL-03 MTBE ile LLE (3.000 rpm, kovalı, gaz alma + kapağı yeniden sıkma); hız
+  makalelerde **rpm** (kullanıcı kararı). Yeni görev = `kendini_dene_veri.js`'e veri; yeni cihaz için o cihaz sayfasına
+  `window.KD_CIHAZ` = {kur, degerlenir, degerlendir, tup, kapakSik, kapakGevset, durum, kosuSay} değerlendiricisi gerekir
+  (santrifüjdeki örneğe bak). Kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince
+  bütün makaleler birden açılır, "tamamlandı" = kritik hata yok (puan şartı yok), rapor yazdırılabilir, Geri al görevde
+  çalışır ama yapılan hatalar rapordan silinmez, "tüpleri sarsmadan çıkarma" değerlendirilmez.
+- Santrifüj (`santrifuj_pilot.html`): sıcaklık ayarı (Kontroller'de "Sıcaklık" satırı; cihazda SELECT hız → süre → sıcaklık)
+  ve **ön soğutma** (FAST TEMP, `onSogutma`; kapak kapalıyken; hazne `S.temp` ayara `S.tset` iner, başlarken `S.t0`). Tüp
+  kapağı `t.cap` (gevşekse kapak 3B'de yukarıda ve eğik; ipucunda "kapak gevşek"), `kapakSik`/`kapakGevset`; gevşek kapaklı
+  ya da gazı alınmamış tüp dönünce sızar (`t.leak`, haznede birikinti `S.spill`). Yeni ders `sensic` "Sıcaklık, ön soğutma ve
+  kapak kontrolü" (5. ders; kilit için gerekli). Atık su tüpü türü `ww`.
 - Ana sayfa "Eğitimler" paneli (`index.html` → `egitimCiz`): ilk açılışta 5 kategori 1→5 öğrenme yolu (renkli kartlar,
   ilerleme çubuğu, Toksi + "Devam et ›" sıradaki konuyu açar); kategoriye dokununca kartlar üstte numaralı şeride
   küçülür, konular kare kartlar (✓ bitti, SIRADAKİ, kısmi %); karta dokununca ayrıntı penceresi (`#ekDt`, bölümler +
   Başla). İlerleme `IZ` tablosuyla: cihaz/HS dersleri `toksilab_ders_v1` (ders kimlikleri), kalibrasyon
   `toksilab_kalibrasyon_v1` (8 bölüm), analiz modülü `TLE`. Yeni ders eklenince `IZ`'ye kimlikleriyle ekle.
 - Ana sayfa (`index.html`): karşılama "Bir laboratuvar. Sınırsız deneme. Gerçek bir deneyim." (anahtar kelimeler
-  turkuaz) ve bento kartlar (Laboratuvarı Tanı büyük, Eğitimler ve Adli Vakalar küçük); 1366×768 ekrana sığacak kadar
+  turkuaz) ve bento kartlar (Laboratuvarı Tanı büyük; sağda alt alta Eğitimler, Kendini Dene, Adli Vakalar küçük ve yatay); 1366×768 ekrana sığacak kadar
   sade. Kullanıcı isteğiyle kaldırılanlar: büyük Toksi ve balonu, sayaçlar, "ToksiLab ekibi" bölümü, üst menüdeki
   "Hakkında" ve "Eğitimler" (Hakkında paneli `#hakkinda` adresiyle hâlâ açılır). İlerleme varsa "Kaldığın yer ·
   Devam et" şeridi (`anaCiz`). İlerleme yalnızca tarayıcıda (localStorage); hesap/sunucu yok.
@@ -75,7 +102,7 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   "‹ Geri" önceki ekrana döner (Devam'a basılan an); geri alınan adımın görevi yeniden istenir. Yöntem: dokunuştan hemen
   önce (`pointerdown`, yakalama evresi) cihaz durumunun kopyası alınır; dokunuş işlem yaptıysa (sayfa `__izin` ile izin verdi,
   bir düğmeye basıldı ya da dersin yeri değişti) ve durum değiştiyse yığına konur (en çok 300). Sahneler `S`'ten çizildiği
-  için geri yükleme görüntüyü de düzeltir. `cihaz_ders.js` (8 cihaz + serbest kullanımda üst çubukta `#mGeri`), `hs_ders.js`
+  için geri yükleme görüntüyü de düzeltir. `cihaz_ders.js` (8 cihaz + Kendini Dene görevinde sol menüde `#mGeri`), `hs_ders.js`
   (HS-GC-MS; durum: S, PLAN, IC, METH, açık ekran ve menüler; programda pencere açıkken yapılanlar pencereyle birlikte tek
   işlem; cihaz çalışırken kapalı), `kalibrasyon_pilot.html` (`geriAl`: önce verilen yanıt silinir, sonra önceki adım).
   Hareket sürerken (`S.busy`, `S.anim`, SPE tween) geri alınmaz. Ctrl+Z da çalışır. Sayfanın `S` dışında durumu varsa
@@ -96,6 +123,7 @@ Testler `tests/` klasöründe; ayrıntı `tests/README.md`. İlk kullanımda bir
 | `lab_giris.html` veya `gaz_pilot.html` | `node tests/labtur.js` |
 | `cihaz_ders.js` ortak kısmı, `anamenu.js`, `egitim_cubugu.js` | `node tests/dersler.js` (hepsi, uzun sürer: arka planda çalıştır) |
 | Geri al (`geri_al.js`, ders dosyalarındaki geri al kısmı, bir sayfanın durumu) | `GERI=1 node tests/dersler.js <sayfa>` · HS-GC-MS: `node tests/hs_geri.js` |
+| Kendini Dene (`kendini_dene*.js`, santrifüjün görev/değerlendirme kısmı) | `node tests/kendini_dene.js` (3 görev, doğru + hatalı yol) |
 
 - Sonucu kullanıcıya bildir; başarısız test varsa nedenini incele (simülasyon hatası mı, test robotunun eksiği mi) ve açıkça söyle.
 - Yeni bir derste halkanın göstermediği, öğrencinin karar verdiği bir adım varsa robot takılabilir:

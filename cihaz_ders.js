@@ -1,7 +1,7 @@
 /* MY ToksiLab · Rehberli dersler: 3B cihaz sayfaları
    Sayfa doğrudan rehberli açılır; ?ders= yoksa bölüm listesi gösterilir.
    Serbest kullanım aynı sayfada açılır (?serbest=1): görev yok, solda yalnız ⚙ Kontroller eklenir, sağ panel küçültülebilir.
-   santrifuj_pilot.html?ders=sentani | senkan | senlle | senepp  (tanıma · kandan plazma · faz ayırma · protein çöktürme)
+   santrifuj_pilot.html?ders=sentani | senkan | senlle | senepp | sensic  (tanıma · kandan plazma · faz ayırma · protein çöktürme · soğutma ve kapak)
    vorteks_pilot.html?ders=vortani | vorkul | vorlle   (tanıma · HS viali · ekstraksiyon)
    terazi_pilot.html?ders=terani | terkal | ter10      (tanıma · seviye ve kalibrasyon · 10 mg tartım)
    ultra_pilot.html?ders=ulttani | ultdeg              (tanıma · mobil faz degazlama)
@@ -16,7 +16,12 @@ var Q=null;try{Q=new URLSearchParams(location.search)}catch(e){}
 if(!Q)return;
 /* geri al motoru (geri_al.js): sayfaya bir kez eklenir; basla() yüklenmesini bekler */
 if(!window.GERIAL&&!document.getElementById('geriAlJs')){var gj=document.createElement('script');gj.id='geriAlJs';gj.charset='utf-8';gj.src='geri_al.js?v='+Math.floor(Date.now()/3e5);(document.head||document.documentElement).appendChild(gj)}
-var SERB=Q.get('serbest')==='1'||Q.get('gorev')==='free',NOT='';
+/* Kendini Dene (kendini_dene_veri.js, kendini_dene.js): sırayla bir kez eklenir; basla() yüklenmesini bekler */
+if(!window.KD&&!document.getElementById('kdJs')){var kv=document.createElement('script');kv.id='kdVeriJs';kv.charset='utf-8';kv.src='kendini_dene_veri.js?v='+Math.floor(Date.now()/3e5);
+ kv.onload=function(){var ku=document.createElement('script');ku.id='kdJs';ku.charset='utf-8';ku.src='kendini_dene.js?v='+Math.floor(Date.now()/3e5);(document.head||document.documentElement).appendChild(ku)};(document.head||document.documentElement).appendChild(kv)}
+/* ?kd=TL-01: Kendini Dene görevi (sessiz, ipucusuz); ?kd=liste: makale listesi açılır. Eski serbest kullanım adresleri listeye gider. */
+var KDQ=Q.get('kd')||'';if(!KDQ&&(Q.get('serbest')==='1'||Q.get('gorev')==='free'))KDQ='liste';
+var SERB=false,KDG=null,KDC=null,KDB=0,NOT='';
 /* maskot (maskot.js): rehber kartı; yoksa hiçbir şey eklenmez */
 var MK=window.MASKOT,MAD=MK?MK.AD:'UZM. MY';function mkart(d,t){return MK?'<div class="mskYer">'+MK.kart(d,t)+'</div>':''}
 var SAYFA=location.pathname.split('/').pop()||'';
@@ -316,7 +321,8 @@ function rpm(v){return Math.round(v).toLocaleString('tr-TR')}
 function mmss(sn){sn=Math.max(0,Math.round(sn));return Math.floor(sn/60)+':'+('0'+sn%60).slice(-2)}
 function tol(s){return {buc:.5,mic:.15,ang:.5}[s.rotor]||.5}
 function denge(s){var v=window.imb(),n=s.slots.filter(Boolean).length,t=tol(s);return 'Rotorda '+n+' tüp · dengesizlik '+g2(v.m)+' g (sınır '+g2(t)+' g)'+(n&&v.m>t?' ✗':n?' ✓':'')}
-function ekran(s){return 'Ekran: P'+(s.prog||'–')+' · '+rpm(s.rpm)+' rpm · '+mmss(s.sec)+' · ayar alanı: '+(s.sel2==='t'?'süre':'hız')}
+function ekran(s){return 'Ekran: P'+(s.prog||'–')+' · '+rpm(s.rpm)+' rpm · '+mmss(s.sec)+' · '+Math.round(s.tset)+' °C · ayar alanı: '+({v:'hız',t:'süre',c:'sıcaklık'}[s.sel2]||'hız')}
+function sicak(s){return 'Hazne '+s.temp.toFixed(1).replace('.',',')+' °C · ayar '+Math.round(s.tset)+' °C · '+(s.cool?(s.temp>s.tset+.5?'ön soğutma sürüyor…':'soğutuldu ✓'):'soğutma kapalı')}
 function calisma(s){return {idle:'Hazır',accel:'Hızlanıyor',run:'Çalışıyor',decel:'Yavaşlıyor',error:'DENGESİZLİK, duruyor'}[s.phase]+' · '+rpm(Math.round(s.cur/10)*10)+' rpm · kalan '+mmss(s.phase==='idle'?0:s.left)}
 /* kapak açıkken ön kenar ekranın üstüne çıkar; halka kapağın görünen alt bandına (menteşe tarafı) konur */
 var KAPAK=function(s){return s&&s.lid==='open'?['lid',0,70]:['lidH',-10,80]};
@@ -468,11 +474,37 @@ senepp:{ad:'Eppendorf: protein çöktürme',ozet:'Rotor değişimi, 7 mikrotüp 
  ['Mikrotüpler kovalı rotora konabilir mi?',['Evet','Hayır; mikrotüp rotoru takılır','Yalnız düşük hızda'],1,'Mikrotüp için mikrotüp rotoru takılır; diğer rotorlarda boşta kalır ve kırılabilir.'],
  ['Rotor değiştirmeden önce ne kontrol edilir?',['Cihaz durmuş, kapak açık ve rotor boş mu','Ekran parlaklığı','Tüplerin rengi'],0,'Takılan rotorun somunu da sıkılır.'],
  ['Protein çöktürmede neden yüksek hız gerekir?',['Tüp ısınsın diye','Küçük protein parçacıkları sıkı bir pelet olarak dibe insin diye','Süre kısalsın diye'],1,'Bu laboratuvarda mikrotüp için 13000 rpm, 10 dakika.']],
- bitti:function(){S().done.epp=1}}
+ bitti:function(){S().done.epp=1}},
+sensic:{ad:'Sıcaklık, ön soğutma ve kapak kontrolü',ozet:'Sıcaklığı 4 °C’ye ayarla, cihazı önceden soğut (FAST TEMP), tüplerin kapaklarını kontrol et.',baslik:'SANTRİFÜJ · SOĞUTMA VE KAPAK',mod:'use',gorev:'fal',
+ kur:function(){KUR('buc')();var s=S();s.lid='closed';s.tset=20;s.temp=22;s.cool=false;s.sel2='v';s.tray.forEach(function(t){t.cap=t.id!=='F3'})},
+ adim:[
+ {bolum:'Giriş',b:'Neden soğuk santrifüj?',
+  html:'<p>Toksikolojide birçok analit (ör. kokain) oda sıcaklığında bozunur; asetonitril, MTBE gibi uçucu çözücüler ısınınca buharlaşır. Bu yüzden yöntemlerde çoğu kez “<b>4 °C’de santrifüj edildi</b>” yazar.</p><p>Bu santrifüjün soğutucusu var. Ama hazne oda sıcaklığındadır (~22 °C) ve 4 °C’ye inmesi dakikalar sürer. Soğumamış cihaza tüp koyup başlatırsanız numune ilk dakikalarda ısınır.</p><p>Çözüm: <b>ön soğutma</b> (FAST TEMP). Tüpleri koymadan önce, kapak kapalıyken hazne soğutulur.</p>'},
+ {bolum:'Sıcaklık',ask:'<b>SELECT</b> tuşuna basarak ayar alanını <b>sıcaklığa</b> getirin (ekranda °C görünene kadar basın).',halka:['keys.select',0,40],izin:['key:select'],canli:ekran,ok:function(s){return s.sel2==='c'},
+  b:'Sıcaklık alanı seçildi',html:'<p>SELECT ayar alanını sırayla değiştirir: <b>hız → süre → sıcaklık</b>. Ekranda seçili alanın altı çizilidir; ayar düğmesi o alanı değiştirir.</p>'},
+ {bolum:'Sıcaklık',ask:'<b>Ayar düğmesine</b> tıklayın; açılan kutuda <b>↺ sola</b> çevirerek sıcaklığı <b>4 °C</b>’ye indirin.',halka:dugmeHalka(-1),izin:['key:knob','key:select'],canli:ekran,ok:function(s){return s.tset===4},
+  hata:function(){var s=S();return s.tset<4?'4 °C’nin altına indiniz; <b>↻ sağa</b> çevirerek 4 °C’ye getirin.':s.sel2!=='c'?'Ayar alanı sıcaklık değil; SELECT ile sıcaklığa geçin.':''},
+  b:'Ayar: 4 °C',html:'<p>Ayar sıcaklığı, santrifüj çalışırken haznenin tutulacağı sıcaklıktır. Ama hazne hâlâ <b>22 °C</b>: ayarı değiştirmek haznenin soğuduğu anlamına gelmez.</p>'},
+ {bolum:'Ön soğutma',ask:'Kapak kapalı ve rotor boş. Aşağıdaki düğmeyle <b>ön soğutmayı</b> başlatın. (Kendini Dene’de bu düğme sağdaki <b>⚙ Kontroller</b> panelindedir.)',izin:[],dugme:['❄ Ön soğutma (FAST TEMP)',function(){window.onSogutma()}],canli:sicak,ok:function(s){return s.cool},
+  b:'Ön soğutma başladı',html:'<p>Soğutucu haznedeki havayı ayar sıcaklığına indirir. Kapak <b>kapalı</b> olmalı: açık haznede soğuk hava kaçar. Rotor da hazneyle birlikte soğur; bu yüzden ön soğutma <b>rotor takılıyken</b> yapılır.</p>'},
+ {bolum:'Ön soğutma',ask:'Hazne <b>4 °C</b>’ye inene kadar bekleyin (süre hızlandırılmıştır).',bekle:1,izin:[],canli:sicak,ok:function(s){return s.cool&&s.temp<=s.tset+.5},
+  b:'Hazne soğudu',html:'<p>Gerçekte 22 °C’den 4 °C’ye inmek <b>10 dakika</b> kadar sürer. Bu yüzden ön soğutma, numuneler hazırlanırken baştan başlatılır.</p><p>Hazne soğuyunca kapak kısa süre açılır, tüpler hızlıca yerleştirilir ve kapak kapatılır. Kapak uzun süre açık kalırsa hazne yeniden ısınır.</p>'},
+ {bolum:'Kapaklar',ask:'Raftaki tüplerden birinin <b>kapağı gevşek</b>. Fareyi tüplerin üzerine getirince kapak durumu yazar; kapağı gevşek olan tüpe <b>tıklayın</b>.',halka:function(){return ['tubes.F3',-46,56]},izin:['tube','rack'],ok:function(s){return s.sel==='F3'},
+  hata:function(){var s=S();return s.sel&&s.sel!=='F3'?'Bu tüpün kapağı sıkı. Kapağı biraz yukarıda ve eğik duran tüpü bulun.':''},
+  b:'Gevşek kapak bulundu',html:'<p>Gevşek kapak dönme sırasında açılabilir: tüp <b>sızdırır</b>, numune kaybolur, hazne kirlenir. Biyolojik numunelerde bu bir <b>enfeksiyon riskidir</b>; organik çözücülerde buhar yayılır.</p>'},
+ {bolum:'Kapaklar',ask:'Aşağıdaki düğmeyle seçili tüpün <b>kapağını sıkın</b>.',izin:[],dugme:['🔒 Kapağı sık',function(){window.kapakSik('F3')}],ok:function(s){var t=s.tray.filter(function(x){return x.id==='F3'})[0];return t&&t.cap!==false},
+  b:'Bütün kapaklar sıkı',html:'<p>Santrifüjden önce her tüpün kapağı tek tek kontrol edilir. Mikrotüplerde kapak “klik” sesiyle tam kapanana kadar bastırılır.</p><p><b>Gazı alınan tüplerde dikkat:</b> organik çözücülü vidalı tüpün kapağı basıncı almak için gevşetilir; ardından kapak <b>yeniden sıkıca kapatılır</b>. Gevşek bırakılırsa santrifüjde sızdırır.</p>'},
+ {bolum:'Kontrol',test:1}],
+ soru:[
+ ['Yöntemde “4 °C’de santrifüj edildi” yazıyorsa ne yapılır?',['Yalnız sıcaklık 4 °C’ye ayarlanır, hemen başlatılır','Sıcaklık 4 °C’ye ayarlanır ve cihaz tüpler konmadan önce soğutulur (ön soğutma)','Tüpler buzdolabında bekletilir, santrifüj oda sıcaklığında çalışır'],1,'Soğumamış haznede numune ilk dakikalarda ısınır; analitler bozunabilir.'],
+ ['Ön soğutma sırasında kapak nasıl olmalı?',['Açık','Kapalı'],1,'Açık haznede soğuk hava kaçar, hazne soğumaz.'],
+ ['Kapağı gevşek bir tüp santrifüjlenirse ne olur?',['Bir şey olmaz','Kapak dönerken açılabilir; tüp sızdırır, numune kaybolur ve hazne kirlenir','Tüp daha hızlı soğur'],1,'Her tüpün kapağı santrifüjden önce kontrol edilir.'],
+ ['Organik çözücülü tüpün gazı alındıktan sonra ne yapılır?',['Kapak gevşek bırakılır','Kapak yeniden sıkıca kapatılır'],1,'Gevşek kalan kapak santrifüjde sızdırır.']]}
+
 };
 return {sayfa:'santrifuj_pilot.html',hazir:'__cen',sonucKarti:true,ad:'SANTRİFÜJ',model:'MY-Centri 320',adTam:'Santrifüjün',
- acl:'Cihazı dört kısa bölümde, adım adım öğrenin. Sırayla ilerlemeniz önerilir; her bölüm 4–6 dakika sürer.',
- GM:{parts:'sentani',kan:'senkan',lle:'senlle',epp:'senepp'},AD:AD,ADI:ADI,DERS:DERS,SIRA:['sentani','senkan','senlle','senepp'],
+ acl:'Cihazı beş kısa bölümde, adım adım öğrenin. Sırayla ilerlemeniz önerilir; her bölüm 4–6 dakika sürer.',
+ GM:{parts:'sentani',kan:'senkan',lle:'senlle',epp:'senepp'},AD:AD,ADI:ADI,DERS:DERS,SIRA:['sentani','senkan','senlle','senepp','sensic'],
  senkron:function(s,o){['sentani:parts','senkan:kan','senlle:lle','senepp:epp'].forEach(function(x){x=x.split(':');if(o[x[0]]&&o[x[0]].bitti)s.done[x[1]]=1})},
  /* serbest kullanım sessiz sınavdır: uyarı ve sonuç kartı yok; her çalıştırma kaydedilir, ✅ İşi bitirdim ile rapor */
  serbest:{yerlesim:'kontrol',sessiz:true,
@@ -860,7 +892,7 @@ speelu:{ad:'Yıkama, kurutma ve elüsyon',ozet:'3 × 3 mL su ve 3 mL su:MeOH 4:1
  {bolum:'Elüsyon',ask:'Elüsyonda akış yavaş olmalı: <b>ADJ düğmesine</b> tıklayıp basıncı <b>3–5 psi</b> arasına indirin.',halka:function(){var r=document.getElementById('regpop');return r&&!r.hidden?['#regMinus',0,0]:H('knob:adj',44)},izin:['knob:adj'],canli:function(s){return 'ADJ ayarı: '+s.adj+' psi'},ok:function(s){return s.adj>=3&&s.adj<=5},
   b:'Yavaş elüsyon',html:'<p>Metanolün sorbentle uzun temas etmesi analitlerin tamamen çözülüp tüpe geçmesini sağlar. Hızlı geçen metanol analitlerin bir kısmını kartuşta bırakır.</p>'},
  koc(6,'Her kartuşa <b>3 mL elüsyon MeOH</b> ekleyip ADJ ile geçirin; eluat tüplere toplanır.','Elüsyon tamam',['src:elu'],
-  function(){var c=E();return '<p>Tüplerde eluat: K1 <b>'+f1(c[0].eluate)+' mL</b>, K2 <b>'+f1(c[1].eluate)+' mL</b>. Analitler bu metanolde.</p><p>Eluat sonra azotla uçurulur, az miktar çözücüde yeniden çözülür ve LC-MS/MS’e verilir.</p><p>Bütün sırayı serbest kullanımda beş numuneyle kendiniz deneyebilirsiniz.</p>'}),
+  function(){var c=E();return '<p>Tüplerde eluat: K1 <b>'+f1(c[0].eluate)+' mL</b>, K2 <b>'+f1(c[1].eluate)+' mL</b>. Analitler bu metanolde.</p><p>Eluat sonra azotla uçurulur, az miktar çözücüde yeniden çözülür ve LC-MS/MS’e verilir.</p><p>Derslerin hepsini bitirince bu sırayı <b>Kendini Dene</b> bölümünde bir makale göreviyle kendiniz uygulayacaksınız.</p>'}),
  {bolum:'Kontrol',test:1}],
  soru:[
  ['Yıkamada analitler neden kartuştan gitmez?',['Sorbente tutundukları için','Kartuş kapalı olduğu için','Yıkama yapılmadığı için'],0,'Yıkama çözeltisi analitleri sorbentten koparacak kadar güçlü değildir.'],
@@ -1029,6 +1061,15 @@ css.textContent=
 'body.sbk .sbGizle{display:none!important}#sbEk .sbVent{background:#B7791F;color:#fff;font-weight:700}#sbEk .sbVent[hidden]{display:none}'+
 '#sbEk .sbSes{font-size:12.5px;color:#D7E4E7;line-height:1.4;background:#25333A;border-radius:10px;padding:8px 10px;border-left:4px solid #2BD9C0}'+
 '#sbEk .sbBitir{background:#2DBE5B;color:#fff;font-weight:700}'+
+'.snav .kdNav{background:#F2C230!important;color:#1E1A0A!important;font-weight:700;line-height:1.05}.snav .kdNav span{font-size:18px}.snav .kdNav small{display:block;font:600 10px "IBM Plex Mono",monospace;opacity:.85;margin-top:2px}'+
+'.snav .kdNav.kilit{background:#3A3520!important;color:#E8D9A0!important}.snav .kdNav.yakinda{background:#2A3236!important;color:#9BB0B6!important}.snav .kdNav.acik{box-shadow:0 0 0 2px #FFE45C,0 0 14px rgba(242,194,48,.55)}'+
+'#mKD.yuzen{position:fixed;left:14px;bottom:62px;z-index:30;border:0;border-radius:14px;padding:8px 14px;font:700 14px system-ui,sans-serif;cursor:pointer;display:grid;justify-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}'+
+'#mKD.yuzen.acik{background:#F2C230;color:#1E1A0A}#mKD.yuzen.kilit{background:#3A3520;color:#E8D9A0}#mKD.yuzen.yakinda{background:#2A3236;color:#9BB0B6}#mKD.yuzen small{font-size:10px}'+
+'#dersP .kdLK{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;text-align:left;background:#2A2716;border:1.5px solid #F2C230;border-left:6px solid #F2C230;padding:12px}#dersP .kdLK:hover{background:#353019}'+
+'#dersP .kdLK .ki{font-size:24px}#dersP .kdLK b{display:block;font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.02em;color:#FFE45C}#dersP .kdLK small{display:block;font:italic 500 13px "Source Serif 4",Georgia,serif;color:#F3E7B5}'+
+'#dersP .kdLK em{display:block;font:600 11.5px "IBM Plex Mono",monospace;font-style:normal;color:#CFC08A;margin-top:4px}#dersP .kdLK.kilit{opacity:.8;background:#25333A;border-color:#5A5030}#dersP .kdLK.kilit b{color:#E8D9A0}#dersP .kdLK.yakinda{opacity:.6;background:#25333A;border-color:#3B4C53}#dersP .kdLK.yakinda b{color:#CFE0E4}'+
+'.kdMakB{background:#FFF8DB!important;color:#3A3220!important;border-color:#EBD98A!important;font-weight:700}.kdDegB{background:#F2C230!important;color:#1E1A0A!important;border-color:#F2C230!important;font-weight:700}.kdDegB:disabled{opacity:.45;cursor:not-allowed}'+
+'.kdTupK{display:grid;gap:6px;background:#16242A;border:1px solid #33444C;border-radius:10px;padding:8px 10px;font-size:13.5px;color:#EAF2F3}.kdTupK[hidden]{display:none}'+
 '#mGeri:disabled{opacity:.45;cursor:default}#mGeri.yuzen{position:fixed;left:14px;bottom:14px;z-index:30;border:0;border-radius:999px;padding:9px 15px;font:700 14px system-ui,sans-serif;background:#2F7DE1;color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}'+
 '#mRapor.yeni{animation:rkY 1.2s 2}@keyframes rkY{50%{background:#2BD9C0;color:#062126}}'+
 '#raporK{position:fixed;inset:0;z-index:2147483100;background:rgba(5,10,12,.7);display:grid;place-items:start center;overflow:auto;padding:22px 12px}#raporK[hidden]{display:none}'+
@@ -1089,12 +1130,13 @@ document.head.appendChild(css);
 
 function kayit(){try{var o=oku();o[D]={bitti:1,puan:puan,soru:SORU.length,t:Date.now()};localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
 var bolumler=[];ADIM.forEach(function(a){if(bolumler.indexOf(a.bolum)<0)bolumler.push(a.bolum)});
-function cikis(){return '<div class="alt">'+(L?'<button class="ince" id="dListe">☰ Bölümler</button>':'')+'<button class="ince" id="dSerbest">Serbest kullanım</button></div>'}
-function cikisBagla(){var l=P.querySelector('#dListe'),s=P.querySelector('#dSerbest');if(l)l.onclick=function(){ac('liste')};if(s)s.onclick=serbestBasla}
+function cikis(){return L?'<div class="alt"><button class="ince" id="dListe">☰ Bölümler</button></div>':''}
+function cikisBagla(){var l=P.querySelector('#dListe');if(l)l.onclick=function(){ac('liste')}}
 
 /* ---------- serbest kullanım: aynı sayfada, görevsiz ---------- */
 function serbestBasla(){SERB=true;window.__serbest=true;
- try{var q=new URLSearchParams(location.search);q.delete('ders');q.delete('gorev');q.set('serbest','1');history.replaceState(null,'',location.pathname+'?'+q.toString())}catch(e){}
+ if(KDG){var pl=document.querySelector('.hdr .pill');if(pl)pl.textContent='KENDİNİ DENE · '+KDG.id}
+ else try{var q=new URLSearchParams(location.search);q.delete('ders');q.delete('gorev');q.set('serbest','1');history.replaceState(null,'',location.pathname+'?'+q.toString())}catch(e){}
  document.body.classList.add('serbest');var h=document.getElementById('dersHalka');if(h)h.style.display='none';
  if(C.serbest&&C.serbest.kur)C.serbest.kur();else{window.reset('free');S().mode='use';window.render()}
  NOT='';serbestCiz();
@@ -1136,11 +1178,11 @@ function dspKur(){var e=document.getElementById('dsp');if(!e||e.dataset.sur)retu
  e.addEventListener('dblclick',function(){try{localStorage.removeItem(K2)}catch(_){}['left','top','right','bottom'].forEach(function(k){e.style.removeProperty(k)});e.classList.remove('tasindi')})}
 function kontrolEk(){var side=document.getElementById('side');if(!side||document.getElementById('sbEk'))return;var c=side.querySelector('.card')||side;var d=document.createElement('div');d.id='sbEk';
  var nl=C.serbest.numune||[];d.innerHTML=(nl.length?'<button class="bt sbNum" id="sbNumB">🧪 Numune seç ▾</button><div class="sbNumL" id="sbNumL" hidden>'+nl.map(function(n){return '<button class="bt" data-num="'+n[0]+'">'+n[1]+'</button>'}).join('')+'</div>':'')+
-  (C.serbest.ek||'')+(C.serbest.sessiz?'<div class="sbSes" id="sbSes">'+(C.serbest.ses?C.serbest.ses(S()):'')+'</div>':'<div class="sbUy" id="sbUy" hidden></div><div class="sbNot" id="sbNot" hidden><b>'+MAD+'</b><span class="nt"></span></div>')+'<button class="sbDers" id="sbDers">☰ Rehberli derse dön</button>';
+  (C.serbest.ek||'')+(C.serbest.sessiz?'<div class="sbSes" id="sbSes">'+(C.serbest.ses?C.serbest.ses(S()):'')+'</div>':'<div class="sbUy" id="sbUy" hidden></div><div class="sbNot" id="sbNot" hidden><b>'+MAD+'</b><span class="nt"></span></div>')+'<button class="sbDers" id="sbDers">'+(C.serbest.donus?C.serbest.donus[0]:'☰ Rehberli derse dön')+'</button>';
  c.appendChild(d);var L2=d.querySelector('#sbNumL');
  if(L2)d.querySelector('#sbNumB').onclick=function(){L2.hidden=!L2.hidden};
  d.querySelectorAll('[data-num]').forEach(function(b){b.onclick=function(){var m=C.serbest.numuneSec(b.dataset.num);if(!m)L2.hidden=true;else{NOT=m;var n=document.getElementById('sbNot');if(n){n.querySelector('.nt').innerHTML=m;n.hidden=false}}}});
- d.querySelector('#sbDers').onclick=function(){ac('liste')};if(C.serbest.ekBagla)C.serbest.ekBagla(d);
+ d.querySelector('#sbDers').onclick=C.serbest.donus?C.serbest.donus[1]:function(){ac('liste')};if(C.serbest.ekBagla)C.serbest.ekBagla(d);
  /* tüp listesi ve elle denge tüpü düğmeleri serbest kullanımda gösterilmez (denge tüpü rafa kendiliğinden gelir) */
  ['tray','balp'].forEach(function(id){var e=document.getElementById(id);if(!e)return;e.classList.add('sbGizle');var pr=e.previousElementSibling;if(pr&&pr.classList.contains('sub')&&id==='tray')pr.classList.add('sbGizle')})}
 /* ortak serbest kullanım raporu (vorteks, ultrasonik banyo): sayfa kayıtları hazırlar, burada gösterilir.
@@ -1160,14 +1202,35 @@ function raporGoster(R){var nt=R.puan>=90?['Çok iyi','#1F7A3A']:R.puan>=75?['İ
 window.__raporGoster=raporGoster;window.__raporDugme=raporDugme;
 /* paneli küçült / aç */
 function kucult(on){var b=document.body;b.classList.toggle('dk',!!on);if(!on&&b.classList.contains('panel')){b.classList.remove('panel');var m=document.getElementById('mPanel');if(m)m.classList.remove('on')}
- var mi=document.getElementById('dersMini');if(mi)mi.textContent=SERB?'📘 Serbest kullanım paneli':'📘 Ders panelini aç';setTimeout(function(){dispatchEvent(new Event('resize'))},30)}
+ var mi=document.getElementById('dersMini');if(mi)mi.textContent=SERB?'📝 Kendini Dene paneli':'📘 Ders panelini aç';setTimeout(function(){dispatchEvent(new Event('resize'))},30)}
 
+/* ---------- Kendini Dene: sol menüde düğme, bölüm listesinde kart, görev paneli ---------- */
+function kdAc(el){if(!KDC)return;var d=window.KD.durum(KDC);if(d.acik)window.KD.liste(KDC.id);else window.KD.kilitMesaj(KDC.id,el)}
+function kdDugme(){if(!KDC)return;var d=window.KD.durum(KDC),b=document.getElementById('mKD');
+ if(!b){b=document.createElement('button');b.id='mKD';b.onclick=function(){kdAc(b)};var nav=document.querySelector('.snav');if(nav)nav.appendChild(b);else{b.classList.add('yuzen');document.body.appendChild(b)}}
+ b.className='kdNav '+(d.yakinda?'yakinda':d.acik?'acik':'kilit')+(b.classList.contains('yuzen')?' yuzen':'');b.title=d.yakinda?'Kendini Dene: makale görevleri yakında':d.acik?'Kendini Dene: gerçek bir makaledeki adımı tezgâhta uygula':'Kendini Dene: dersleri bitirince açılır ('+d.biten+'/'+d.toplam+')';
+ b.innerHTML='<span>'+(d.acik?'📝':'🔒')+'</span>Kendini Dene'+(d.yakinda?'<small>Yakında</small>':d.acik?'':'<small>'+d.biten+'/'+d.toplam+'</small>')}
+function kdKart(){if(!KDC)return '';var d=window.KD.durum(KDC);
+ return '<button class="kdLK '+(d.yakinda?'yakinda':d.acik?'acik':'kilit')+'" id="dKD"><span class="ki">'+(d.acik?'📝':'🔒')+'</span><span><b>Kendini Dene</b><small>Gerçek bir makaledeki adımı tezgâhta uygula</small><em>'+
+  (d.yakinda?'Yakında: makale görevleri hazırlanıyor':d.acik?d.gBiten+'/'+d.gToplam+' makale tamamlandı':'Tüm dersleri tamamlayınca açılır ('+d.biten+'/'+d.toplam+')')+'</em></span></button>'}
+function kdSerbest(g){var c=KDC,ad=c.ad.toLocaleLowerCase('tr-TR'),K=window.KD_CIHAZ;
+ return {yerlesim:'kontrol',sessiz:true,kur:function(){K.kur(g)},
+  ses:function(){return '<b>'+g.id+'</b> · '+g.ad+'<br>Makaledeki işaretli adımı uygula; bitince <b>✅ Değerlendir</b>.<br><span style="opacity:.8">'+K.durum()+'</span>'},
+  ek:'<button class="bt kdMakB" id="kdMakB">📄 Makaleyi göster</button><div class="kdTupK" id="kdTupK" hidden></div><button class="bt kdDegB" id="kdDegB" disabled title="Önce '+ad+' işlemini tamamlayın">✅ Değerlendir</button>',
+  ekBagla:function(d){d.querySelector('#kdMakB').onclick=function(){window.KD.makale(g.id,{gorevde:true})};
+   d.querySelector('#kdDegB').onclick=function(){if(!K.degerlenir())return;window.KD.onay('Görevi bitirip değerlendirmek istiyor musun?','Evet, değerlendir',function(){window.KD.rapor(g.id,K.degerlendir())})}},
+  ekYenile:function(d){var b=d.querySelector('#kdDegB');if(b){var ok=K.degerlenir();b.disabled=!ok;b.title=ok?'Görevi bitir ve puan raporunu aç':'Önce '+ad+' işlemini tamamlayın'}
+   var t=K.tup(),k=d.querySelector('#kdTupK');if(!k)return;var key=t?t.id+'|'+t.cap:'';if(k.dataset.k===key)return;k.dataset.k=key;k.hidden=!t;if(!t){k.innerHTML='';return}
+   k.innerHTML='<span>Elindeki tüp: <b>'+t.n+'</b> · '+t.info+'</span><div class="acts"><button class="bt" data-kp="sik">🔒 Kapağı sık</button><button class="bt" data-kp="gev">'+(t.vida?'🔩 Kapağı gevşet':'🔓 Kapağı aç')+'</button></div>';
+   k.querySelectorAll('[data-kp]').forEach(function(x){x.onclick=function(){var u=K.tup();if(!u)return;if(x.dataset.kp==='sik')K.kapakSik(u.id);else K.kapakGevset(u.id)}})},
+  donus:['☰ Makale listesi',function(){window.KD.liste(c.id)}]}}
 function liste(){
  var o=oku(),h='<div class="ust"><b>'+C.ad+'</b><span>'+C.model+'</span></div>';
  h+='<div class="acl">'+C.acl+'</div><div class="liste">';
  SIRA.forEach(function(id,k){var d=DERS[id],b=o[id]&&o[id].bitti;
   h+='<button data-d="'+id+'" class="'+(b?'bitti':'')+'"><span class="no">'+(b?'✓':k+1)+'</span><span><b>'+d.ad+'</b><small>'+d.ozet+'</small></span><em>'+(b?'Tekrarla':'Başla ›')+'</em></button>'});
- P.innerHTML=h+'</div>'+mkart('bekle','Merhaba, ben <b>'+(MK?MK.ad:'')+'</b>! Bir bölüm seç; derste yanında olacağım.')+cikis();cikisBagla();
+ P.innerHTML=h+'</div>'+kdKart()+mkart('bekle','Merhaba, ben <b>'+(MK?MK.ad:'')+'</b>! Bir bölüm seç; derste yanında olacağım.')+cikis();cikisBagla();
+ var kk=P.querySelector('#dKD');if(kk)kk.onclick=function(){kdAc(kk)};
  P.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){ac(b.dataset.d)}})}
 
 function aciklama(a){
@@ -1195,7 +1258,7 @@ function ciz(){
  var t=P.querySelector('#dTut');if(t){t.addEventListener('pointerdown',function(e){e.preventDefault();try{t.setPointerCapture(e.pointerId)}catch(_){}window.startPress()});['pointerup','pointercancel'].forEach(function(ev){t.addEventListener(ev,function(){window.endPress()})})}
  P.querySelectorAll('[data-dg]').forEach(function(b){b.onclick=function(){if(GY){GY.once();GY.eylem()}dugmeler(a)[+b.dataset.dg][1]()}});
  P.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){if(cevap!==null)return;cevap=+b.dataset.c;if(cevap===SORU[sn][2])puan++;ciz()}});
- var sd=P.querySelector('#dSoru');if(sd)sd.onclick=function(){sn++;cevap=null;if(sn>=SORU.length){kayit();if(L.bitti)L.bitti()}ciz()};
+ var sd=P.querySelector('#dSoru');if(sd)sd.onclick=function(){sn++;cevap=null;if(sn>=SORU.length){kayit();if(L.bitti)L.bitti();kdDugme();if(KDC&&window.KD.tebrikGerek(KDC.id))setTimeout(function(){window.KD.tebrik(KDC.id)},700)}ciz()};
  var tk=P.querySelector('#dTekrar');if(tk)tk.onclick=function(){ac(D)};
  var sr=P.querySelector('#dSonraki');if(sr)sr.onclick=function(){ac(sr.dataset.d)};
  if(matchMedia('(max-width:900px)').matches)document.getElementById('dersK').scrollTop=0}
@@ -1225,7 +1288,7 @@ function test(){
 var GY=null,GAD=null;
 /* geri alındıktan sonra sayfanın S dışında tuttuğu küçük pencereler: terazide ayak penceresi kapanır (adım onu açmayı ister) */
 var SONRA={'terazi_pilot.html':function(){var f=document.getElementById('fpop');if(f)f.hidden=true}};
-var YOKSAY={'su_pilot.html':{R:1,wet:1},'pipet_pilot.html':{air:1},'ultra_pilot.html':{act:1},'santrifuj_pilot.html':{lidA:1},'terazi_pilot.html':{disp:1,hand:1},'gaz_pilot.html':{lp:1,hp:1,p:1,pigP:1},'spe_pilot.html':{time:1,p:1,flow:1,gaugeL:1,gaugeR:1,arm:1}};
+var YOKSAY={'su_pilot.html':{R:1,wet:1},'pipet_pilot.html':{air:1},'ultra_pilot.html':{act:1},'santrifuj_pilot.html':{lidA:1,temp:1},'terazi_pilot.html':{disp:1,hand:1},'gaz_pilot.html':{lp:1,hp:1,p:1,pigP:1},'spe_pilot.html':{time:1,p:1,flow:1,gaugeL:1,gaugeR:1,arm:1}};
 function geriKur(){
  var G=window.GERIAL;if(!G||GY)return;var ad=window.__geriAdaptor||{},yok=ad.yoksay||YOKSAY[SAYFA]||null;GAD=ad;
  /* seen, part: parçanın üstüne gelince (fareyle) işaretlenir; tek başına bir işlem sayılmaz */
@@ -1243,7 +1306,7 @@ function geriKur(){
  /* dokunuştan hemen sonra düğmenin yazısı güncellenir (yavaş makinede tik seyrek çalışabilir) */
  ['pointerup','keyup'].forEach(function(n){document.addEventListener(n,function(){setTimeout(geriGuncelle,40)},true)});
  G.dinle(GY,{kisayol:function(){geriAl()},disla:function(t){
-  if(t.closest('.geriAl,#mGeri,#dersMini,#dersX,#raporK,.snav,#sbDers,#mRapor'))return true;
+  if(t.closest('.geriAl,#mGeri,#dersMini,#dersX,#raporK,.snav,#sbDers,#mRapor,#kdO,#kdBalon'))return true;
   if(t.closest('#dersK'))return !t.closest('[data-dg],#dTut');
   return false}});
  /* sayfa bir işleme izin verdiyse (sahnede bir parçaya dokunuldu) bu dokunuş bir işlemdir */
@@ -1299,7 +1362,7 @@ window.__izin=function(h){if(SERB||!L)return true;var a=ADIM[i];if(!a||a.test||!
  return a.izin.some(function(p){return h===p||h.indexOf(p+':')===0})};
 window.__izinUyari=function(){var a=ADIM[i];uyari=!a||!a.ask||gecti?'Bu adımda cihazla işlem yapılmaz: önce açıklamayı okuyup <b>Devam</b>’a basın.':'Bu adımda o parçayla işlem yapılmaz. Yanıp sönen sarı halkanın gösterdiği yere tıklayın.';hataM=uyari;ciz()};
 function basla(){
- if(!window[C.hazir]||!window.S||!window.scrOf||!window.GERIAL){setTimeout(basla,150);return}
+ if(!window[C.hazir]||!window.S||!window.scrOf||!window.GERIAL||(!window.KD&&KDB++<55)){setTimeout(basla,150);return}
  document.body.classList.add('cders');if(C.sonucKarti)document.body.classList.add('resOk');document.documentElement.classList.remove('dersOn');
  var K=document.createElement('div');K.id='dersK';P=document.createElement('div');P.id='dersP';K.appendChild(P);document.body.appendChild(K);
  var X=document.createElement('button');X.id='dersX';X.title='Paneli küçült';X.textContent='—';X.onclick=function(){kucult(true)};K.appendChild(X);
@@ -1310,8 +1373,12 @@ function basla(){
  var H=document.createElement('div');H.id='dersHalka';document.body.appendChild(H);
  /* önceki bölümlerin kaydı sayfanın görev durumuna da işlenir (eğitim modülü takibi için) */
  var o=oku(),s=S();C.senkron(s,o);if(C.kur)C.kur();
+ KDC=window.KD?window.KD.sayfaCihaz(SAYFA):null;
+ if(KDQ&&KDQ!=='liste'&&KDC){var g=window.KD.gorev(KDQ);if(g&&g.cihaz===KDC.id&&window.KD.durum(KDC).acik&&window.KD_CIHAZ){KDG=g;SERB=true;C.serbest=kdSerbest(g)}}
+ kdDugme();
  if(SERB){serbestBasla();geriKur();setInterval(tik,120);return}
- if(!L){s.mode='parts';window.render();liste();dispatchEvent(new Event('resize'));return}
+ if(KDQ&&KDC)setTimeout(function(){if(window.KD.durum(KDC).acik)window.KD.liste(KDC.id);else window.KD.kilitMesaj(KDC.id,document.getElementById('mKD'))},700);
+ if(!L){s.mode='parts';window.render();liste();dispatchEvent(new Event('resize'));if(!KDQ&&KDC&&window.KD.tebrikGerek(KDC.id))setTimeout(function(){window.KD.tebrik(KDC.id)},900);return}
  if(L.once)L.once(s);window.reset(L.gorev||'free');s=S();s.mode=L.mod;if(L.kur)L.kur();window.render();
  var cv=document.querySelector(C.tuval||'#cv3 canvas');if(cv)cv.addEventListener('pointerup',parcaTik);
  git(0);geriKur();setInterval(tik,120);requestAnimationFrame(halka);dispatchEvent(new Event('resize'))}

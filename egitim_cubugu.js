@@ -25,7 +25,7 @@ var MOD={
     gorev:'Hesap planını doldur; MeOH/EtOH/n-PrOH ana stokları (10 g/L), ara stok (2 g/L) ve iç standardı (2 g/L) hazırla. Blank, 9 kalibratör, QC 0,25 ve numuneden oluşan 12 HS vialini SOP’a göre hazırla ve gönder.',
     olcut:['Hesap planı doğru','Her vialde 70 µL iç standart, toplam 2000 µL','Vialler kapatıldı ve crimp yapıldı']},
    {id:'vorteks',ad:'Vorteks',ic:'🌀',sayfa:'vorteks_pilot.html?ret=r2-vor',tur:'dis',
-    gorev:'Vorteksin parçalarını tanı; kapatılmış HS vialini TOUCH modunda karıştır. (Sıvı-sıvı ekstraksiyon ve serbest kullanım isteğe bağlı.)',
+    gorev:'Vorteksin parçalarını tanı; kapatılmış HS vialini TOUCH modunda karıştır. (Sıvı-sıvı ekstraksiyon isteğe bağlı.)',
     olcut:['Parçaları tanı','HS vialini karıştır (TOUCH modu)'],takip:{sayfa:'vorteks_pilot.html',gorev:['parts','hs']}},
    {id:'kalib',ad:'Kalibrasyon hesabı',ic:'📈',sayfa:'egitim.html?m=etanol#kalib',tur:'ic',
     gorev:'HS-GC-MS’e geçmeden önce hesap mantığını öğren: alıştırma veri setinde alan oranlarını hesapla, eğriyi değerlendir, QC ve numune sonuçlarını hesapla. Aynı değerlendirmeyi sonraki adımda kendi viallerinle yapacaksın.'},

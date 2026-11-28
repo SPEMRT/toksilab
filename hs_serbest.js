@@ -1,5 +1,6 @@
 /* MY ToksiLab · HS-GC-MS serbest kullanım (sekmeli, sade)
-   hsgcms_pilot.html?serbest=hs|gc|pc ya da parametresiz açılınca devreye girer.
+   Artık yalnız başka sayfaların görünüm bağlantılarıyla (hsgcms_pilot.html#prep) açılır; parametresiz ya da ?serbest= ile
+   açılınca HS-GC-MS dersleri listesine gider (serbest kullanım kaldırıldı, yerine Kendini Dene).
    Rehberli ders (?ders=), metot geliştirme (?mod=metot), görev bağlantıları (?gorev=) ve etkin "Kanda etanol"
    analiz modülü (eğitim çubuğu) varken çalışmaz: o durumda sayfanın SOP ekranı olduğu gibi kalır.
    Üstte üç sekme (HS örnekleyici · GC-MS · Bilgisayar), solda sekmenin görünümleri, sağda "Burada neler yapabilirsin?"
@@ -10,6 +11,9 @@ var Q;try{Q=new URLSearchParams(location.search)}catch(e){return}
 if(Q.get('ders')||Q.get('mod')||Q.get('gorev')||Q.get('egitim')||Q.get('sop'))return;
 /* "Kanda etanol" analiz modülü sürüyorsa SOP ekranı gösterilir */
 if(!Q.get('serbest')){try{var eg=JSON.parse(localStorage.getItem('toksilab_egitim_v1')||'{}');if(eg&&eg.aktif)return}catch(e){}}
+/* Serbest kullanım kaldırıldı (yerine Kendini Dene geldi): sayfa doğrudan ya da eski ?serbest= adresiyle açılınca HS-GC-MS
+   dersleri listesi açılır. Yalnız başka bir sayfanın belirli bir görünüme gönderdiği bağlantılar (#prep gibi) eski düzende kalır. */
+if(!location.hash){location.replace(location.pathname+'?ders=hsgc');return}
 /* geri al motoru (geri_al.js) */
 if(!window.GERIAL&&!document.getElementById('geriAlJs')){var gj=document.createElement('script');gj.id='geriAlJs';gj.charset='utf-8';gj.src='geri_al.js?v='+Math.floor(Date.now()/3e5);(document.head||document.documentElement).appendChild(gj)}
 
