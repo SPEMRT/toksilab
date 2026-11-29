@@ -26,6 +26,11 @@ function dersListesi() {
 // Halkanın göstermediği, öğrencinin kendi karar verdiği adımlar için doğru davranış.
 // Her çözüm sayfanın içinde çalışır; adım metni (ask) desene uyunca halka yerine çağrılır.
 const COZUM = [
+  /* pH uygulaması: doğru yüzü ve sütunu öğrenci bulur (halka göstermez); karşılaştırma paneli açıkken robot şeridin pH'ını okur */
+  { sayfa: 'ph_pilot.html', ask: /çözeltisini ölçün/, fn: () => {
+    const s = window.S; if (!s.cmp || !s.strip || s.strip.st !== 'islak') return 'halka';
+    cmpYuz(s.strip.ph <= 7 ? 'on' : 'arka'); cmpSec(s.strip.ph); cmpKaydet();
+  } },
   { sayfa: 'terazi_pilot.html', ask: /aralığına getirin/, fn: () => {
     // Canlı göstergeden kayıktaki maddeyi oku: azsa "Az" modunda kayığa vur, fazlaysa "Fazlayı al".
     const t = (document.getElementById('dCanli') || {}).textContent || '';
