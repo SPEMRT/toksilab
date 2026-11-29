@@ -324,7 +324,7 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
   const h=new THREE.Mesh(new THREE.CircleGeometry(1.5,20),new THREE.MeshBasicMaterial({visible:false}));h.position.z=.05;g.add(h);hot(h,'sens:'+k);K['sens'+k]=g;K['led'+k]=led});
  /* tezgah malzemeleri */
  const lab=(txt,x,z)=>{const t=canvasTex(512,96,(c,w,h)=>{c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.roundRect(4,8,w-8,h-16,30);c.fill();c.fillStyle='#24333B';c.font='700 50px "Source Sans 3",sans-serif';c.textAlign='center';c.fillText(txt,w/2,66)});const m=add(new THREE.PlaneGeometry(9,1.7),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}),x,.05,z,scene,false);m.rotation.x=-Math.PI/2;return m};
- function stack(mat,x,z,id,txt){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);for(let i=0;i<4;i++){const b=boatMesh(mat);b.position.y=i*.28;b.scale.setScalar(1);g.add(b)}hot(add(new THREE.BoxGeometry(6.5,3,6.5),new THREE.MeshBasicMaterial({visible:false}),0,1.2,0,g,false),'item:'+id);lab(txt,x,z+4.4);K['it'+id]=g;return g}
+ function stack(mat,x,z,id,txt){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);for(let i=0;i<4;i++){const b=boatMesh(mat);b.position.y=i*.28;b.scale.setScalar(1);g.add(b)}hot(add(new THREE.BoxGeometry(6.5,3,6.5),new THREE.MeshBasicMaterial({visible:false}),0,1.2,0,g,false),'item:'+id);K['lb'+id]=lab(txt,x,z+4.4);K['it'+id]=g;return g}
  stack(M.alBoat,20,24,'al','Al. kayık');stack(M.plBoat,28.5,24,'pl','Plastik kayık');
  /* referans standart şişesi (kapağı yanında) */
  {const g=new THREE.Group();g.position.set(37,0,18);scene.add(g);
@@ -338,7 +338,7 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
   add(new THREE.CylinderGeometry(1.7,1.5,5,32,1,true),M.glass,0,2.5,0,g,false);add(new THREE.CircleGeometry(1.5,32),M.glass,0,.05,0,g,false).rotation.x=-Math.PI/2;
   const mk=(rx,rz)=>{const s=new THREE.Group();s.position.set(0,.3,0);s.rotation.set(rx,0,rz);g.add(s);add(new THREE.BoxGeometry(.24,10,.55),M.steel,0,5,0,s);add(new THREE.SphereGeometry(.55,16,8),M.steel,0,10,0,s).scale.set(1,1.3,.35);return s};
   mk(.12,.16);K.shSp=mk(-.1,-.2);
-  hot(add(new THREE.BoxGeometry(5,12,5),new THREE.MeshBasicMaterial({visible:false}),0,5,0,g,false),'item:sh');lab('Temiz spatula',22,17.4);K.itsh=g}
+  hot(add(new THREE.BoxGeometry(5,12,5),new THREE.MeshBasicMaterial({visible:false}),0,5,0,g,false),'item:sh');K.lbsh=lab('Temiz spatula',22,17.4);K.itsh=g}
  /* erlen ve balon joje */
  const flLab={};const flTex=(k,txt)=>{const t=canvasTex(512,96,(c,w,h)=>{});const m=add(new THREE.PlaneGeometry(10.5,2),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}),0,.05,0,scene,false);m.rotation.x=-Math.PI/2;flLab[k]={t,m,txt:null};return m};
  const powdM=new THREE.MeshStandardMaterial({color:'#F7F3E8',roughness:.95});
@@ -355,32 +355,43 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
   K.volP=add(new THREE.SphereGeometry(1,20,10),powdM,0,.25,0,g,false);K.volP.visible=false;
   hot(add(new THREE.BoxGeometry(7.5,19,7.5),new THREE.MeshBasicMaterial({visible:false}),0,9,0,g,false),'item:vol');flTex('vol').position.set(40,.06,9.4);K.itvol=g}
  K.flLab=flLab;
- /* Kendini Dene tezgâhı (yalnız görevde, ilk karede kurulur): standart şişeleri (kapaklı), kokain ampulü, etiketli balon jojeler,
-    kullanılmış spatula kabı. Dersteki tek standart şişesi, erlen ve balon joje görevde gizlenir. */
+ /* Kendini Dene tezgâhı (yalnız görevde, ilk karede kurulur). Kullanıcı isteğiyle rahat yerleşim: terazinin SOLUNDA temiz ve
+    kullanılmış spatula kapları (arkada) ile alüminyum ve plastik kayıklar (önde), aralarında boşluk; SAĞINDA önde standart
+    şişeleri (etiketleri öne bakar), arkada balon jojeler. Şişe ve balon jojelerin adı kendi etiketlerinde (balon jojenin önünde), tezgâhta dik etiketler. Dersteki tek standart şişesi, erlen ve balon joje
+    görevde gizlenir. Terazinin ayaklarının önüne hiçbir şey konmaz (tıklamayı örtmesin). */
  K.kdSahne=()=>{if(K.kd||!KDG)return;const B=KDG.baslangic;K.kd={sise:{},balon:{}};
-  [K.itvi,K.labVi,K.iterl,K.itvol,K.flLab.erl.m,K.flLab.vol.m].forEach(o=>{if(o)o.visible=false});
-  const tag=(txt,x,z,w)=>{const t=canvasTex(512,96,(c,W,h)=>{c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.roundRect(4,8,W-8,h-16,30);c.fill();c.fillStyle='#24333B';let f=50;c.font=`700 ${f}px "Source Sans 3",sans-serif`;while(c.measureText(txt).width>W-40&&f>22){f-=2;c.font=`700 ${f}px "Source Sans 3",sans-serif`}c.textAlign='center';c.fillText(txt,W/2,64)});const m=add(new THREE.PlaneGeometry(w,w*.19),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}),x,.06,z,scene,false);m.rotation.x=-Math.PI/2;return m};
-  const etk=(l1,l2,W)=>canvasTex(512,160,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#132228';let f=46;c.font=`700 ${f}px "Source Sans 3",sans-serif`;while(c.measureText(l1).width>w-30&&f>20){f-=2;c.font=`700 ${f}px "Source Sans 3",sans-serif`}c.fillText(l1,16,62);c.font='500 30px "IBM Plex Mono",monospace';c.fillStyle='#3A4A50';c.fillText(l2,16,120)});
+  [K.itvi,K.labVi,K.iterl,K.itvol,K.flLab.erl.m,K.flLab.vol.m,K.lbal,K.lbpl,K.lbsh].forEach(o=>{if(o)o.visible=false});
+  const tag=(txt,x,z,w)=>{const t=canvasTex(640,120,(c,W,h)=>{c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.roundRect(4,6,W-8,h-12,34);c.fill();c.strokeStyle='#24333B';c.lineWidth=3;c.stroke();c.fillStyle='#16242A';let f=66;c.font=`700 ${f}px "Source Sans 3",sans-serif`;while(c.measureText(txt).width>W-48&&f>30){f-=2;c.font=`700 ${f}px "Source Sans 3",sans-serif`}c.textAlign='center';c.textBaseline='middle';c.fillText(txt,W/2,h/2+3)});const m=add(new THREE.PlaneGeometry(w,w*120/640),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}),x,w*120/640*.36+.05,z,scene,false);m.rotation.x=-.9;return m};
+  /* şişe etiketi: yazı ortada; silindirde öne (kameraya) bakan yaya sarılır */
+  const etk=(l1,l2)=>canvasTex(640,220,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#132228';let f=64;c.font=`700 ${f}px "Source Sans 3",sans-serif`;while(c.measureText(l1).width>w-40&&f>26){f-=2;c.font=`700 ${f}px "Source Sans 3",sans-serif`}c.textAlign='center';c.fillText(l1,w/2,92);c.font='500 38px "IBM Plex Mono",monospace';c.fillStyle='#3A4A50';c.fillText(l2,w/2,168)});
+  const ON=-.05,YAY=Math.PI*.8,sar=(r,h,tex)=>new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,40,1,true,ON-YAY/2,YAY),new THREE.MeshStandardMaterial({map:tex,roughness:.6}));
   const amber=new THREE.MeshPhysicalMaterial({color:'#7A3E0E',roughness:.15,transparent:true,opacity:.92,clearcoat:1}),capM=new THREE.MeshStandardMaterial({color:'#F7F3E8',roughness:.9}),capIc=new THREE.MeshStandardMaterial({color:'#2B3337',roughness:.6});
-  B.siseler.forEach((s,i)=>{const x=31+i*4.2,z=18,g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const o={g};
+  /* sol taraf: kayık yığınları ve spatula kapları yeni yerlerine */
+  K.ital.position.set(-21,0,19);K.itpl.position.set(-29,0,19);K.itsh.position.set(-20,0,7);
+  tag('Alüminyum kayık',-21,23.4,7.4);tag('Plastik kayık',-29,23.4,7.4);tag('Temiz spatula',-20,10.6,6.6);
+  /* sağ taraf önde: standart şişeleri */
+  B.siseler.forEach((s,i)=>{const x=17+i*4.6,z=18,g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const o={g};
    if(s.tur==='amp'){add(new THREE.CylinderGeometry(.8,.8,3.6,24),new THREE.MeshPhysicalMaterial({color:'#B07A3A',roughness:.1,transparent:true,opacity:.75,clearcoat:1}),0,1.8,0,g);add(new THREE.CylinderGeometry(.3,.8,1,24),M.glass,0,4.1,0,g,false);add(new THREE.CylinderGeometry(.32,.32,1.3,16),M.glass,0,5.2,0,g,false);
-    add(new THREE.CylinderGeometry(.83,.83,1.6,24,1,true),new THREE.MeshStandardMaterial({map:etk(s.etiket,s.alt||''),roughness:.6}),0,1.9,0,g,false)}
-   else{add(new THREE.CylinderGeometry(1.5,1.5,4.6,32),amber,0,2.3,0,g);
-    add(new THREE.CylinderGeometry(1.55,1.55,2.2,32,1,true),new THREE.MeshStandardMaterial({map:etk(s.etiket,s.alt||''),roughness:.6}),0,2.3,0,g,false);
-    add(new THREE.CylinderGeometry(.75,.75,.5,24),capM,0,4.85,0,g,false);
-    o.cap=add(new THREE.CylinderGeometry(1.15,1.15,1.2,28),capIc,0,5.2,0,g);o.pow=add(new THREE.CylinderGeometry(1.1,1.1,.12,24),M.powder,0,4.7,0,g,false)}
-   hot(add(new THREE.BoxGeometry(3.6,7,3.6),new THREE.MeshBasicMaterial({visible:false}),0,3.2,0,g,false),'kds:'+s.id);tag(s.etiket,x,z+3.6,4.1);K.kd.sise[s.id]=o});
-  B.balonlar.forEach((b,i)=>{const x=28.5+i*7,z=4,g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+    const l=sar(.84,1.9,etk(s.etiket,s.alt||''));l.position.y=1.9;g.add(l)}
+   else{add(new THREE.CylinderGeometry(1.6,1.6,4.8,32),amber,0,2.4,0,g);
+    const l=sar(1.65,2.6,etk(s.etiket,s.alt||''));l.position.y=2.4;g.add(l);
+    add(new THREE.CylinderGeometry(.75,.75,.5,24),capM,0,5.05,0,g,false);
+    o.cap=add(new THREE.CylinderGeometry(1.2,1.2,1.2,28),capIc,0,5.4,0,g);o.pow=add(new THREE.CylinderGeometry(1.15,1.15,.12,24),M.powder,0,4.9,0,g,false)}
+   hot(add(new THREE.BoxGeometry(3.8,7,3.8),new THREE.MeshBasicMaterial({visible:false}),0,3.2,0,g,false),'kds:'+s.id);tag(s.etiket,x,z+3.5,4.4);K.kd.sise[s.id]=o});
+  /* sağ taraf arkada: balon jojeler */
+  B.balonlar.forEach((b,i)=>{const x=19+i*7.6,z=4,g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
    add(new THREE.SphereGeometry(3.1,36,22),M.glass,0,3.1,0,g,false);add(new THREE.CylinderGeometry(.72,.72,10.5,24,1,true),M.glass,0,11,0,g,false);
    const mk=add(new THREE.TorusGeometry(.75,.05,6,32),new THREE.MeshBasicMaterial({color:'#2C3A40'}),0,12.8,0,g,false);mk.rotation.x=Math.PI/2;
    add(new THREE.CylinderGeometry(.82,.72,1.3,20),new THREE.MeshStandardMaterial({color:'#2F7DE1',roughness:.4}),0,16.8,0,g);
-   add(new THREE.PlaneGeometry(4,1.4),new THREE.MeshStandardMaterial({map:etk(b.etiket,b.ml+' mL · A'),roughness:.6}),0,3.4,3.12,g,false);
+   add(new THREE.PlaneGeometry(5.6,1.95),new THREE.MeshBasicMaterial({map:etk(b.etiket,b.ml+' mL · A'),toneMapped:false}),0,3.5,3.15,g,false);
    const pow=add(new THREE.SphereGeometry(1,20,10),M.powder,0,.25,0,g,false);pow.visible=false;
-   hot(add(new THREE.BoxGeometry(7,18,7),new THREE.MeshBasicMaterial({visible:false}),0,8.6,0,g,false),'kdb:'+b.id);tag(b.etiket,x,z+5.2,6.6);K.kd.balon[b.id]={g,pow}});
-  {const g=new THREE.Group();g.position.set(15.5,0,19);scene.add(g);add(new THREE.CylinderGeometry(1.8,1.6,5,32,1,true),new THREE.MeshPhysicalMaterial({color:'#F2E2D0',roughness:.3,transparent:true,opacity:.45,side:THREE.DoubleSide}),0,2.5,0,g,false);
+   hot(add(new THREE.BoxGeometry(7,18,7),new THREE.MeshBasicMaterial({visible:false}),0,8.6,0,g,false),'kdb:'+b.id);K.kd.balon[b.id]={g,pow}});
+  /* sol taraf arkada: kullanılmış spatula kabı (temiz kabın solunda) */
+  {const g=new THREE.Group();g.position.set(-28,0,7);scene.add(g);add(new THREE.CylinderGeometry(1.8,1.6,5,32,1,true),new THREE.MeshPhysicalMaterial({color:'#F2E2D0',roughness:.3,transparent:true,opacity:.45,side:THREE.DoubleSide}),0,2.5,0,g,false);
    add(new THREE.CircleGeometry(1.6,32),M.glass,0,.05,0,g,false).rotation.x=-Math.PI/2;const sp=[];
    for(let k=0;k<4;k++){const s=new THREE.Group();s.position.set(0,.3,0);s.rotation.set(.18*Math.cos(k*1.7),0,.22*Math.sin(k*1.9+.4));g.add(s);add(new THREE.BoxGeometry(.24,9,.55),M.steel,0,4.5,0,s);const t=add(new THREE.SphereGeometry(.55,16,8),M.steel,0,9,0,s);t.scale.set(1,1.3,.35);add(new THREE.SphereGeometry(.35,10,6),M.powder,0,9.2,.12,s,false);s.visible=false;sp.push(s)}
-   hot(add(new THREE.BoxGeometry(4.6,11,4.6),new THREE.MeshBasicMaterial({visible:false}),0,5,0,g,false),'item:kir');tag('Kullanılmış spatula',15.5,23.4,6.6);K.kd.kir=sp}};
+   hot(add(new THREE.BoxGeometry(4.6,11,4.6),new THREE.MeshBasicMaterial({visible:false}),0,5,0,g,false),'item:kir');tag('Kullanılmış spatula',-28,10.6,6.6);K.kd.kir=sp}
+  goCam()};
  /* el ile tutulan: kayık ve spatula */
  K.hAl=boatMesh(M.alBoat);K.hPl=boatMesh(M.plBoat);[K.hAl,K.hPl].forEach(b=>{b.visible=false;scene.add(b);const p=add(new THREE.SphereGeometry(1,16,8),M.powder,0,.15,0,b,false);b.userData.pow=p});
  {const sp=new THREE.Group();scene.add(sp);add(new THREE.BoxGeometry(12,.16,.55),M.steel,6,0,0,sp);add(new THREE.SphereGeometry(.6,16,8),M.steel,0,0,0,sp).scale.set(1.3,.35,1);const pw=add(new THREE.SphereGeometry(.45,12,8),M.powder,0,.15,0,sp,false);pw.scale.set(1.1,.45,.9);K.spat=sp;K.spPow=pw;sp.visible=false}
@@ -403,7 +414,7 @@ function onHot(h){const [a,b]=h.split(':');
  if(a==='sens')sensor(b);else if(a==='door')sensor(b,true);else if(a==='pan')panTap();else if(a==='item')item(b);else if(a==='kds')kdSise(b);else if(a==='kdb')kdBalon(b);else if(a==='key')key(b);else if(a==='foot')showFoot(b)}
 /* kamera */
 let camAnim=null;const camDir=new THREE.Vector3(.22,.4,1).normalize();
-function camGoal(){const nar=box.clientWidth<600,parts=S.mode==='parts';const c=nar?new THREE.Vector3(9,8,8):new THREE.Vector3(13,8,6);const rad=nar?26:33;
+function camGoal(){const nar=box.clientWidth<600,parts=S.mode==='parts';/* Kendini Dene: tezgâh iki yana yayılır (solda kayık ve spatulalar, sağda şişe ve balon jojeler) */const c=KDG?new THREE.Vector3(3,6,nar?12:11):nar?new THREE.Vector3(9,8,8):new THREE.Vector3(13,8,6);const rad=KDG?(nar?36:28):nar?26:33;
  const asp=box.clientWidth/Math.max(1,box.clientHeight),v=THREE.MathUtils.degToRad(30)/2,hf=Math.atan(Math.tan(v)*asp);const d=rad/Math.sin(Math.min(v,hf));return {t:c,p:c.clone().add(camDir.clone().multiplyScalar(d))}}
 let lastMode=null;
 function fit(){if(!R3)return;const w=box.clientWidth,h=box.clientHeight;R3.renderer.setSize(w,h,false);R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix();const ov=$('#ov');ov.setAttribute('width',w);ov.setAttribute('height',h);ov.setAttribute('viewBox',`0 0 ${w} ${h}`);const g=camGoal();R3.cam.position.copy(g.p);R3.ctl.target.copy(g.t);R3.ctl.update();lastLbl=''}

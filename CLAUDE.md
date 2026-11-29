@@ -89,6 +89,10 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   ±0,10 mg dışı (kullanıcı kararı: dersteki tolerans, tek kademe), madde aktarılmadı. Küçük: eski kayık, plastik kayık
   (kullanıcı kararı), seviye, kalibrasyon, birim, kapı açık, kararsız kayıt, şişe açık, ampule spatula. Rapor `ekHtml`:
   laboratuvar defteri tablosu (kaydedilen mg, sapma, balon, gerçek stok derişimi; TL-03'te serbest baz) ve bilgi kutuları.
+  Tezgâh yerleşimi (kullanıcı isteği, `K.kdSahne`): terazinin SOLUNDA arkada temiz ve kullanılmış spatula kapları, önde
+  alüminyum ve plastik kayık yığınları (aralıklı); SAĞINDA önde standart şişeleri (etiket öne dönük, `ON`/`YAY`), arkada
+  balon jojeler (adı önündeki büyük etikette). Tezgâh etiketleri dik ve büyük. Görevde kamera daha geniş (`camGoal`, `KDG`).
+  Terazinin ayaklarının önüne nesne konmaz: tıklama alanı ayağı örterse ayak çevrilemez (eski yerleşimde sağ ayak çalışmıyordu).
 - Vorteks, ultrasonik banyo ve ultra saf su Kendini Dene'de yok (kullanıcı kararı; ileride zincir görevlerin adımı): cihaz
   listesinden çıkarıldı, bu yüzden sayfalarında Kendini Dene düğmesi/kartı da çıkmaz.
 - Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince
