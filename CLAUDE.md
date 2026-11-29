@@ -73,6 +73,10 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   hata (uçta sıvı varsa kritik "sıvı gövdeye kaçtı", boş uçta küçük). Kullanıcı kararları: pipeti havada yatırma
   değerlendirilmez, reaktifte uç değiştirmeme küçük hata, uç atık dışına küçük hata, Kendini Dene'de uçucu çözücü
   **damlamaz** (öğrenci heyecan yapmasın; derslerdeki DCM damlaması duruyor). Görevde terazi göstergesi gizli.
+  Son düzenlemeler: raf alçak (gövde 1,4 birim; tüp yuvaları y ≈ 1,41), şişeler sağda 3,6 birim aralıklı, raf soldan
+  (`kdKur` içindeki `xs`), uç atığı görevde biraz sağda (`kdSahne`); pipet penceresinde ayarlı hacmin yanında "µL" birimi
+  (pipet modeli, `dtxt`); pipet sürüklenip hiçbir kabın üstüne denk gelmeyen boş yere bırakılınca görevde `kdTezgah()`
+  çağrılır (düğmeyle aynı kurallar). Bir kabın üstüne bırakılınca `kdYakin`/`kdBirak` en yakın kabı ve daldırmayı seçer.
 - Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince
   bütün makaleler birden açılır, "tamamlandı" = kritik hata yok (puan şartı yok), rapor yazdırılabilir, Geri al görevde
   çalışır ama yapılan hatalar rapordan silinmez, "tüpleri sarsmadan çıkarma" değerlendirilmez.
