@@ -49,7 +49,7 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   Makale listesi, Yazdır). Son ders bitince tebrik penceresi bir kez (`KD.tebrik`; kaçırılırsa sonraki girişte). Ana sayfada
   Eğitimler ile Adli Vakalar arasında kart → cihaz seçimi (`KD.cihazlar`, adresle `index.html#kendini`): kilitli cihaz derse
   götürür, görevi olmayan "Yakında". İlerleme: localStorage `toksilab_kendini_dene_v1` (en iyi puan, tamamlandı, tebrik).
-  Makaleler (`KD_VERI.makaleler`) santrifüj, pipet ve terazide ORTAK; görev `makale:'TL-01'` ile bağlanır, yöntem parçasındaki
+  Makaleler (`KD_VERI.makaleler`) santrifüj, pipet, terazi ve SPE'de ORTAK (TL-04 yalnız SPE); görev `makale:'TL-01'` ile bağlanır, yöntem parçasındaki
   `hl:'santrifuj'|'pipet'|'terazi'` o cihazın görevinde vurgulanan cümledir (aynı makale, farklı adım). Santrifüj görevleri: TL-01
   atık su (15 mL tüp, 3.500 rpm, kovalı), TL-02 plazma protein çöktürme (13.000 rpm, mikrotüp rotoru, 3 tüp 120°), TL-03
   MTBE ile LLE (3.000 rpm, kovalı, gaz alma + kapağı yeniden sıkma); hız makalelerde **rpm** (kullanıcı kararı). Pipet
@@ -93,6 +93,18 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   alüminyum ve plastik kayık yığınları (aralıklı); SAĞINDA önde standart şişeleri (etiket öne dönük, `ON`/`YAY`), arkada
   balon jojeler (adı önündeki büyük etikette). Tezgâh etiketleri dik ve büyük. Görevde kamera daha geniş (`camGoal`, `KDG`).
   Terazinin ayaklarının önüne nesne konmaz: tıklama alanı ayağı örterse ayak çevrilemez (eski yerleşimde sağ ayak çalışmıyordu).
+- SPE Kendini Dene (`spe_pilot.html`, "KENDİNİ DENE" bölümü `kdKur`, `kdAnaliz`, `kdDegerlendir`): kullanıcı kararıyla iki aşama.
+  Aşama 1 (yapıldı): TL-01-S (HLB, atık su; makale TL-01'e eklenen 2.3 SPE alt bölümü, `son:[{sub,method}]` ana bölümün
+  arkasında gösterilir). Aşama 2 (sırada): TL-04-S (MCX, idrarda opioidler; TL-04 makalesi veride hazır, yalnız SPE'de) +
+  asitlendirme, "pH ölç" açılır penceresi (kullanıcı kararı: pH dersinin karşılaştırma paneli ortak dosyaya taşınacak), taze/eski
+  amonyaklı metanol (`amo`, `amo3` şişeleri hazır), pH tablosu. Kullanıcı kararları: makale protokolü aynen (ders protokolü farklı:
+  1×3 mL, 15 dk; görev makaleye göre), 3 örnek / 3 kartuş. Görevde: HLB ve MCX kutuları (`CB2`, `takeCart(tip)`), kartuş etiketi
+  örnek adı + tür, görev şişeleri ve çeldiriciler (`SRC` içinde `kd:1`, `MLZ` `kd`; görev dışında yerleri `mlzYer` ile gizli),
+  dispenserde 1,5 mL seçeneği (yalnız görevde), ADJ 15 psi tuzağı (kartuş geçirgenliği `C=0.5`: 15 psi'de yükleme ≈ 3,5 mL/dk,
+  5 psi'de ≈ 1,4). PROTO denetimi ve `log()` görevde kapalı; her ekleme `c.kdEk` (sıvı, hacim, taşan, raf, akan hacim/süre,
+  atığa/toplamaya), kurutma `c.kdKuru[ekleme no]`. Gruplama: ardışık aynı sıvı bir adım; araya > 1 dk kurutma ya da raf değişimi
+  girerse yeni adım. Örnekten öncekiler şartlandırma, son grup elüsyon, aradakiler yıkama. Rapor: kartuş başına SPE akış özeti,
+  bilgi kutusu, HLB–MCX tablosu, toplama tüpleri görüntüsü.
 - Vorteks, ultrasonik banyo ve ultra saf su Kendini Dene'de yok (kullanıcı kararı; ileride zincir görevlerin adımı): cihaz
   listesinden çıkarıldı, bu yüzden sayfalarında Kendini Dene düğmesi/kartı da çıkmaz.
 - Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince
@@ -178,7 +190,7 @@ Testler `tests/` klasöründe; ayrıntı `tests/README.md`. İlk kullanımda bir
 | `lab_giris.html` veya `gaz_pilot.html` | `node tests/labtur.js` |
 | `cihaz_ders.js` ortak kısmı, `anamenu.js`, `egitim_cubugu.js` | `node tests/dersler.js` (hepsi, uzun sürer: arka planda çalıştır) |
 | Geri al (`geri_al.js`, ders dosyalarındaki geri al kısmı, bir sayfanın durumu) | `GERI=1 node tests/dersler.js <sayfa>` · HS-GC-MS: `node tests/hs_geri.js` |
-| Kendini Dene (`kendini_dene*.js`, santrifüj/pipet/terazinin görev kısmı) | `node tests/kendini_dene.js [TL-02-T …]` (9 görev, doğru + hatalı yol; `YOL=dogru\|hatali`) |
+| Kendini Dene (`kendini_dene*.js`, santrifüj/pipet/terazi/SPE görev kısmı) | `node tests/kendini_dene.js [TL-02-T …]` (10 görev, doğru + hatalı yol; `YOL=dogru\|hatali`; SPE görevi ~3 dk) |
 
 - Sonucu kullanıcıya bildir; başarısız test varsa nedenini incele (simülasyon hatası mı, test robotunun eksiği mi) ve açıkça söyle.
 - Yeni bir derste halkanın göstermediği, öğrencinin karar verdiği bir adım varsa robot takılabilir:

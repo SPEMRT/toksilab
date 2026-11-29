@@ -22,7 +22,9 @@ window.KD_VERI={
    makaleOlcut:'hacimler, ekleme sırası, bütün tüpler',dersOlcut:'pipet seçimi, teknik, uç, doğru tüp, kapak…',
    gorevMetni:'Makalede fosforlu kalemle işaretlenen pipetleme adımlarını laboratuvar tezgâhında uygulayın. Örnekleriniz ve reaktifleriniz tezgâhta hazır.'},
   {id:'gaz',ad:'Gaz tüp odası',ic:'🧯',sayfa:'gaz_pilot.html',dersler:['gaztani','gazoku','gazhe','gazar'],gorevler:[]},
-  {id:'spe',ad:'Katı faz ekstraksiyonu (SPE)',ic:'🧪',sayfa:'spe_pilot.html',dersler:['spetani','spesart','speyuk','speelu'],gorevler:[]},
+  {id:'spe',ad:'Katı faz ekstraksiyonu (SPE)',ic:'🧪',sayfa:'spe_pilot.html',dersler:['spetani','spesart','speyuk','speelu'],gorevler:['TL-01-S'],
+   makaleOlcut:'kartuş, hacim ve porsiyonlar, akış, kurutma',dersOlcut:'zayıf yıkama, toplama rafı, taşma, numune eşleşmesi…',
+   gorevMetni:'Makalede fosforlu kalemle işaretlenen katı faz ekstraksiyonu adımlarını pozitif basınçlı SPE cihazında uygulayın. Örnekleriniz ön işlemden geçmiş ve tezgâhta hazır.'},
   {id:'hsgcms',ad:'HS-GC-MS',ic:'📈',sayfa:'hsgcms_pilot.html',dersler:['sistani','hsyukle','hstus','gctus','pctani','pcsekans','hsbaslat','hsgctest'],gorevler:[]}],
 
  /* makaleler: santrifüj ve pipet görevlerinde ortak; yöntem parçasındaki hl, o cümlenin hangi cihaz görevinde fosforlu
@@ -42,7 +44,8 @@ window.KD_VERI={
      {text:'To remove suspended particulate matter, the tubes were centrifuged at 3,500 rpm for 10 min at 4 °C using a swing-out rotor.',hl:'santrifuj'},
      {text:' '},
      {text:'A 50 µL aliquot of the deuterated internal standard mixture (1 µg/mL in methanol) was added to the supernatant of each sample.',hl:'pipet'},
-     {text:' The spiked supernatant was then subjected to solid-phase extraction (SPE) prior to LC-MS/MS analysis.'}]},
+     {text:' The spiked supernatant was then subjected to solid-phase extraction (SPE; see Section 2.3).'}],
+    son:[{sub:'2.3. Solid-phase extraction',method:[{text:'Solid-phase extraction was performed on a positive pressure manifold using Oasis HLB cartridges (3 mL, 60 mg). The cartridges were conditioned with 3 × 3 mL of methanol followed by 3 × 3 mL of ultrapure water. A 10 mL aliquot of each spiked wastewater sample was loaded at a flow rate of approximately 1 mL/min. The cartridges were washed with 3 × 3 mL of ultrapure water and then with 1.5 mL of water/methanol (4:1, v/v), and dried under positive pressure (20 psi) for 10 min. The analytes were eluted with 3 mL of methanol into clean glass tubes.',hl:'spe'},{text:' The eluates were evaporated to dryness under nitrogen and reconstituted in 200 µL of mobile phase.'}]}]},
    tr:{title:'Atık Su Temelli Epidemiyoloji ile Bir Büyükşehirde Yasa Dışı Madde Kullanımının İzlenmesi: Giriş Atık Suyu Örneklerinde LC-MS/MS Çalışması',
     dates:['Geliş: 4 Kasım 2025','Kabul: 15 Ocak 2026','Çevrimiçi: 2 Şubat 2026'],
     hlLabel:'ÖNE ÇIKANLAR',highlights:['Ardışık beş gün boyunca 24 saatlik kompozit giriş atık suyu örnekleri analiz edildi.','Altı yasa dışı madde biyobelirteci SPE–LC-MS/MS ile ölçüldü.','Metamfetamin ve benzoilekgonin yükleri hafta sonunda arttı.'],
@@ -55,7 +58,8 @@ window.KD_VERI={
      {text:'Askıdaki partikül maddeleri uzaklaştırmak için tüpler, dönen (swing-out) rotor kullanılarak 4 °C’de 3.500 rpm’de 10 dakika santrifüj edilmiştir.',hl:'santrifuj'},
      {text:' '},
      {text:'Her örneğin süpernatantına 50 µL döteryumlu iç standart karışımı (metanolde 1 µg/mL) eklenmiştir.',hl:'pipet'},
-     {text:' İç standart eklenen süpernatanta, LC-MS/MS analizi öncesinde katı faz ekstraksiyonu (SPE) uygulanmıştır.'}]}},
+     {text:' İç standart eklenen süpernatant katı faz ekstraksiyonuna (SPE; bkz. Bölüm 2.3) alınmıştır.'}],
+    son:[{sub:'2.3. Katı faz ekstraksiyonu',method:[{text:'Katı faz ekstraksiyonu, pozitif basınçlı bir manifold üzerinde Oasis HLB kartuşları (3 mL, 60 mg) kullanılarak gerçekleştirilmiştir. Kartuşlar 3 × 3 mL metanol ve ardından 3 × 3 mL ultrasaf su ile şartlandırılmıştır. İç standart eklenmiş her atık su örneğinden 10 mL yaklaşık 1 mL/dk akış hızında yüklenmiştir. Kartuşlar 3 × 3 mL ultrasaf su ve ardından 1,5 mL su/metanol (4:1, h/h) ile yıkanmış ve pozitif basınç altında (20 psi) 10 dakika kurutulmuştur. Analitler 3 mL metanol ile temiz cam tüplere elüe edilmiştir.',hl:'spe'},{text:' Elüatlar azot altında kuruluğa kadar uçurulmuş ve 200 µL mobil fazda çözülmüştür.'}]}]}},
  'TL-02':{kod:'TL-2026-002',sayi:'Cilt 1 · Sayı 2 · 2026',alan:'Klinik / adli toksikoloji',ust:'CASE REPORT',tur:'Olgu sunumu',
    en:{title:'Acute Intoxication with the Synthetic Cannabinoid MDMB-4en-PINACA: A Case Report with Plasma Confirmation by LC-MS/MS',
     dates:['Received 12 January 2026','Accepted 3 March 2026','Available online 20 March 2026'],
@@ -107,7 +111,30 @@ window.KD_VERI={
     method:[{text:'500 µL plazma, vidalı kapaklı bir tüpte 100 µL 0,1 M NaOH ile alkali hale getirilmiş ve üzerine 2 mL MTBE eklenmiştir.',hl:'pipet'},
      {text:' Tüpler 5 dakika vortekslenmiştir. '},
      {text:'Fazların ayrılması, dönen (swing-out) rotor kullanılarak 4 °C’de 3.000 rpm’de 10 dakika santrifüj ile sağlanmıştır.',hl:'santrifuj'},
-     {text:' Üstteki organik faz temiz bir tüpe aktarılmış ve hafif azot akımı altında uçurulmuştur.'}]}}},
+     {text:' Üstteki organik faz temiz bir tüpe aktarılmış ve hafif azot akımı altında uçurulmuştur.'}]}},
+ /* TL-04: şimdilik yalnız SPE görevinde (TL-04-S). Liste cihazın görevlerinden kurulduğu için başka cihazda görünmez. */
+ 'TL-04':{kod:'TL-2026-004',sayi:'Cilt 1 · Sayı 4 · 2026',alan:'Adli toksikoloji',ust:'RESEARCH ARTICLE',tur:'Araştırma makalesi',
+   en:{title:'Simultaneous Determination of Opioids and Their Metabolites in Urine by Mixed-Mode SPE and LC-MS/MS: Application to Forensic Cases',
+    dates:['Received 3 March 2026','Accepted 22 May 2026','Available online 10 June 2026'],
+    hlLabel:'HIGHLIGHTS',highlights:['Enzymatic hydrolysis, acidification and mixed-mode cation-exchange SPE of urine.','16 opioids and metabolites quantified by LC-MS/MS.','Applied to 24 forensic urine samples.'],
+    absTitle:'Abstract',abstract:'The opioid landscape is changing rapidly, with heroin, methadone and synthetic opioids such as fentanyl increasingly encountered in forensic casework. We developed an LC-MS/MS method for 16 opioids and metabolites, including 6-monoacetylmorphine, in urine using enzymatic hydrolysis followed by mixed-mode cation-exchange solid-phase extraction. Limits of detection ranged from 0.2 to 1 ng/mL. The method was applied to 24 forensic urine samples; morphine, 6-monoacetylmorphine and methadone were the most frequently detected analytes.',
+    kwLabel:'Keywords',keywords:['Opioids','6-Monoacetylmorphine','Fentanyl','Mixed-mode SPE','Urine'],
+    section:'2. Materials and methods',
+    on:[{sub:'2.2. Sample pretreatment',method:[{text:'Urine (1 mL) was mixed with 1 mL of acetate buffer (pH 5.0) containing β-glucuronidase and the deuterated internal standards, and incubated for 1 h at 55 °C. After cooling to room temperature, the hydrolyzed samples (2 mL) were subjected to solid-phase extraction.'}]}],
+    sub:'2.3. Solid-phase extraction',
+    method:[{text:'Prior to extraction, each hydrolyzed sample (2 mL) was acidified with 1 mL of 4% phosphoric acid to ensure complete protonation of the basic analytes, and a pH of approximately 2 was verified using pH indicator paper. Solid-phase extraction was performed on a positive pressure manifold using Oasis MCX cartridges (3 mL, 60 mg). The cartridges were conditioned with 3 mL of methanol followed by 3 mL of ultrapure water. The acidified sample (3 mL) was loaded at a flow rate of approximately 1 mL/min. The cartridges were washed with 3 mL of 2% formic acid in water and then with 3 mL of methanol, and dried under positive pressure (20 psi) for 10 min. The analytes were eluted with 2 × 1.5 mL of freshly prepared methanol/concentrated ammonia (32%) (95:5, v/v) into clean glass tubes.',hl:'spe'},
+     {text:' The eluates were evaporated to dryness under nitrogen at 40 °C and reconstituted in 100 µL of mobile phase.'}]},
+   tr:{title:'İdrarda Opioidler ve Metabolitlerinin Karışık Modlu SPE ve LC-MS/MS ile Eş Zamanlı Tayini: Adli Olgulara Uygulama',
+    dates:['Geliş: 3 Mart 2026','Kabul: 22 Mayıs 2026','Çevrimiçi: 10 Haziran 2026'],
+    hlLabel:'ÖNE ÇIKANLAR',highlights:['İdrarda enzimatik hidroliz, asitlendirme ve karışık modlu katyon değiştirici SPE.','16 opioid ve metaboliti LC-MS/MS ile ölçüldü.','24 adli idrar örneğine uygulandı.'],
+    absTitle:'Özet',abstract:'Opioid kullanım örüntüsü hızla değişmekte; eroin, metadon ve fentanil gibi sentetik opioidlerle adli olgularda giderek daha sık karşılaşılmaktadır. Bu çalışmada idrarda 6-monoasetilmorfin dahil 16 opioid ve metaboliti için enzimatik hidroliz ve ardından karışık modlu katyon değiştirici katı faz ekstraksiyonu kullanan bir LC-MS/MS yöntemi geliştirilmiştir. Tespit sınırları 0,2–1 ng/mL aralığındadır. Yöntem 24 adli idrar örneğine uygulanmış; en sık tespit edilen analitler morfin, 6-monoasetilmorfin ve metadon olmuştur.',
+    kwLabel:'Anahtar kelimeler',keywords:['Opioidler','6-Monoasetilmorfin','Fentanil','Karışık modlu SPE','İdrar'],
+    section:'2. Gereç ve yöntem',
+    on:[{sub:'2.2. Örnek ön işlemi',method:[{text:'İdrar (1 mL), β-glukuronidaz ve döteryumlu iç standartları içeren 1 mL asetat tamponu (pH 5,0) ile karıştırılmış ve 55 °C’de 1 saat inkübe edilmiştir. Oda sıcaklığına soğutulduktan sonra hidrolize edilen örneklere (2 mL) katı faz ekstraksiyonu uygulanmıştır.'}]}],
+    sub:'2.3. Katı faz ekstraksiyonu',
+    method:[{text:'Ekstraksiyondan önce, bazik analitlerin tamamen protonlanmasını sağlamak için hidrolize edilmiş her örneğe (2 mL) 1 mL %4 fosforik asit eklenmiş ve pH’ın yaklaşık 2 olduğu pH kâğıdı ile doğrulanmıştır. Katı faz ekstraksiyonu, pozitif basınçlı bir manifold üzerinde Oasis MCX kartuşları (3 mL, 60 mg) kullanılarak gerçekleştirilmiştir. Kartuşlar 3 mL metanol ve ardından 3 mL ultrasaf su ile şartlandırılmıştır. Asitlendirilmiş örnek (3 mL) yaklaşık 1 mL/dk akış hızında yüklenmiştir. Kartuşlar önce 3 mL %2 formik asitli su, ardından 3 mL metanol ile yıkanmış ve pozitif basınç altında (20 psi) 10 dakika kurutulmuştur. Analitler 2 × 1,5 mL taze hazırlanmış metanol/derişik amonyak (%32) (95:5, h/h) karışımı ile temiz cam tüplere elüe edilmiştir.',hl:'spe'},
+     {text:' Elüatlar 40 °C’de azot altında kuruluğa kadar uçurulmuş ve 100 µL mobil fazda çözülmüştür.'}]}},
+ },
 
  gorevler:{
  'TL-01':{id:'TL-01',cihaz:'santrifuj',zorluk:1,ad:'Atık suda partikül ayırma',
@@ -242,6 +269,32 @@ window.KD_VERI={
    {id:'kapak',kaynak:'ders',tur:'kucuk',iyi:'Bitince kapaklar sıkıca kapatıldı',kotu:'Kapaklar açık bırakıldı, MTBE hızla buharlaşıyor.',ders:'pipdcm'},
    {id:'ucAtik',kaynak:'ders',tur:'kucuk',iyi:'Uçlar uç atığına atıldı',kotu:'Uç atık kabının dışına atıldı.',ders:'piptani'},
    {id:'teknikGenel',kaynak:'ders',tur:'kucuk',iyi:'Pipetleme tekniği doğruydu (durak, hız, daldırma)',kotu:'Pipetleme tekniğinde hata var.',ders:'pipsu'}]},
+ /* ---------- SPE görevleri: vurgu SPE paragrafının tamamı (hl:'spe') ----------
+    baslangic: ornekler (tüp adı, hacim mL; sıra = kartuş sırası: ilk alınan kartuş ilk örneğindir), siseler (tezgâhtaki şişeler:
+    meoh, water, mix, fa, amo, amo3 = 3 gün önce hazırlanmış amonyaklı metanol, h3po4), adj (ADJ regülatörü başlangıcı, psi; tuzak:
+    yüksek). hedef: kartus 'hlb'|'mcx', kosul ve yikama [{liq, ml, por (porsiyon sayısı)}], yukle {ml}, yasakYikama (yıkamada
+    kullanılırsa kritik), kurutma {psi:[alt,üst], dk:[alt,üst]}, elu {liq, ml}. Akış sınırları (mL/dk): yükleme ve elüsyon 0,5–2,0 doğru,
+    > 3 kritik (analit kaçağı). Kartuş kapasitesi 3 mL: fazlası taşar (kritik). */
+ 'TL-01-S':{id:'TL-01-S',makale:'TL-01',cihaz:'spe',zorluk:2,ad:'HLB: atık suda yasa dışı maddeler',
+  baslangic:{ornekler:[{etiket:'CUM',ml:10},{etiket:'CMT',ml:10},{etiket:'PAZ',ml:10}],siseler:['meoh','water','mix','fa','amo','h3po4'],adj:15},
+  hedef:{kartus:'hlb',kosul:[{liq:'meoh',ml:9,por:3},{liq:'water',ml:9,por:3}],yukle:{ml:10},yikama:[{liq:'water',ml:9,por:3},{liq:'mix',ml:1.5}],
+   yasakYikama:['meoh','amo'],kurutma:{psi:[15,30],dk:[8,15]},elu:{liq:'meoh',ml:3},
+   bilgi:'<b>HLB neden atık su için?</b> HLB tek bir hidrofobik mekanizmayla asidik (THC-COOH), nötr ve bazik (amfetaminler, kokain, benzoilekgonin) analitleri birlikte tutar. Bu yüzden altı analit tek kartuşta, örnek pH’ı ayarlanmadan ekstrakte edilebilir. Karşılığında yıkama zayıf tutulmalıdır: su/metanol 4:1 (%20 metanol) girişimleri azaltırken analitleri kartuşta bırakır; saf metanol ise zaten elüsyon çözücüsüdür. <i>Not: HLB su ile ıslanabilen polimerik bir sorbenttir; şartlandırma eksikliği silika bazlı kartuşlardaki kadar kritik değildir.</i>'},
+  kontroller:[
+   {id:'kartus',kaynak:'makale',tur:'kritik',iyi:'Oasis HLB kartuş kullanıldı',kotu:'Makalede HLB belirtilmiş. MCX’te asidik analit THC-COOH metanol yıkamasında kaybolur ve örnek asitlendirilmeden bazik analitler iyonik olarak tutunmaz.',ders:'spetani'},
+   {id:'kosul',kaynak:'makale',tur:'kucuk',iyi:'Şartlandırma: 3 × 3 mL metanol, ardından 3 × 3 mL ultrasaf su',kotu:'Şartlandırma hacmi, porsiyonu ya da sırası makaledekinden farklı; geri kazanım ve tekrarlanabilirlik etkilenebilir.',ders:'spesart'},
+   {id:'yukHacim',kaynak:'makale',tur:'kucuk',iyi:'Her örnekten 10 mL yüklendi',kotu:'Yüklenen örnek hacmi makaledekinden farklı (10 mL).',ders:'speyuk'},
+   {id:'yukAkis',kaynak:'makale',tur:'kucuk',iyi:'Yükleme akışı ~1 mL/dk (0,5–2,0 mL/dk aralığında)',kotu:'Yükleme akışı makaledeki ~1 mL/dk’dan uzak: hızlıysa analit tutunması azalır, çok yavaşsa süre gereksiz uzar.',ders:'speyuk'},
+   {id:'yikama',kaynak:'makale',tur:'kucuk',iyi:'Yıkama: 3 × 3 mL ultrasaf su, ardından 1,5 mL su/MeOH 4:1',kotu:'Yıkama hacmi ya da porsiyonu makaledekinden farklı.',ders:'speelu'},
+   {id:'zayifYikama',kaynak:'ders',tur:'kritik',iyi:'Yıkama zayıf tutuldu (en fazla %20 metanol)',kotu:'Analitler yıkama adımında kartuştan uzaklaştırıldı. HLB’de yıkama en fazla %20 metanol içermeli.',ders:'speelu'},
+   {id:'kurutma',kaynak:'makale',tur:'kucuk',iyi:'Kurutma: ~20 psi, ~10 dk',kotu:'Kurutma koşulları makaledekinden farklı (20 psi, 10 dk). Yetersiz kurutmada elüata su kalır; çok uzun kurutmada uçucu analitler kaybolabilir.',ders:'speelu'},
+   {id:'toplama',kaynak:'ders',tur:'kritik',iyi:'Elüsyondan önce toplama rafına geçildi; tüplere yalnız elüat aktı',kotu:'Toplama rafı yanlış zamanda kullanıldı: elüat atığa aktı ya da toplama tüplerine başka sıvılar karıştı.',ders:'speelu'},
+   {id:'elu',kaynak:'makale',tur:'kucuk',iyi:'Elüsyon: 3 mL metanol',kotu:'Elüsyon çözücüsü ya da hacmi makaledekinden farklı (3 mL düz metanol).',ders:'speelu'},
+   {id:'eluAkis',kaynak:'makale',tur:'kucuk',iyi:'Elüsyon akışı 0,5–2,0 mL/dk',kotu:'Elüsyon akışı aralığın dışında; hızlı elüsyonda geri kazanım düşebilir.',ders:'speelu'},
+   {id:'tasma',kaynak:'ders',tur:'kritik',iyi:'Kartuşlar taşmadı (tek seferde en fazla 3 mL)',kotu:'Kartuş taştı! Örnek ya da reaktif kaybedildi.',ders:'speyuk'},
+   {id:'karisma',kaynak:'ders',tur:'kritik',iyi:'Her örnek kendi kartuşuna yüklendi',kotu:'Örnek karışması! Analiz geçersiz.',ders:'speyuk'},
+   {id:'tamam',kaynak:'makale',tur:'kritik',iyi:'Üç örneğin üçü de işlendi (yükleme ve elüsyon)',kotu:'Bir veya daha fazla örnek işlenmedi.',ders:'spesart'}]},
+
  /* ---------- terazi görevleri: aynı makaleler, vurgulu cümle "Kimyasallar ve standart çözeltiler" bölümündeki tartım ----------
     Yalnız tartım: tartıp balon jojeye aktarmak (çözücüyle çizgisine tamamlama yok). baslangic: lev [x,y] su terazisi kabarcığı
     ([0,0] ortada), kal (iç kalibrasyon yapılmış mı), birim ('g' | 'mg'), kapi {L,R} (1 = açık), eskiKayik (kefede unutulmuş boş
@@ -310,6 +363,6 @@ window.KD_VERI={
    {id:'sise',kaynak:'ders',tur:'kucuk',iyi:'Standart şişelerinin kapakları kapatıldı',kotu:'Standart şişesi açık bırakıldı.',ders:'ter10'}]}
  },
  /* ilgili derslerin adları (rapordaki kısayollar için) */
- dersAd:{terani:'Cihazı tanıma (terazi)',terkal:'Seviye ve iç kalibrasyon',ter10:'10,00 mg referans standart tartımı',piptani:'Cihazı tanıma (pipet)',pipsu:'İleri pipetaj: 150 µL su',pipkan:'Ters pipetaj: 200 µL kan',pipstok:'Küçük hacim: 5 µL ara stok (P10)',pipdcm:'Organik çözücü: 100 µL DCM, ön ıslatma',senkan:'Kan: plazma ayırma',senlle:'Sıvı-sıvı ekstraksiyon',senepp:'Eppendorf: protein çöktürme',sensic:'Sıcaklık, ön soğutma ve kapak kontrolü',sentani:'Cihazı tanıma'}
+ dersAd:{spetani:'Cihazı tanıma (SPE)',spesart:'Kartuş takma ve şartlandırma',speyuk:'Numune yükleme',speelu:'Yıkama, kurutma ve elüsyon',terani:'Cihazı tanıma (terazi)',terkal:'Seviye ve iç kalibrasyon',ter10:'10,00 mg referans standart tartımı',piptani:'Cihazı tanıma (pipet)',pipsu:'İleri pipetaj: 150 µL su',pipkan:'Ters pipetaj: 200 µL kan',pipstok:'Küçük hacim: 5 µL ara stok (P10)',pipdcm:'Organik çözücü: 100 µL DCM, ön ıslatma',senkan:'Kan: plazma ayırma',senlle:'Sıvı-sıvı ekstraksiyon',senepp:'Eppendorf: protein çöktürme',sensic:'Sıcaklık, ön soğutma ve kapak kontrolü',sentani:'Cihazı tanıma'}
 };
 })();

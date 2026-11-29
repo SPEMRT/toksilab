@@ -32,7 +32,7 @@ function adres(c,q){return c.sayfa+(q?'?'+q:'')}
 /* ---------- görünüm ---------- */
 var CSS=
 '#kdO{position:fixed;inset:0;z-index:80;overflow:auto;background:rgba(8,14,17,.86);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);font-family:Inter,"Source Sans 3",system-ui,sans-serif;color:#E8EEF0}#kdO[hidden]{display:none}'+
-'#kdO *{box-sizing:border-box}#kdO button{font-family:inherit;cursor:pointer}'+
+'#kdO *{box-sizing:border-box}#kdO h1,#kdO h2,#kdO h3{text-transform:none}#kdO button{font-family:inherit;cursor:pointer}'+
 '.kdK{max-width:980px;margin:24px auto;padding:0 16px}'+
 '.kdUst{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.kdUst .bos{flex:1}'+
 '.kdGeri{border:1px solid #46525A;background:#1B2529;color:#E8EEF0;border-radius:10px;min-height:40px;padding:0 14px;font-weight:600;font-size:14px}.kdGeri:hover{background:#25333A}'+
@@ -150,9 +150,9 @@ function liste(cid,op){op=op||{};var c=cihaz(cid);if(!c)return;var d=durum(c);
 
 /* ---------- makale paneli ---------- */
 function makale(gid,op){op=op||{};var x=gorev(gid);if(!x)return;var c=cihaz(x.cihaz),m=mak(x),dil=op.dil||'en',t=m[dil];
- /* yöntem: ana alt bölümün önünde ek alt bölümler olabilir (t.on: [{sub, method}]) */
+ /* yöntem: ana alt bölümün önünde (t.on) ve arkasında (t.son) ek alt bölümler olabilir: [{sub, method}] */
  var hl=function(L){return L.map(function(p){return (p.hl===true||p.hl===x.cihaz)?'<mark>'+esc(p.text)+'</mark>':esc(p.text)}).join('')};
- var met=(t.on||[]).concat([{sub:t.sub,method:t.method}]).map(function(b){return '<h3>'+esc(b.sub)+'</h3><p>'+hl(b.method)+'</p>'}).join('');
+ var met=(t.on||[]).concat([{sub:t.sub,method:t.method}],t.son||[]).map(function(b){return '<h3>'+esc(b.sub)+'</h3><p>'+hl(b.method)+'</p>'}).join('');
  var gorevde=!!op.gorevde;
  var h='<div class="kdK"><div class="kdUst">'+(op.geri?'<button class="kdGeri" data-g>‹ Makale listesi</button>':'')+'<span class="bos"></span><button class="kdGeri" data-x>'+(gorevde?'Tezgâha dön ›':'✕ Kapat')+'</button></div>'+
   '<div class="kdM" lang="'+dil+'"><header><div class="m-w m-bi"><div class="m-br">'+LOGO+'<div class="m-bn"><b>ToksiLab</b><span>TRAINING PAPERS</span></div></div><div class="m-bm"><span>'+esc(m.sayi)+'</span><span class="m-pill">Eğitim amaçlı kurgusal yayın</span></div></div></header>'+
