@@ -56,3 +56,8 @@ adımda (ör. hücreye yazı yazmak, animasyon görevi) durur; bu hata sayılmaz
 sonra hatalı yapar. Doğru yolda iki puanın da tam olmasını ve görevin "tamamlandı" kaydını; hatalı yolda beklenen kritik
 hatayı (TL-01 dengesizlik, TL-02 gevşek kapak, TL-03 gaz basıncı) ve görevin tamamlanmış sayılmamasını denetler.
 Bu makinede 3B yavaş olduğu için ön soğutma ve santrifüj süresi testte hızlandırılır.
+Pipet (TL-01-P, TL-02-P, TL-03-P) ve terazi görevleri (TL-02-T, TL-03-T, TL-01-T) de aynı şekilde denenir. Terazide
+hatalı yollar: TL-02-T eski kayıkta darasız tartım, kapı açıkken kayıt, şişe açık; TL-03-T seviye/kalibrasyon/birim yok,
+aynı spatula, balon jojeler karışık; TL-01-T plastik kayık, kokain ampulüne spatula, iki madde aynı kayıkta, MDMA tartılmaz.
+Terazide kararlı değer için gerçek süre (2,2 sn) beklendiğinden her terazi görevi birkaç dakika sürebilir.
+`YOL=dogru` ya da `YOL=hatali` ile yalnız bir yol çalışır.

@@ -1,11 +1,12 @@
-// Kendini Dene testi: santrifüj görevlerini (TL-01, TL-02, TL-03) önce doğru, sonra hatalı yapar; değerlendirmeyi denetler.
+// Kendini Dene testi: santrifüj (TL-01…03), pipet (TL-0x-P) ve terazi (TL-0x-T) görevlerini önce doğru, sonra hatalı yapar;
+// değerlendirmeyi denetler.
 // Bu makinede 3B yavaş olduğu için ön soğutma ve santrifüj süresi testte hızlandırılır (fizik değil, değerlendirme sınanır).
 // Kullanım: node tests/kendini_dene.js            (hepsi)
 //           node tests/kendini_dene.js TL-02      (tek görev)
 const { chromium } = require('playwright');
 const { sunucuAc, tarayiciAc, yonlendir } = require('./ortak.js');
 
-const DERSLER = ['sentani', 'senkan', 'senlle', 'senepp', 'sensic', 'piptani', 'pipsu', 'pipkan', 'pipstok', 'pipdcm'];
+const DERSLER = ['sentani', 'senkan', 'senlle', 'senepp', 'sensic', 'piptani', 'pipsu', 'pipkan', 'pipstok', 'pipdcm', 'terani', 'terkal', 'ter10'];
 /* pipet: sayfa içinde çalışan yardımcılar (uç tak, çek, boşalt, at). mod: 'ileri' | 'ters' */
 const PIPYARD = `
 window.__u = ms => new Promise(r => setTimeout(r, ms));
@@ -18,6 +19,25 @@ window.__aktar = async (kay, hed, mod) => {
   if (mod === 'ters') for (let k = 0; k < 2; k++) { setDepth(1.2); await __birak(); } /* uçucu çözücü: 2 kez ön ıslatma */
   withdraw();
   kdGit(hed); immerse('sh'); setDepth(1); if (mod !== 'ters') setDepth(1.2); withdraw(); await __birak();
+};`;
+
+/* terazi: sayfa içinde çalışan yardımcılar. Kararlı değer için kapılar kapalı ve 2,2 sn dokunulmamış olmalı (gerçek süre). */
+const TERYARD = `
+window.__u = ms => new Promise(r => setTimeout(r, ms));
+window.__bekle = async (f, n = 600) => { for (let i = 0; i < n && !f(); i++) await __u(50) };
+window.__kapiAc = async () => { if (!S.tR) sensor('R'); await __bekle(() => S.doorR > .9) };
+window.__kapiKapat = async () => { if (S.tL) sensor('L'); if (S.tR) sensor('R'); await __bekle(() => S.doorL < .05 && S.doorR < .05); await __bekle(() => stable()) };
+window.__duzle = async () => { for (let i = 0; i < 30 && !levelOk(); i++) { const g = sugg(); foot(g[0], g[1]) } };
+window.__kalibre = async () => { await __kapiKapat(); calibrate(); await __bekle(() => !S.calRun && S.cal, 200) };
+window.__kaydet = async () => { const n = S.kayit.length; key('s'); await __bekle(() => S.kayit.length > n) };
+/* bir maddeyi tart: kayık koy, dara, spatulayla hedefe yaklaş, kaydet, kayığı al, balon jojeye boşalt */
+window.__tart = async (std, hedef, balon, o = {}) => {
+  if (!o.ayniKayik) { await __kapiAc(); item(o.kayik || 'al'); panTap(); await __kapiKapat(); if (!o.daraYok) { key('t'); await __bekle(() => tareOk()) } }
+  if (!o.ayniSpatula) item('sh'); kdSise(std); await __kapiAc();
+  const hd = S.powder + hedef; while (S.powder < hd - .05) { S.sp = hd - S.powder > .6 ? 'bol' : 'az'; panTap() }
+  if (!o.spatulaKalsin) item('kir');
+  if (o.acikKaydet) { const n = S.kayit.length; key('s'); await __kapiKapat(); await __bekle(() => S.kayit.length > n) } else { await __kapiKapat(); await __kaydet() }
+  if (o.aktarma) return; await __kapiAc(); panTap(); kdBalon(balon);
 };`;
 
 /* her görev için doğru ve hatalı yapılış (sayfa işlevleriyle) */
@@ -87,6 +107,32 @@ const YOL = {
       ['T-P1','T-P2','T-P3','T-P4'].forEach(kdKapak);`,
     beklenen: ['hacim:mtbe', 'teknik:mtbe', 'sira'], kritikYok: true, /* bu hataların hepsi küçük hata */
   },
+  /* ---- terazi ---- */
+  'TL-02-T': {
+    terazi: true,
+    // eski kayığı kaldır (yığına geri koy), yeni alüminyum kayıkla 1,00 mg
+    dogru: `await __kapiAc(); panTap(); item('al'); kdSise('MDMB'); await __tart('MDMB', 1.00, 'F-MDMB'); kdSise('MDMB'); await __kapiKapat();`,
+    // eski kayıkta darasız tartım, kapı açıkken kayıt, şişe açık kalır
+    hatali: `kdSise('MDMB'); await __tart('MDMB', 1.00, 'F-MDMB', { ayniKayik: true, acikKaydet: true });`,
+    beklenen: ['kefe', 'dara', 'kapi', 'sise'],
+  },
+  'TL-03-T': {
+    terazi: true,
+    dogru: `await __duzle(); await __kalibre(); setUnit('mg'); kdSise('AMI'); kdSise('NOR');
+      await __tart('AMI', 1.13, 'F-AMI'); await __tart('NOR', 1.14, 'F-NOR'); kdSise('AMI'); kdSise('NOR');`,
+    // seviye, kalibrasyon ve birim yok; aynı spatula; AMI NOR balonuna, NOR AMI balonuna
+    hatali: `kdSise('AMI'); kdSise('NOR'); await __tart('AMI', 1.13, 'F-NOR', { spatulaKalsin: true }); await __tart('NOR', 1.14, 'F-AMI', { ayniSpatula: true }); kdSise('AMI'); kdSise('NOR');`,
+    beklenen: ['seviye', 'birim', 'spatula', 'balon'], /* seviyeye hiç dokunulmadığı için kalibrasyon bozulmaz */
+  },
+  'TL-01-T': {
+    terazi: true,
+    dogru: `await __kapiKapat(); await __duzle(); await __kalibre(); setUnit('mg'); ['BE','METH','MDMA'].forEach(kdSise);
+      await __tart('BE', 1.00, 'F-BE'); await __tart('METH', 1.00, 'F-METH'); await __tart('MDMA', 1.00, 'F-MDMA'); ['BE','METH','MDMA'].forEach(kdSise);`,
+    // plastik kayık, kokain ampulüne spatula, BE ile METH aynı kayıkta, MDMA hiç tartılmaz
+    hatali: `await __kapiKapat(); await __duzle(); await __kalibre(); setUnit('mg'); ['BE','METH'].forEach(kdSise); item('sh'); kdSise('COC'); item('kir');
+      await __tart('BE', 1.00, 'F-BE', { kayik: 'pl', aktarma: true }); await __tart('METH', 1.00, 'F-METH', { ayniKayik: true }); ['BE','METH'].forEach(kdSise);`,
+    beklenen: ['ampul', 'kayikTur', 'kayikYeni', 'aktarim'],
+  },
 };
 
 async function gorevYap(tarayici, port, gid, dogru) {
@@ -96,6 +142,13 @@ async function gorevYap(tarayici, port, gid, dogru) {
   s.on('pageerror', e => hatalar.push(e.message));
   await yonlendir(s);
   await s.addInitScript(d => { const o = {}; d.forEach(k => o[k] = { bitti: 1 }); localStorage.setItem('toksilab_ders_v1', JSON.stringify(o)); localStorage.setItem('toksilab_kendini_dene_v1', JSON.stringify({ g: {}, tebrik: { santrifuj: 1 } })) }, DERSLER);
+  if (y.terazi) {
+    await s.goto(`http://localhost:${port}/terazi_pilot.html?kd=${gid}`, { waitUntil: 'load' });
+    await s.waitForFunction(() => window.KD_CIHAZ && window.S && S.task === 'kd' && S.kd, null, { timeout: 120000 });
+    await s.evaluate(TERYARD);
+    await s.evaluate(`(async () => { ${dogru ? y.dogru : y.hatali} })()`);
+    return sonuclandir(s, gid, dogru, y, hatalar);
+  }
   if (y.pipet) {
     await s.goto(`http://localhost:${port}/pipet_pilot.html?kd=${gid}`, { waitUntil: 'load' });
     await s.waitForFunction(() => window.KD_CIHAZ && window.S && S.kap, null, { timeout: 120000 });
