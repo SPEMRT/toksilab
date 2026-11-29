@@ -9,6 +9,7 @@
    su_pilot.html?ders=sutani | sudol | susiz            (tanıma · 500 mL şişe · kartuş sızıntısı)
    spe_pilot.html?ders=spetani | spesart | speyuk | speelu  (tanıma · şartlandırma · yükleme · yıkama, kurutma, elüsyon)
    gaz_pilot.html?ders=gaztani | gazoku | gazhe | gazar  (tanıma · göstergeler · helyum ayarı · argon tüpü değişimi)
+   ph_pilot.html?ders=phtani | pholc | phuyg  (pH şeridini tanıma · ölçüm adımları · üç çözelti)
    Sayfanın 3B sahnesini ve kendi işlevlerini kullanır; sahneye ve fiziğe dokunmaz. */
 (function(){
 'use strict';
@@ -1019,7 +1020,97 @@ return {sayfa:'gaz_pilot.html',hazir:'__gaz',ad:'GAZ TÜP ODASI',model:'5 panel 
 }
 
 /* ---------- sayfaya göre cihaz ---------- */
-var C=null;[vorteks,terazi,ultra,santrifuj,pipet,su,spe,gaz].some(function(f){var c=f();if(c.sayfa===SAYFA){C=c;return true}});
+/* ---------- pH indikatör şeridi (ph_pilot.html) ----------
+   Model ve renkler: toksilab_ph_kagidi_modeli.md (4 ped, pH 0–14, ön yüz 0–7, arka yüz 7–14). Sayfa window.PH_SKALA verir.
+   Bölümler: phtani (şeridi tanıma) · pholc (tek ölçüm, adım adım) · phuyg (A, B, C; halka sütunu göstermez). */
+function ph(){
+var AD={'Şerit kutusu':'kutu','Renk skalası · ön yüz (pH 0–7)':'on','Renk skalası · arka yüz (pH 7–14)':'arka','pH şeridi':'serit','Test pedleri (4 ped)':'ped','Beher (ölçülecek çözelti)':'kap','Atık kabı':'atik'};
+var ADI={kutu:'şerit kutusu',on:'ön yüzdeki skala',arka:'arka yüzdeki skala',serit:'pH şeridi',ped:'test pedleri',kap:'beher',atik:'atık kabı'};
+/* skala sütunları (açıklamalarda küçük çizim): pH numarası üstte, 4 renk alt alta */
+function sut(L,isaret){var K=window.PH_SKALA;if(!K)return '';return '<div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0">'+L.map(function(p){return '<div style="display:grid;gap:2px;width:30px;padding:2px;border-radius:4px;background:#fff;'+(isaret&&isaret.indexOf(p)>=0?'outline:2px solid #F2C230;':'')+'"><b style="text-align:center;font-size:12px;color:#1D2327">'+p+'</b>'+K[p].map(function(c){return '<i style="display:block;height:12px;border-radius:2px;background:'+c+'"></i>'}).join('')+'</div>'}).join('')+'</div>'}
+var ON=[0,1,2,3,4,5,6,7],ARKA=[7,8,9,10,11,12,13,14];
+/* uygulama bölümünde bir çözeltinin ölçümü: halka sırayla kutu → beher → kutu → (panel: halka yok) → atık */
+function olcHalka(k){return function(s){if(s.cmp)return null;if(!s.held)return s.olc[k]!=null?null:['kutu',-50,110];if(s.strip.st==='yeni')return ['kap.'+k,-40,90];if(s.strip.st==='islak')return ['kutu',-50,110];return ['atik',-30,80]}}
+function olcCanli(k,ad){return function(s){return ad+': '+(s.olc[k]!=null?'ölçüldü (pH '+s.olc[k]+')':'ölçülmedi')+' · şerit '+(s.held?(s.strip.st==='yeni'?'elde, yeni':s.strip.st==='islak'?'ıslak':'kullanılmış'):'yok')}}
+function olcHata(k){return function(){var s=S();if(s.held&&s.strip.st!=='yeni'&&s.strip.kap!==k&&s.olc[k]==null)return 'Elindeki şerit başka bir çözeltide kullanıldı. Atık kabına at, kutudan yeni şerit al.';return ''}}
+var DERS={
+phtani:{ad:'pH şeridini tanıma',ozet:'Şerit ve 4 ped, kutunun iki yüzlü skalası, hangi pedin ne zaman ayırt edici olduğu.',baslik:'pH ŞERİDİ · TANIMA',mod:'parts',gorev:'parts',
+ adim:[
+ {bolum:'Giriş',b:'pH şeridi ne işe yarar?',
+  html:'<p>pH, bir çözeltinin ne kadar <b>asidik</b> ya da <b>bazik</b> olduğunu gösteren 0–14 arası bir sayıdır:</p><ul><li><b>0–6:</b> asidik (ör. fosforik asit, asitlendirilmiş idrar)</li><li><b>7:</b> nötr (ör. saf su)</li><li><b>8–14:</b> bazik (ör. amonyak)</li></ul><p>pH şeridi, sulu bir çözeltinin yaklaşık pH’ını birkaç saniyede gösterir. Örnek hazırlamada sık kullanılır: örneğin SPE’den önce idrarın yeterince asitlendirildiğini kontrol etmek için.</p><p>pH şeridi <b>hızlı ve pratik bir kontroldür</b>; kesin değer gerektiğinde pH metre kullanılır.</p>'},
+ {bolum:'Parçalar',ask:'Soldaki şeffaf <b>şerit kutusuna</b> tıklayın.',parca:['kutu','on','arka'],halka:['kutu',-50,120],
+  b:'Şerit kutusu',ne:'Şeffaf plastik bir kutu; içinde 100 şerit var. Üstünden şeritlerin uçları görünür.',neden:'Her kullanımda kutudan <b>bir</b> şerit alınır. Kutunun iki yüzünde renk skalası basılıdır; okuma bu skalayla yapılır.',yanlis:'Kutu kullanıldıktan sonra kapalı tutulur; şeritler nemden ve kimyasal buharlardan korunur. Kutuya ıslak eldivenle dokunulmaz.'},
+ {bolum:'Parçalar',ask:'Kutunun önündeki <b>renk skalasına</b> tıklayın.',parca:['on','kutu'],halka:['yuzOn',0,110],
+  b:'Ön yüz: pH 0–7',html:function(){return '<p>Kutunun ön yüzünde <b>pH 0–7</b> skalası var. Her pH için bir <b>sütun</b>: üstte pH numarası, altında 4 renk kutucuğu. Bu 4 renk, şeritteki 4 pede karşılık gelir.</p>'+sut(ON)+'<p>Okumada şeridin 4 pedinin <b>hepsinin</b> aynı sütunla eşleşmesi gerekir.</p>'}},
+ {bolum:'Parçalar',ask:'Kutunun arka yüzüne bakın: aşağıdaki <b>Kutuyu çevir</b> düğmesine basın.',izin:[],dugme:['↻ Kutuyu çevir',function(){if(S().face!=='arka')window.cevir()}],ok:function(s){return s.face==='arka'},
+  b:'Arka yüz: pH 7–14',html:function(){return '<p>Arka yüzde <b>pH 7–14</b> skalası var. pH 7 iki yüzde de bulunur.</p>'+sut(ARKA)+'<p>Altında kısa bir talimat: <b>şeridi ~2 sn daldır → çıkar, fazla sıvıyı sıyır → skalayla karşılaştır</b>.</p><p>Kutuda marka yok; yalnız genel etiket: <i>Evrensel pH indikatör şeritleri · pH 0–14 · boya akıtmaz · 100 test</i>.</p>'}},
+ {bolum:'Parçalar',ask:'Tezgâhta kutunun önünde yatan <b>pH şeridine</b> tıklayın.',parca:['serit','ped'],halka:['serit',0,70],
+  b:'Şerit ve 4 ped',html:function(){var Y=window.PH_YENI||'#EFE9D6';return '<p>Beyaz plastik şeridin bir ucunda <b>4 test pedi</b> alt alta dizilidir:</p><ul><li><b>Ped 1</b> uca en uzak: skalada <b>en üst</b> sıra.</li><li><b>Ped 4</b> en uçta: skalada <b>en alt</b> sıra.</li></ul><p>Şeridi <b>ucu aşağıda</b> tutup skalaya yaklaştırınca pedler sütunla aynı sırada görünür.</p><p>Yeni şeritte pedler soluk kremdir <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:'+Y+';vertical-align:middle;border:1px solid #CFCAB8"></span>. Daldırınca örneğin pH’ına göre renk alırlar.</p>'}},
+ {bolum:'Okuma',b:'Hangi ped ne zaman ayırt edici?',
+  html:function(){return '<p>Skalaya bakınca bazı pedlerin hep aynı renkte kaldığını görürsünüz. Okumayı kolaylaştıran ipucu:</p><ul><li><b>Asidik bölge (0–4):</b> ayırt edici renk <b>en alttaki pedde</b>: mor → magenta → kırmızı → kahverengi-turuncu → açık turuncu.</li></ul>'+sut([0,1,2,3,4])+'<ul><li><b>Nötre yakın bölge (5–10):</b> ayırt edici renk <b>3. pedde</b>: koyu sarı → zeytin → yeşil → camgöbeği → mavi.</li></ul>'+sut([5,6,7,8,9,10])+'<ul><li><b>Bazik bölge (11–14):</b> ayırt edici renkler <b>üstteki iki pedde</b>: turuncu → kırmızı → mor tonları.</li></ul>'+sut([11,12,13,14])+'<p>Yine de karar verirken <b>dört pede birden</b> bakılır: tek pede bakmak yanlış okumaya yol açar.</p>'}},
+ {bolum:'Parçalar',ask:'Sağ öndeki koyu renkli <b>atık kabına</b> tıklayın.',parca:['atik'],halka:['atik',-30,80],
+  b:'Atık kabı',ne:'Kullanılan şeritlerin atıldığı kap.',neden:'Kullanılmış bir şerit tekrar kullanılmaz: pedler ilk sıvının rengini almıştır. Her ölçüm için <b>yeni şerit</b> alınır.',yanlis:'Kullanılmış şerit tezgâhta bırakılmaz; karışır ve başka bir ölçümde yanlışlıkla kullanılabilir.'},
+ {bolum:'Okuma',b:'“Boya akıtmaz” ne demek?',
+  html:'<p>Bu şeritlerde ped boyaları pedlere sabitlenmiştir; daldırınca <b>boya örneğe geçmez</b>. Bu yüzden şerit doğrudan örneğe daldırılabilir ve örnek kirlenmez.</p><p>pH şeridi yalnız <b>sulu</b> çözeltiler için kullanılır. Metanol gibi organik çözücülerde ve metanol bazlı karışımlarda güvenilir sonuç vermez.</p>'},
+ {bolum:'Kontrol',test:1}],
+ soru:[
+ ['Kutunun ön yüzünde hangi pH aralığı var?',['pH 0–7','pH 7–14','pH 0–14'],0,'Arka yüzde pH 7–14; pH 7 iki yüzde de var.'],
+ ['Asidik bölgede (pH 0–4) ayırt edici renk hangi pedde?',['En üstteki pedde','3. pedde','En alttaki (uçtaki) pedde'],2,'Nötre yakın bölgede 3. ped, bazik bölgede üstteki iki ped ayırt edicidir.'],
+ ['pH değeri nasıl okunur?',['Tek bir pedin rengine bakılır','Dört pedin hepsinin eşleştiği sütun bulunur','Şeridin ortalama rengine bakılır'],1,'Tek pede bakmak yanlış okumaya yol açar.']],
+ bitti:function(){S().done.parts=1}},
+
+pholc:{ad:'Ölçüm adımları',ozet:'Şerit al, daldır, renkler otursun, doğru yüz, dört ped, kaydet, at.',baslik:'pH ŞERİDİ · ÖLÇÜM',mod:'use',gorev:'olc',
+ kur:function(){S().face='arka'},
+ adim:[
+ {bolum:'Giriş',b:'Ne yapacaksınız?',
+  html:'<p>Tezgâhta <b>hidrolize idrar</b> örneği var. SPE’den önce bu örnek asitlendirilecek; önce asitlendirmeden önceki pH’ına bakacaksınız.</p><p>Adımlar:</p><ol><li>Kutudan <b>yeni</b> bir şerit al.</li><li>Örneğe <b>~2 sn</b> daldır, çıkar, fazla sıvıyı sıyır.</li><li>Renkler oturunca kutudaki skalayla karşılaştır: <b>doğru yüz</b>, <b>dört ped</b>.</li><li>Değeri kaydet, şeridi <b>atık kabına</b> at.</li></ol><p>Önceki kullanıcı kutuyu ters bırakmış: arka yüzü size dönük.</p>'},
+ {bolum:'Şerit',ask:'<b>Kutuya</b> tıklayarak bir şerit alın.',halka:['kutu',-50,120],izin:['kutu','yuz:on','yuz:arka'],ok:function(s){return s.held&&s.strip&&s.strip.st==='yeni'},
+  b:'Yeni şerit',html:'<p>Elinizde yeni bir şerit var; pedler soluk krem renkte.</p><p>Şeridi pedlerin bulunduğu uçtan tutmayın: eldivendeki kalıntı pedlere geçer ve rengi bozar.</p>'},
+ {bolum:'Şerit',ask:'Önce bir deneme: şeridi <b>MeOH/NH₃ (95:5)</b> beherine daldırmayı deneyin.',halka:['kap.M',-40,90],izin:['kap:M'],ok:function(s){return !!s.ev.meoh},
+  b:'Yalnız sulu çözeltiler',html:'<p>Şerit daldırılmadı: <b>pH şeridi sulu çözeltiler için kullanılır</b>. Metanol bazlı karışımlarda (ör. SPE elüsyon çözeltisi MeOH/NH₃ 95:5) ped boyaları doğru tepki vermez; okunan değer güvenilir olmaz.</p><p>Şeridiniz hâlâ yeni; asıl örneğe geçebilirsiniz.</p>'},
+ {bolum:'Ölçüm',ask:'Şeridi <b>İdrar</b> beherine daldırın: behere tıklayın ve ~2 saniye bekleyin.',halka:['kap.U',-40,90],izin:['kap:U'],ok:function(s){return s.strip&&s.strip.st==='islak'},
+  b:'Renkler oturdu',html:'<p>Şerit ~2 saniye daldırıldı; <b>dört pedin hepsi</b> sıvının içindeydi. Çıkarırken fazla sıvı beherin kenarına sıyrıldı (damla kalırsa pedlerin rengi birbirine akar).</p><p>Pedler yaklaşık bir saniyede yeni renklerini aldı ve artık <b>sabit</b>. Şeride bakın: 3. ped koyu sarı, en alt ped sarı.</p>'},
+ {bolum:'Ölçüm',ask:'Şeridi skalayla karşılaştırın: <b>kutuya</b> tıklayın.',oto:1,halka:['kutu',-50,120],izin:['kutu','yuz:on','yuz:arka','serit','ped'],ok:function(s){return s.cmp}},
+ {bolum:'Ölçüm',ask:'Panel, kutunun size dönük <b>arka yüzüyle</b> (7–14) açıldı. Şeritteki renkler orada var mı? Doğru yüze geçin: <b>Ön yüz (0–7)</b> sekmesine tıklayın.',halka:['#cmpT-on',0,0],izin:[],ok:function(s){return s.cmp&&s.cface==='on'},
+  b:'Doğru yüz',html:'<p>Arka yüzde 3. ped yeşil–mavi tonlarındaydı; şeritteki koyu sarıyla hiçbir sütun uymuyordu. Koyu sarı ve sarı renkler <b>ön yüzde</b>.</p><p>Hızlı yol: şeritte kırmızı–mor yoksa ve 3. ped sarı tonlardaysa ön yüze bak; 3. ped yeşil–mavi ise arka yüze.</p>'},
+ {bolum:'Ölçüm',ask:'<b>Dört pedin de eşleştiği</b> sütunu seçin, sonra <b>Bu değeri kaydet</b>’e basın.',halka:function(s){return s.sec===5?['#cmpKaydet',0,0]:['#cmpC-5',0,0]},izin:[],ok:function(s){return s.olc.U!=null},
+  hata:function(){var s=S();return s.sec!=null&&s.sec!==5&&s.fb?'pH '+s.sec+' seçili. Şeridin 3. pedine bakın: koyu sarı. Hangi sütunda 3. ped koyu sarı, 4. ped sarı?':''},
+  b:'Ölçülen pH: 5',html:function(){return '<p>Dört ped de <b>pH 5</b> sütunuyla eşleşti:</p>'+sut([4,5,6],[5])+'<p>pH 4’te 3. ped sarı, en alt ped açık turuncu; pH 6’da 3. ped zeytin rengine döner. Ayrımı 3. ve 4. ped yapıyor.</p><p>Hidrolize idrar pH 5: <b>asidik ama yeterince değil</b>. SPE için pH 2 gerekir; örneğe asit eklenecek.</p>'}},
+ {bolum:'Bitirme',ask:'Kullanılan şeridi <b>atık kabına</b> atın.',halka:['atik',-30,80],izin:['atik'],ok:function(s){return !s.held&&s.atik>0},
+  b:'Ölçüm tamam',html:'<p>Kurallar:</p><ul><li>Her ölçüm için <b>yeni şerit</b>; kullanılmış şerit tekrar daldırılamaz.</li><li><b>Dört pedin hepsi</b> aynı sütunla eşleşmeli; tek pede bakarak karar verilmez.</li><li>Önce <b>doğru yüz</b>: asidik renkler ön yüzde, bazik renkler arka yüzde.</li><li>Yalnız <b>sulu</b> çözeltiler.</li><li>Kullanılan şerit <b>atık kabına</b>.</li></ul>'},
+ {bolum:'Kontrol',test:1}],
+ soru:[
+ ['Aynı şeritle ikinci bir çözelti ölçülebilir mi?',['Evet, suyla durulandıktan sonra','Hayır, her ölçüm için yeni şerit alınır','Evet, renkler kurursa'],1,'Pedler ilk sıvının rengini almıştır; kullanılmış şerit atık kabına atılır.'],
+ ['MeOH/NH₃ (95:5) çözeltisinin pH’ı şeritle ölçülebilir mi?',['Evet','Yalnız arka yüzle','Hayır, şerit sulu çözeltiler içindir'],2,'Metanol bazlı karışımlarda sonuç güvenilir değildir.'],
+ ['Şerit ne kadar süre daldırılır?',['~2 saniye, dört ped de sıvıda','1 dakika','Yalnız uçtaki ped değecek kadar, bir an'],0,'Sonra çıkarılır, fazla sıvı sıyrılır ve skalayla karşılaştırılır.']],
+ bitti:function(){S().done.olc=1}},
+
+phuyg:{ad:'Uygulama: üç çözelti',ozet:'A, B ve C çözeltilerinin pH’ını kendiniz ölçün; değerler gizli.',baslik:'pH ŞERİDİ · UYGULAMA',mod:'use',gorev:'uyg',
+ adim:[
+ {bolum:'Giriş',b:'Üç çözelti',
+  html:'<p>Tezgâhta etiketli üç çözelti var: <b>A</b>, <b>B</b> ve <b>C</b>. pH değerleri gizli; her birini siz ölçüp kaydedeceksiniz.</p><p>Sarı halka şerit, beher ve atık kabını gösterir; ama <b>doğru yüzü ve sütunu</b> siz bulacaksınız. Panel hemen geri bildirim verir.</p><p>Her ölçümden sonra şeridi atın ve <b>yeni şerit</b> alın.</p>'},
+ {bolum:'A',ask:'<b>A</b> çözeltisini ölçün: şerit al, A’ya daldır, kutuya tıklayıp karşılaştır, doğru değeri kaydet, şeridi at.',halka:olcHalka('A'),izin:['kutu','yuz:on','yuz:arka','serit','ped','kap:A','kap:B','kap:C','atik'],canli:olcCanli('A','A'),hata:olcHata('A'),ok:function(s){return s.olc.A!=null&&!s.held},
+  b:'A: pH 2',html:function(){return '<p>A, %4 fosforik asitle asitlendirilmiş bir örnekti: <b>pH 2</b>.</p>'+sut([1,2,3],[2])+'<p>Ön yüz; ayırt edici renk <b>en alttaki pedde</b>: kırmızı. pH 1’de magenta, pH 3’te kahverengi-turuncu.</p>'}},
+ {bolum:'B',ask:'<b>B</b> çözeltisini ölçün (yeni şeritle).',halka:olcHalka('B'),izin:['kutu','yuz:on','yuz:arka','serit','ped','kap:A','kap:B','kap:C','atik'],canli:olcCanli('B','B'),hata:olcHata('B'),ok:function(s){return s.olc.B!=null&&!s.held},
+  b:'B: pH 7',html:function(){return '<p>B ultrasaf suydu: <b>pH 7</b>, nötr.</p>'+sut([6,7,8],[7])+'<p>pH 7 iki yüzde de var. Ayırt edici renk <b>3. pedde</b>: zeytin yeşili. pH 6’da sarımsı zeytin, pH 8’de yeşil.</p>'}},
+ {bolum:'C',ask:'<b>C</b> çözeltisini ölçün (yeni şeritle).',halka:olcHalka('C'),izin:['kutu','yuz:on','yuz:arka','serit','ped','kap:A','kap:B','kap:C','atik'],canli:olcCanli('C','C'),hata:olcHata('C'),ok:function(s){return s.olc.C!=null&&!s.held},
+  b:'C: pH 11',html:function(){return '<p>C seyreltik amonyak çözeltisiydi: <b>pH 11</b>, bazik.</p>'+sut([10,11,12],[11])+'<p>Arka yüz; 3. ped lacivert, <b>üstteki ped turuncu</b>. pH 10’da üst ped sarı, pH 12’de kırmızı.</p>'}},
+ {bolum:'Özet',b:'Asidik – nötr – bazik',
+  html:function(){return '<ul><li><b>Asidik (0–4):</b> ön yüz, en alttaki ped ayırt edici.</li><li><b>Nötre yakın (5–10):</b> 3. ped ayırt edici; 5–7 ön yüzde, 7–10 arka yüzde.</li><li><b>Bazik (11–14):</b> arka yüz, üstteki iki ped ayırt edici.</li></ul>'+sut([2,7,11],[2,7,11])+'<p>Her ölçümde: yeni şerit · ~2 sn daldır · doğru yüz · dört ped · kaydet · at.</p>'}},
+ {bolum:'Kontrol',test:1}],
+ soru:[
+ ['Şeritte en alttaki ped kırmızı, diğerleri sarı–turuncu. pH yaklaşık kaçtır?',['2','7','11'],0,'Asidik bölgede ayırt edici renk en alttaki pedde.'],
+ ['3. ped lacivert, en üstteki ped turuncu. Hangi yüze bakılır?',['Ön yüz (0–7)','Arka yüz (7–14)','İkisi de olmaz'],1,'Lacivert ve turuncu üst ped bazik bölgede: pH 11.'],
+ ['Okunan değer gerçek değerden bir birim farklı çıktı. Ne yaparsınız?',['Değeri olduğu gibi yazarım','Dört pedi tek tek skalayla yeniden karşılaştırırım','Şeridi yeniden daldırırım'],1,'Kullanılmış şerit yeniden daldırılmaz; dört ped dikkatle karşılaştırılır.']],
+ bitti:function(){S().done.uyg=1}}
+};
+return {sayfa:'ph_pilot.html',hazir:'__ph',ad:'pH İNDİKATÖR ŞERİDİ',model:'4 ped · pH 0–14',adTam:'pH şeridinin',
+ acl:'pH şeridini üç kısa bölümde, adım adım öğrenin. Sırayla ilerlemeniz önerilir; her bölüm 2–4 dakika sürer.',
+ GM:{parts:'phtani',olc:'pholc',uyg:'phuyg'},AD:AD,ADI:ADI,DERS:DERS,SIRA:['phtani','pholc','phuyg'],
+ senkron:function(s,o){if(o.phtani&&o.phtani.bitti)s.done.parts=1;if(o.pholc&&o.pholc.bitti)s.done.olc=1;if(o.phuyg&&o.phuyg.bitti)s.done.uyg=1}};
+}
+
+var C=null;[vorteks,terazi,ultra,santrifuj,pipet,su,spe,gaz,ph].some(function(f){var c=f();if(c.sayfa===SAYFA){C=c;return true}});
 if(!C)return;
 /* serbest kullanımda canlı uyarı kuralları: yanlış giden şey kesin dille panelde gösterilir */
 var SK={

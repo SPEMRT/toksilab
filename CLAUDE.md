@@ -7,13 +7,13 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
 - `index.html`: ana sayfa ve eğitim kataloğu
 - `lab_giris.html`: 3B laboratuvar; `?mod=tani` = "Laboratuvarı Tanı" turu
 - `*_pilot.html`: cihaz simülatörleri (terazi, pipet, vorteks, santrifüj, ultra, su, SPE, gaz, HS-GC-MS…)
-- `cihaz_ders.js`: 8 cihazın rehberli dersleri (terazi, pipet, vorteks, santrifüj, ultra, su, gaz tüp odası, SPE).
+- `cihaz_ders.js`: 8 cihazın ve pH şeridinin rehberli dersleri (terazi, pipet, vorteks, santrifüj, ultra, su, gaz tüp odası, SPE, pH).
   Her adımda `halka` öğrenciye sarı halkayla nereye tıklayacağını gösterir.
 - `anamenu.js`, `egitim_cubugu.js`: sayfalar arası ortak menü ve eğitim çubuğu
 - `maskot.js`: rehber maskotları (Uzm. MY fotoğraflı rehber kartlarının yerine). Her sayfanın `<head>`inde
   yüklenir; sayfa adına göre karakter seçer (`SAYFA`): Toksi (damla, lider; varsayılan: ana sayfa, lab turu,
   SPE, su, ultra, vorteks, santrifüj, gaz tüp odası), Vivi (HS viali: hsgcms_pilot, egitim), Pipo (pipet ucu:
-  pipet_pilot), Molli (molekül: kalibrasyon, terazi, örnek hazırlama). Eski `img#av`/`.mentor img` ve "UZM. MY"
+  pipet_pilot), Molli (molekül: kalibrasyon, terazi, örnek hazırlama, pH şeridi). Eski `img#av`/`.mentor img` ve "UZM. MY"
   etiketlerini kendisi değiştirir; `#say`/`#sayT` yazısına göre sevinir/düşünür. Derslerde `MASKOT.kart(durum, metin)`
   (durum: bekle, dogru, yanlis, bak); `cihaz_ders.js` ve `hs_ders.js` paneline `ruh(a)` ile eklenir.
   Ana sayfada "ToksiLab ekibi" kartı. Uzm. MY videoları, lab turundaki personel kartı ve eğitim belgesindeki
@@ -151,6 +151,16 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   `window.__geriAdaptor` = {al, koy, ayni, mesgul} verir (SPE: kartuşlar, şişe/tüp hacimleri, döküntüler, `S.hand.src` kimlikle).
   Kendi kendine değişen değerler karşılaştırmada sayılmaz (`YOKSAY`: terazi `disp`, gaz basınçları, santrifüj `lidA`…).
   Yeni bir cihaz sayfasında durum `S` dışında tutuluyorsa adaptör ekle; test: `GERI=1 node tests/dersler.js <sayfa>`.
+- pH indikatör şeridi dersi (`ph_pilot.html`, `cihaz_ders.js` → `ph()`; maskot Molli; ana sayfada Temel beceriler'de otomatik
+  pipetten sonra; ilerleme `toksilab_ders_v1`: phtani, pholc, phuyg). Model kullanıcının `toksilab_ph_kagidi_modeli.md` dosyasından:
+  4 pedli şerit, pH 0–14, kutunun ön yüzü 0–7, arka yüzü 7–14; renkler kesin (`SKALA`, sayfa `window.PH_SKALA` verir; ped 1 = üst,
+  ped 4 = uç); örnek pH'ı tam sayıya yuvarlanır, ara ton yok. Marka adı/logosu kullanılmaz. Akış: kutuya tıkla (şerit al) →
+  behere tıkla (~2 sn daldırma, `S.dip`) → renkler 0,8 sn'de oturur → kutuya tıkla: HTML karşılaştırma paneli `#cmp` (Ön/Arka
+  sekmeleri `#cmpT-on|arka`, sütunlar `#cmpC-<pH>`, şerit seçilen sütunun yanında, `#cmpKaydet`) → atık kabına at. Kullanılmış
+  şerit tekrar daldırılamaz; metanollü sıvı (`ph:null`) daldırılmaz, uyarı verir. Bölümler: phtani (tanıma, Kutuyu çevir düğmesi,
+  ped okuma ipucu), pholc (hidrolize idrar pH 5; kutu ters başlar → doğru yüzü seçme adımı; MeOH/NH₃ denemesi), phuyg (A pH 2,
+  B pH 7, C pH 11; halka sütunu göstermez, robot için `tests/dersler.js` COZUM). Çözeltiler `SIVI` (ileride SPE TL-04-S'de
+  asitlendirme 5 → 3 → 2 için kullanılacak). Kendini Dene'de yok.
 - `modeller/*.glb`: lab turundaki (Örnek Hazırlama odası) cihaz modelleri; cihaz sayfalarından
   `node araclar/model_cikar.js [cihaz]` ile çıkarılır. Bir cihaz sayfasında 3B model değişirse bu aracı
   o cihaz için yeniden çalıştır ve lab turunu kontrol et.

@@ -28,7 +28,7 @@ var K={
   '<g class="beden"><g stroke="#BFD0D6" stroke-width="5" stroke-linecap="round"><path d="M50 52L18 30"/><path d="M50 52L82 30"/><path d="M50 52L50 90"/></g><circle cx="18" cy="30" r="10" fill="url(#n'+u+')"/><circle cx="82" cy="30" r="10" fill="url(#n'+u+')"/><circle cx="50" cy="91" r="8" fill="#E5484D"/>'+
   '<circle cx="50" cy="52" r="27" fill="url(#m'+u+')" stroke="#5B2FA8" stroke-width="2"/>'+YAN(36,64,62)+GOZ(41,59,50,6.5,8,3.8,'#1B1030')+AGIZ(50,64,'#1B1030')+'</g>'+SUS(82,14,'#2BD9C0')}}};
 /* sayfa → maskot (listede olmayan sayfalar Toksi) */
-var SAYFA={hsgcms_pilot:'vivi',egitim:'vivi',pipet_pilot:'pipo',kalibrasyon_pilot:'molli',terazi_pilot:'molli',ornek_hazirlama:'molli'};
+var SAYFA={hsgcms_pilot:'vivi',egitim:'vivi',pipet_pilot:'pipo',kalibrasyon_pilot:'molli',terazi_pilot:'molli',ph_pilot:'molli',ornek_hazirlama:'molli'};
 var sayfa=(location.pathname.split('/').pop()||'index.html').replace(/\.html?$/,'');
 var BU=SAYFA[sayfa]||'toksi',n=0;
 
