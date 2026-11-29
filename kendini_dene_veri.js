@@ -10,23 +10,24 @@ var KURUM='ToksiLab Araştırma Grubu, ToksiLab Toksikoloji Simülasyon Laboratu
 
 window.KD_VERI={
  yazarlar:YAZAR,kurum:KURUM,
- /* gorevler boşsa cihaz "Yakında" görünür */
+ /* gorevler boşsa cihaz "Yakında" görünür. Vorteks, ultrasonik banyo ve ultra saf su bilerek listede yok (kullanıcı kararı:
+    ileride zincir görevlerin adımı olacaklar); listede olmayan cihazın sayfasında Kendini Dene düğmesi de çıkmaz. */
  cihazlar:[
   {id:'santrifuj',ad:'Santrifüj',ic:'🌀',sayfa:'santrifuj_pilot.html',dersler:['sentani','senkan','senlle','senepp','sensic'],gorevler:['TL-01','TL-02','TL-03'],
    makaleOlcut:'rotor, hız, süre, sıcaklık',dersOlcut:'dengeleme, ön soğutma, kapak…'},
-  {id:'terazi',ad:'Analitik terazi',ic:'⚖️',sayfa:'terazi_pilot.html',dersler:['terani','terkal','ter10'],gorevler:[]},
+  {id:'terazi',ad:'Analitik terazi',ic:'⚖️',sayfa:'terazi_pilot.html',dersler:['terani','terkal','ter10'],gorevler:['TL-01-T','TL-02-T','TL-03-T'],
+   makaleOlcut:'tartılan miktar, kayıt, balon jojeye aktarım',dersOlcut:'seviye, kalibrasyon, birim, kayık ve dara, spatula, kapılar…',
+   gorevMetni:'Makalede fosforlu kalemle işaretlenen tartım adımını laboratuvar tezgâhında uygulayın. Referans standartlar ve malzemeler tezgâhta hazır.'},
   {id:'pipet',ad:'Otomatik pipet',ic:'💧',sayfa:'pipet_pilot.html',dersler:['piptani','pipsu','pipkan','pipstok','pipdcm'],gorevler:['TL-01-P','TL-02-P','TL-03-P'],
    makaleOlcut:'hacimler, ekleme sırası, bütün tüpler',dersOlcut:'pipet seçimi, teknik, uç, doğru tüp, kapak…',
    gorevMetni:'Makalede fosforlu kalemle işaretlenen pipetleme adımlarını laboratuvar tezgâhında uygulayın. Örnekleriniz ve reaktifleriniz tezgâhta hazır.'},
-  {id:'vorteks',ad:'Vorteks',ic:'🌪️',sayfa:'vorteks_pilot.html',dersler:['vortani','vorkul','vorlle'],gorevler:[]},
-  {id:'ultra',ad:'Ultrasonik banyo',ic:'〰️',sayfa:'ultra_pilot.html',dersler:['ulttani','ultdeg'],gorevler:[]},
-  {id:'su',ad:'Ultra saf su',ic:'🚰',sayfa:'su_pilot.html',dersler:['sutani','sudol','susiz'],gorevler:[]},
   {id:'gaz',ad:'Gaz tüp odası',ic:'🧯',sayfa:'gaz_pilot.html',dersler:['gaztani','gazoku','gazhe','gazar'],gorevler:[]},
   {id:'spe',ad:'Katı faz ekstraksiyonu (SPE)',ic:'🧪',sayfa:'spe_pilot.html',dersler:['spetani','spesart','speyuk','speelu'],gorevler:[]},
   {id:'hsgcms',ad:'HS-GC-MS',ic:'📈',sayfa:'hsgcms_pilot.html',dersler:['sistani','hsyukle','hstus','gctus','pctani','pcsekans','hsbaslat','hsgctest'],gorevler:[]}],
 
  /* makaleler: santrifüj ve pipet görevlerinde ortak; yöntem parçasındaki hl, o cümlenin hangi cihaz görevinde fosforlu
-    kalemle vurgulanacağını söyler ('santrifuj' | 'pipet'; yoksa vurgusuz) */
+    kalemle vurgulanacağını söyler ('santrifuj' | 'pipet' | 'terazi'; yoksa vurgusuz). Yöntem birden çok alt bölümden oluşabilir:
+    on:[{sub,method}] ana alt bölümün (sub, method) önünde gösterilir (ör. "Kimyasallar ve standart çözeltiler"). */
  makaleler:{
  'TL-01':{kod:'TL-2026-001',sayi:'Cilt 1 · Sayı 1 · 2026',alan:'Atık su epidemiyolojisi',ust:'RESEARCH ARTICLE',tur:'Araştırma makalesi',
    en:{title:'Monitoring Illicit Drug Use in a Metropolitan Area Through Wastewater-Based Epidemiology: An LC-MS/MS Study of Influent Samples',
@@ -34,7 +35,9 @@ window.KD_VERI={
     hlLabel:'HIGHLIGHTS',highlights:['24-h composite influent samples were analyzed over five consecutive days.','Six illicit drug biomarkers were quantified by SPE–LC-MS/MS.','Methamphetamine and benzoylecgonine loads increased during the weekend.'],
     absTitle:'Abstract',abstract:'Wastewater-based epidemiology (WBE) provides objective, near real-time estimates of drug use in a community. In this study, 24-h composite influent samples were collected over five consecutive days (Wednesday–Sunday) from a municipal wastewater treatment plant. Cocaine, benzoylecgonine, amphetamine, methamphetamine, MDMA and THC-COOH were determined by LC-MS/MS following solid-phase extraction. Methamphetamine and benzoylecgonine showed the highest population-normalized loads, with a marked increase during the weekend.',
     kwLabel:'Keywords',keywords:['Wastewater-based epidemiology','Illicit drugs','LC-MS/MS','Methamphetamine','Benzoylecgonine'],
-    section:'2. Materials and methods',sub:'2.2. Sample collection and pretreatment',
+    section:'2. Materials and methods',
+    on:[{sub:'2.1. Chemicals and standard solutions',method:[{text:'Cocaine, amphetamine and THC-COOH were obtained as certified reference solutions (1 mg/mL). Benzoylecgonine, methamphetamine and MDMA reference standards were obtained as powders of certified purity. '},{text:'Individual stock solutions (100 µg/mL) of these three compounds were prepared by accurately weighing 1.00 mg of each reference standard and transferring it quantitatively into a separate 10 mL volumetric flask.',hl:'terazi'},{text:' The flasks were made up to volume with methanol, and all stock solutions were stored at −20 °C.'}]}],
+    sub:'2.2. Sample collection and pretreatment',
     method:[{text:'Flow-proportional 24-h composite influent samples were collected at the inlet of the treatment plant, transported to the laboratory in cooler boxes and kept at 4 °C. Upon arrival, 10 mL of each sample was transferred into a 15 mL polypropylene conical tube. '},
      {text:'To remove suspended particulate matter, the tubes were centrifuged at 3,500 rpm for 10 min at 4 °C using a swing-out rotor.',hl:'santrifuj'},
      {text:' '},
@@ -45,7 +48,9 @@ window.KD_VERI={
     hlLabel:'ÖNE ÇIKANLAR',highlights:['Ardışık beş gün boyunca 24 saatlik kompozit giriş atık suyu örnekleri analiz edildi.','Altı yasa dışı madde biyobelirteci SPE–LC-MS/MS ile ölçüldü.','Metamfetamin ve benzoilekgonin yükleri hafta sonunda arttı.'],
     absTitle:'Özet',abstract:'Atık su temelli epidemiyoloji (WBE), bir toplumdaki madde kullanımına ilişkin nesnel ve neredeyse gerçek zamanlı tahminler sunar. Bu çalışmada bir belediye atık su arıtma tesisinden ardışık beş gün boyunca (Çarşamba–Pazar) 24 saatlik kompozit giriş atık suyu örnekleri toplanmıştır. Kokain, benzoilekgonin, amfetamin, metamfetamin, MDMA ve THC-COOH, katı faz ekstraksiyonu sonrası LC-MS/MS ile tayin edilmiştir. Nüfusa göre normalize edilmiş en yüksek yükler metamfetamin ve benzoilekgonin için bulunmuş, hafta sonunda belirgin bir artış gözlenmiştir.',
     kwLabel:'Anahtar kelimeler',keywords:['Atık su temelli epidemiyoloji','Yasa dışı maddeler','LC-MS/MS','Metamfetamin','Benzoilekgonin'],
-    section:'2. Gereç ve yöntem',sub:'2.2. Örnek toplama ve ön işlem',
+    section:'2. Gereç ve yöntem',
+    on:[{sub:'2.1. Kimyasallar ve standart çözeltiler',method:[{text:'Kokain, amfetamin ve THC-COOH sertifikalı referans çözeltiler (1 mg/mL) olarak temin edilmiştir. Benzoilekgonin, metamfetamin ve MDMA referans standartları ise sertifikalı saflıkta toz olarak temin edilmiştir. '},{text:'Bu üç bileşiğin ayrı ayrı stok çözeltileri (100 µg/mL), her bir referans standarttan 1,00 mg hassas olarak tartılıp ayrı birer 10 mL’lik balon jojeye kantitatif olarak aktarılmasıyla hazırlanmıştır.',hl:'terazi'},{text:' Balon jojeler metanol ile çizgisine tamamlanmış ve tüm stok çözeltiler −20 °C’de saklanmıştır.'}]}],
+    sub:'2.2. Örnek toplama ve ön işlem',
     method:[{text:'Akışla orantılı 24 saatlik kompozit giriş atık suyu örnekleri arıtma tesisinin girişinden toplanmış, soğutucu kutularda laboratuvara taşınmış ve 4 °C’de saklanmıştır. Laboratuvara ulaşan her örnekten 10 mL, 15 mL’lik polipropilen konik tüpe aktarılmıştır. '},
      {text:'Askıdaki partikül maddeleri uzaklaştırmak için tüpler, dönen (swing-out) rotor kullanılarak 4 °C’de 3.500 rpm’de 10 dakika santrifüj edilmiştir.',hl:'santrifuj'},
      {text:' '},
@@ -57,7 +62,9 @@ window.KD_VERI={
     hlLabel:'HIGHLIGHTS',highlights:['Acute synthetic cannabinoid intoxication in a young adult.','Plasma confirmation of MDMB-4en-PINACA and its metabolite by LC-MS/MS.','Full recovery with supportive treatment.'],
     absTitle:'Abstract',abstract:'Synthetic cannabinoids are among the new psychoactive substances most frequently encountered in emergency departments. We report the case of a 19-year-old male who presented with agitation, tachycardia and impaired consciousness after smoking a herbal product. MDMB-4en-PINACA and its ester hydrolysis metabolite were identified in plasma by LC-MS/MS. The patient recovered with supportive care within 24 hours.',
     kwLabel:'Keywords',keywords:['Synthetic cannabinoids','MDMB-4en-PINACA','LC-MS/MS','Acute intoxication','Case report'],
-    section:'3. Materials and methods',sub:'3.2. Sample preparation',
+    section:'3. Materials and methods',
+    on:[{sub:'3.1. Chemicals and standard solutions',method:[{text:'The MDMB-4en-PINACA reference standard was purchased as a powder of certified purity (≥98%). '},{text:'A stock solution (100 µg/mL) was prepared by accurately weighing 1.00 mg of the reference standard and transferring it quantitatively into a 10 mL volumetric flask.',hl:'terazi'},{text:' The flask was made up to volume with methanol, and working solutions were prepared by serial dilution.'}]}],
+    sub:'3.2. Sample preparation',
     method:[{text:'A plasma sample obtained on admission was stored at −20 °C until analysis. '},
      {text:'An aliquot of 200 µL plasma was transferred into a 1.5 mL microcentrifuge tube, and 600 µL of ice-cold acetonitrile containing the deuterated internal standard was added.',hl:'pipet'},
      {text:' Low and high quality control samples (QC-L, QC-H) were prepared in the same way. The mixture was vortexed for 1 min. '},
@@ -68,7 +75,9 @@ window.KD_VERI={
     hlLabel:'ÖNE ÇIKANLAR',highlights:['Genç bir erişkinde akut sentetik kannabinoid zehirlenmesi.','MDMB-4en-PINACA ve metabolitinin plazmada LC-MS/MS ile doğrulanması.','Destek tedavisiyle tam iyileşme.'],
     absTitle:'Özet',abstract:'Sentetik kannabinoidler, acil servislerde en sık karşılaşılan yeni psikoaktif maddeler arasındadır. Bu çalışmada bitkisel bir ürünü içtikten sonra ajitasyon, taşikardi ve bilinç bulanıklığı ile başvuran 19 yaşında bir erkek olgu sunulmaktadır. Plazmada MDMB-4en-PINACA ve ester hidroliz metaboliti LC-MS/MS ile tanımlanmıştır. Hasta destek tedavisiyle 24 saat içinde iyileşmiştir.',
     kwLabel:'Anahtar kelimeler',keywords:['Sentetik kannabinoidler','MDMB-4en-PINACA','LC-MS/MS','Akut zehirlenme','Olgu sunumu'],
-    section:'3. Gereç ve yöntem',sub:'3.2. Örnek hazırlama',
+    section:'3. Gereç ve yöntem',
+    on:[{sub:'3.1. Kimyasallar ve standart çözeltiler',method:[{text:'MDMB-4en-PINACA referans standardı sertifikalı saflıkta (≥%98) toz olarak satın alınmıştır. '},{text:'1,00 mg referans standart hassas olarak tartılıp 10 mL’lik balon jojeye kantitatif olarak aktarılarak stok çözelti (100 µg/mL) hazırlanmıştır.',hl:'terazi'},{text:' Balon joje metanol ile çizgisine tamamlanmış, çalışma çözeltileri seri seyreltme ile hazırlanmıştır.'}]}],
+    sub:'3.2. Örnek hazırlama',
     method:[{text:'Başvuru sırasında alınan plazma örneği analize kadar −20 °C’de saklanmıştır. '},
      {text:'200 µL plazma 1,5 mL’lik mikrosantrifüj tüpüne aktarılmış ve üzerine döteryumlu iç standart içeren 600 µL soğuk asetonitril eklenmiştir.',hl:'pipet'},
      {text:' Düşük ve yüksek kalite kontrol örnekleri (QC-L, QC-H) aynı şekilde hazırlanmıştır. Karışım 1 dakika vortekslenmiştir. '},
@@ -80,7 +89,9 @@ window.KD_VERI={
     hlLabel:'HIGHLIGHTS',highlights:['Alkaline liquid–liquid extraction of tricyclic antidepressants with MTBE.','GC-MS determination of amitriptyline and nortriptyline.','Recoveries exceeded 85% for both analytes.'],
     absTitle:'Abstract',abstract:'Tricyclic antidepressant overdose remains a major cause of drug-related cardiotoxicity. We describe an alkaline liquid–liquid extraction method using methyl tert-butyl ether (MTBE) for GC-MS determination of amitriptyline and its metabolite nortriptyline. Recoveries exceeded 85% for both analytes.',
     kwLabel:'Keywords',keywords:['Amitriptyline','GC-MS','Liquid–liquid extraction','Overdose'],
-    section:'2. Materials and methods',sub:'2.3. Extraction procedure',
+    section:'2. Materials and methods',
+    on:[{sub:'2.1. Chemicals and standard solutions',method:[{text:'Amitriptyline hydrochloride and nortriptyline hydrochloride reference standards were of certified purity. '},{text:'Stock solutions equivalent to 100 µg/mL of free base were prepared by accurately weighing 1.13 mg of amitriptyline hydrochloride and 1.14 mg of nortriptyline hydrochloride and transferring each quantitatively into a separate 10 mL volumetric flask.',hl:'terazi'},{text:' The flasks were made up to volume with methanol.'}]}],
+    sub:'2.3. Extraction procedure',
     method:[{text:'Plasma (500 µL) was alkalinized with 100 µL of 0.1 M NaOH in a screw-cap tube, and 2 mL of MTBE was added.',hl:'pipet'},
      {text:' Tubes were vortexed for 5 min. '},
      {text:'Phase separation was achieved by centrifugation at 3,000 rpm for 10 min at 4 °C using a swing-out rotor.',hl:'santrifuj'},
@@ -90,7 +101,9 @@ window.KD_VERI={
     hlLabel:'ÖNE ÇIKANLAR',highlights:['Trisiklik antidepresanların MTBE ile alkali sıvı-sıvı ekstraksiyonu.','Amitriptilin ve nortriptilinin GC-MS ile tayini.','Her iki analit için geri kazanım %85’in üzerinde.'],
     absTitle:'Özet',abstract:'Trisiklik antidepresan aşırı dozu, ilaca bağlı kardiyotoksisitenin önemli nedenlerinden biri olmaya devam etmektedir. Bu çalışmada amitriptilin ve metaboliti nortriptilinin GC-MS ile tayini için metil tert-bütil eter (MTBE) kullanılan alkali bir sıvı-sıvı ekstraksiyon yöntemi tanımlanmıştır. Her iki analit için geri kazanım %85’in üzerinde bulunmuştur.',
     kwLabel:'Anahtar kelimeler',keywords:['Amitriptilin','GC-MS','Sıvı-sıvı ekstraksiyon','Aşırı doz'],
-    section:'2. Gereç ve yöntem',sub:'2.3. Ekstraksiyon işlemi',
+    section:'2. Gereç ve yöntem',
+    on:[{sub:'2.1. Kimyasallar ve standart çözeltiler',method:[{text:'Amitriptilin hidroklorür ve nortriptilin hidroklorür referans standartları sertifikalı saflıktadır. '},{text:'Serbest baz olarak 100 µg/mL’ye eşdeğer stok çözeltiler, 1,13 mg amitriptilin hidroklorür ve 1,14 mg nortriptilin hidroklorürün hassas olarak tartılıp her birinin ayrı birer 10 mL’lik balon jojeye kantitatif olarak aktarılmasıyla hazırlanmıştır.',hl:'terazi'},{text:' Balon jojeler metanol ile çizgisine tamamlanmıştır.'}]}],
+    sub:'2.3. Ekstraksiyon işlemi',
     method:[{text:'500 µL plazma, vidalı kapaklı bir tüpte 100 µL 0,1 M NaOH ile alkali hale getirilmiş ve üzerine 2 mL MTBE eklenmiştir.',hl:'pipet'},
      {text:' Tüpler 5 dakika vortekslenmiştir. '},
      {text:'Fazların ayrılması, dönen (swing-out) rotor kullanılarak 4 °C’de 3.000 rpm’de 10 dakika santrifüj ile sağlanmıştır.',hl:'santrifuj'},
@@ -228,10 +241,75 @@ window.KD_VERI={
    {id:'ucReaktif',kaynak:'ders',tur:'kucuk',iyi:'Reaktif eklerken her tüp için yeni uç kullanıldı',kotu:'Reaktif eklerken tüpler arasında uç değiştirilmedi.',ders:'pipsu'},
    {id:'kapak',kaynak:'ders',tur:'kucuk',iyi:'Bitince kapaklar sıkıca kapatıldı',kotu:'Kapaklar açık bırakıldı, MTBE hızla buharlaşıyor.',ders:'pipdcm'},
    {id:'ucAtik',kaynak:'ders',tur:'kucuk',iyi:'Uçlar uç atığına atıldı',kotu:'Uç atık kabının dışına atıldı.',ders:'piptani'},
-   {id:'teknikGenel',kaynak:'ders',tur:'kucuk',iyi:'Pipetleme tekniği doğruydu (durak, hız, daldırma)',kotu:'Pipetleme tekniğinde hata var.',ders:'pipsu'}]}
+   {id:'teknikGenel',kaynak:'ders',tur:'kucuk',iyi:'Pipetleme tekniği doğruydu (durak, hız, daldırma)',kotu:'Pipetleme tekniğinde hata var.',ders:'pipsu'}]},
+ /* ---------- terazi görevleri: aynı makaleler, vurgulu cümle "Kimyasallar ve standart çözeltiler" bölümündeki tartım ----------
+    Yalnız tartım: tartıp balon jojeye aktarmak (çözücüyle çizgisine tamamlama yok). baslangic: lev [x,y] su terazisi kabarcığı
+    ([0,0] ortada), kal (iç kalibrasyon yapılmış mı), birim ('g' | 'mg'), kapi {L,R} (1 = açık), eskiKayik (kefede unutulmuş boş
+    kayık: 'al' | 'pl' | null), siseler (referans standartlar; tur 'amp' = hazır çözelti ampulü, tartılmaz), balonlar (10 mL,
+    madde = içine konması gereken standart). hedef.tol: kabul aralığı (mg; derste 10,00 ± 0,10 mg: kullanıcı kararı aynı ±0,10 mg).
+    tartim.tuz: tuz → serbest baz çarpanı (raporun laboratuvar defteri tablosunda gerçek derişim için). */
+ 'TL-02-T':{id:'TL-02-T',makale:'TL-02',cihaz:'terazi',zorluk:1,ad:'Tek madde: MDMB-4en-PINACA stok çözeltisi',
+  baslangic:{lev:[0,0],kal:true,birim:'mg',kapi:{L:0,R:1},eskiKayik:'al',
+   siseler:[{id:'MDMB',etiket:'MDMB-4en-PINACA',alt:'≥98 % · Lot 2605'}],
+   balonlar:[{id:'F-MDMB',etiket:'MDMB-4en-PINACA 100 µg/mL',kisa:'MDMB',madde:'MDMB',ml:10}]},
+  hedef:{tol:.1,tartim:[{std:'MDMB',ad:'MDMB-4en-PINACA',mg:1.00,balon:'F-MDMB'}]},
+  kontroller:[
+   {id:'kefe',kaynak:'ders',tur:'kucuk',iyi:'Kefedeki eski kayık kaldırılıp yeni kayıkla başlandı',kotu:'Kefede başka bir kayık vardı. Tartıma başlamadan kefe boşaltılmalı.',ders:'ter10'},
+   {id:'kayikTur',kaynak:'ders',tur:'kucuk',iyi:'Mikrotartımda alüminyum kayık kullanıldı',kotu:'Plastik kayık kullanıldı: plastik statik elektrik tutar, toz kenarlara yapışır ve değer kayar. Mikrotartımda alüminyum kayık tercih edilir.',ders:'ter10'},
+   {id:'dara',kaynak:'ders',tur:'kritik',iyi:'Kayık konup dara alındıktan sonra madde eklendi',kotu:'Dara alınmadı. Kaydedilen değer kayığın kütlesini içeriyor; stok derişimi hatalı.',ders:'ter10'},
+   {id:'miktar:MDMB',kaynak:'makale',tur:'kritik',iyi:'Tartılan miktar makaledeki gibi: 1,00 mg (±0,10 mg)',kotu:'Tartılan miktar makaledeki hedeften farklı (1,00 ± 0,10 mg dışında). Stok çözelti derişimi hedeften çok uzak.',ders:'ter10'},
+   {id:'kapi',kaynak:'ders',tur:'kucuk',iyi:'Değer cam kapılar kapalıyken okundu',kotu:'Kapılar açıkken okuma yapıldı. Hava akımı tartımı etkiler.',ders:'ter10'},
+   {id:'kayit',kaynak:'makale',tur:'kucuk',iyi:'Kararlı değer kaydedildi (● KARARLI)',kotu:'Değer kararlı olmadan kaydedildi ya da hiç kaydedilmedi.',ders:'ter10'},
+   {id:'aktarim',kaynak:'makale',tur:'kritik',iyi:'Tartılan madde balon jojeye aktarıldı',kotu:'Tartılan madde balon jojeye aktarılmadı.',ders:'ter10'},
+   {id:'sise',kaynak:'ders',tur:'kucuk',iyi:'Standart şişesinin kapağı kapatıldı',kotu:'Standart şişesi açık bırakıldı.',ders:'ter10'}]},
 
+ 'TL-03-T':{id:'TL-03-T',makale:'TL-03',cihaz:'terazi',zorluk:2,ad:'İki madde, tuz formu: amitriptilin ve nortriptilin',
+  baslangic:{lev:[3,-1],kal:true,birim:'g',kapi:{L:0,R:0},eskiKayik:null,
+   siseler:[{id:'AMI',etiket:'Amitriptyline HCl',alt:'≥99 % · Lot 2611'},{id:'NOR',etiket:'Nortriptyline HCl',alt:'≥99 % · Lot 2611'}],
+   balonlar:[{id:'F-AMI',etiket:'AMI 100 µg/mL',kisa:'AMI',madde:'AMI',ml:10},{id:'F-NOR',etiket:'NOR 100 µg/mL',kisa:'NOR',madde:'NOR',ml:10}]},
+  hedef:{tol:.1,tartim:[{std:'AMI',ad:'Amitriptilin HCl',mg:1.13,balon:'F-AMI',tuz:277.40/313.86,baz:'amitriptilin'},{std:'NOR',ad:'Nortriptilin HCl',mg:1.14,balon:'F-NOR',tuz:263.38/299.84,baz:'nortriptilin'}],
+   bilgi:'<b>Neden 1,00 mg değil de 1,13 mg?</b> Referans standart hidroklorür tuzu formunda. Serbest baz olarak 1,00 mg elde etmek için tuzun molekül ağırlığıyla düzeltme yapılır: 1,00 mg × (313,86 / 277,40) ≈ 1,13 mg amitriptilin HCl; nortriptilin HCl için 1,00 mg × (299,84 / 263,38) ≈ 1,14 mg.'},
+  kontroller:[
+   {id:'seviye',kaynak:'ders',tur:'kucuk',iyi:'Tartımdan önce su terazisi kabarcığı ortalandı',kotu:'Terazi seviyede değilken tartım yapıldı. Sonuçlar güvenilir değil.',ders:'terkal'},
+   {id:'kalib',kaynak:'ders',tur:'kucuk',iyi:'Seviye ayarından sonra iç kalibrasyon yapıldı',kotu:'Seviye değiştikten sonra iç kalibrasyon yapılmadı.',ders:'terkal'},
+   {id:'birim',kaynak:'ders',tur:'kucuk',iyi:'Ekran birimi mg’a alındı',kotu:'Makale mg veriyor, ekran g’de kaldı. Okuma ve kayıt hatası riski.',ders:'ter10'},
+   {id:'kayikTur',kaynak:'ders',tur:'kucuk',iyi:'Mikrotartımda alüminyum kayık kullanıldı',kotu:'Plastik kayık kullanıldı: plastik statik elektrik tutar, toz kenarlara yapışır ve değer kayar. Mikrotartımda alüminyum kayık tercih edilir.',ders:'ter10'},
+   {id:'dara',kaynak:'ders',tur:'kritik',iyi:'Her tartımda kayık konup dara alındı',kotu:'Dara alınmadı. Kaydedilen değer kayığın kütlesini içeriyor; stok derişimi hatalı.',ders:'ter10'},
+   {id:'kayikYeni',kaynak:'ders',tur:'kritik',iyi:'Her madde için yeni kayık kullanıldı',kotu:'Aynı kayık kullanıldı. Çapraz kontaminasyon! Bir önceki maddenin kalıntısı yeni tartıma karıştı.',ders:'ter10'},
+   {id:'spatula',kaynak:'ders',tur:'kritik',iyi:'Maddeler arasında temiz spatula kullanıldı',kotu:'Aynı spatula temizlenmeden kullanıldı. Çapraz kontaminasyon!',ders:'ter10'},
+   {id:'miktar:AMI',kaynak:'makale',tur:'kritik',iyi:'Amitriptilin HCl makaledeki gibi: 1,13 mg (±0,10 mg)',kotu:'Amitriptilin HCl için tartılan miktar makaledeki hedeften farklı (1,13 ± 0,10 mg dışında).',ders:'ter10'},
+   {id:'miktar:NOR',kaynak:'makale',tur:'kritik',iyi:'Nortriptilin HCl makaledeki gibi: 1,14 mg (±0,10 mg)',kotu:'Nortriptilin HCl için tartılan miktar makaledeki hedeften farklı (1,14 ± 0,10 mg dışında).',ders:'ter10'},
+   {id:'kapi',kaynak:'ders',tur:'kucuk',iyi:'Değerler cam kapılar kapalıyken okundu',kotu:'Kapılar açıkken okuma yapıldı. Hava akımı tartımı etkiler.',ders:'ter10'},
+   {id:'kayit',kaynak:'makale',tur:'kucuk',iyi:'Her tartımda kararlı değer kaydedildi (● KARARLI)',kotu:'Değer kararlı olmadan kaydedildi ya da hiç kaydedilmedi.',ders:'ter10'},
+   {id:'aktarim',kaynak:'makale',tur:'kritik',iyi:'İki madde de tartılıp balon jojeye aktarıldı',kotu:'Tartılan bir madde balon jojeye aktarılmadı.',ders:'ter10'},
+   {id:'balon',kaynak:'ders',tur:'kritik',iyi:'Her madde kendi etiketli balon jojesine aktarıldı',kotu:'Madde karışması! Bir madde yanlış balon jojeye aktarıldı. Stok çözelti geçersiz.',ders:'ter10'},
+   {id:'sise',kaynak:'ders',tur:'kucuk',iyi:'Standart şişelerinin kapakları kapatıldı',kotu:'Standart şişesi açık bırakıldı.',ders:'ter10'}]},
+
+ 'TL-01-T':{id:'TL-01-T',makale:'TL-01',cihaz:'terazi',zorluk:3,ad:'Üç madde: atık su analitleri',
+  /* tezgâhta kokain hazır çözelti ampulü de var (tuzak): makale kokaini çözelti olarak aldığını söylüyor, tartılmaz */
+  baslangic:{lev:[3,-1],kal:false,birim:'g',kapi:{L:1,R:1},eskiKayik:null,
+   siseler:[{id:'BE',etiket:'Benzoylecgonine',alt:'≥99 % · Lot 2609'},{id:'METH',etiket:'Methamphetamine',alt:'≥99 % · Lot 2609'},{id:'MDMA',etiket:'MDMA',alt:'≥99 % · Lot 2609'},{id:'COC',etiket:'Cocaine 1 mg/mL',alt:'çözelti · MeOH',tur:'amp'}],
+   balonlar:[{id:'F-BE',etiket:'BE 100 µg/mL',kisa:'BE',madde:'BE',ml:10},{id:'F-METH',etiket:'METH 100 µg/mL',kisa:'METH',madde:'METH',ml:10},{id:'F-MDMA',etiket:'MDMA 100 µg/mL',kisa:'MDMA',madde:'MDMA',ml:10}]},
+  hedef:{tol:.1,tartim:[{std:'BE',ad:'Benzoilekgonin',mg:1.00,balon:'F-BE'},{std:'METH',ad:'Metamfetamin',mg:1.00,balon:'F-METH'},{std:'MDMA',ad:'MDMA',mg:1.00,balon:'F-MDMA'}]},
+  kontroller:[
+   {id:'seviye',kaynak:'ders',tur:'kucuk',iyi:'Tartımdan önce su terazisi kabarcığı ortalandı',kotu:'Terazi seviyede değilken tartım yapıldı. Sonuçlar güvenilir değil.',ders:'terkal'},
+   {id:'kalib',kaynak:'ders',tur:'kucuk',iyi:'Seviye ayarından sonra iç kalibrasyon yapıldı',kotu:'Kalibrasyon yapılmadan tartıma başlandı.',ders:'terkal'},
+   {id:'birim',kaynak:'ders',tur:'kucuk',iyi:'Ekran birimi mg’a alındı',kotu:'Makale mg veriyor, ekran g’de kaldı. Okuma ve kayıt hatası riski.',ders:'ter10'},
+   {id:'kayikTur',kaynak:'ders',tur:'kucuk',iyi:'Mikrotartımda alüminyum kayık kullanıldı',kotu:'Plastik kayık kullanıldı: plastik statik elektrik tutar, toz kenarlara yapışır ve değer kayar. Mikrotartımda alüminyum kayık tercih edilir.',ders:'ter10'},
+   {id:'dara',kaynak:'ders',tur:'kritik',iyi:'Her tartımda kayık konup dara alındı',kotu:'Dara alınmadı. Kaydedilen değer kayığın kütlesini içeriyor; stok derişimi hatalı.',ders:'ter10'},
+   {id:'kayikYeni',kaynak:'ders',tur:'kritik',iyi:'Her madde için yeni kayık kullanıldı',kotu:'Aynı kayık kullanıldı. Çapraz kontaminasyon! Bir önceki maddenin kalıntısı yeni tartıma karıştı.',ders:'ter10'},
+   {id:'spatula',kaynak:'ders',tur:'kritik',iyi:'Maddeler arasında temiz spatula kullanıldı',kotu:'Aynı spatula temizlenmeden kullanıldı. Çapraz kontaminasyon!',ders:'ter10'},
+   {id:'miktar:BE',kaynak:'makale',tur:'kritik',iyi:'Benzoilekgonin makaledeki gibi: 1,00 mg (±0,10 mg)',kotu:'Benzoilekgonin için tartılan miktar hedeften farklı (1,00 ± 0,10 mg dışında).',ders:'ter10'},
+   {id:'miktar:METH',kaynak:'makale',tur:'kritik',iyi:'Metamfetamin makaledeki gibi: 1,00 mg (±0,10 mg)',kotu:'Metamfetamin için tartılan miktar hedeften farklı (1,00 ± 0,10 mg dışında).',ders:'ter10'},
+   {id:'miktar:MDMA',kaynak:'makale',tur:'kritik',iyi:'MDMA makaledeki gibi: 1,00 mg (±0,10 mg)',kotu:'MDMA için tartılan miktar hedeften farklı (1,00 ± 0,10 mg dışında).',ders:'ter10'},
+   {id:'ampul',kaynak:'makale',tur:'kucuk',iyi:'Hazır çözelti olarak alınan kokain tartılmadı; yalnız toz standartlar tartıldı',kotu:'Kokain makalede hazır sertifikalı çözelti (1 mg/mL) olarak alınmış; ampulden tartım yapılmaz. Makaleyi dikkatli oku.',ders:'ter10'},
+   {id:'kapi',kaynak:'ders',tur:'kucuk',iyi:'Değerler cam kapılar kapalıyken okundu',kotu:'Kapılar açıkken okuma yapıldı. Hava akımı tartımı etkiler.',ders:'ter10'},
+   {id:'kayit',kaynak:'makale',tur:'kucuk',iyi:'Her tartımda kararlı değer kaydedildi (● KARARLI)',kotu:'Değer kararlı olmadan kaydedildi ya da hiç kaydedilmedi.',ders:'ter10'},
+   {id:'aktarim',kaynak:'makale',tur:'kritik',iyi:'Üç madde de tartılıp balon jojeye aktarıldı',kotu:'Bir madde tartılmadı ya da aktarılmadı. Bu analit için stok çözelti hazırlanamadı.',ders:'ter10'},
+   {id:'balon',kaynak:'ders',tur:'kritik',iyi:'Her madde kendi etiketli balon jojesine aktarıldı',kotu:'Madde karışması! Bir madde yanlış balon jojeye aktarıldı. Stok çözelti geçersiz.',ders:'ter10'},
+   {id:'sise',kaynak:'ders',tur:'kucuk',iyi:'Standart şişelerinin kapakları kapatıldı',kotu:'Standart şişesi açık bırakıldı.',ders:'ter10'}]}
  },
  /* ilgili derslerin adları (rapordaki kısayollar için) */
- dersAd:{piptani:'Cihazı tanıma (pipet)',pipsu:'İleri pipetaj: 150 µL su',pipkan:'Ters pipetaj: 200 µL kan',pipstok:'Küçük hacim: 5 µL ara stok (P10)',pipdcm:'Organik çözücü: 100 µL DCM, ön ıslatma',senkan:'Kan: plazma ayırma',senlle:'Sıvı-sıvı ekstraksiyon',senepp:'Eppendorf: protein çöktürme',sensic:'Sıcaklık, ön soğutma ve kapak kontrolü',sentani:'Cihazı tanıma'}
+ dersAd:{terani:'Cihazı tanıma (terazi)',terkal:'Seviye ve iç kalibrasyon',ter10:'10,00 mg referans standart tartımı',piptani:'Cihazı tanıma (pipet)',pipsu:'İleri pipetaj: 150 µL su',pipkan:'Ters pipetaj: 200 µL kan',pipstok:'Küçük hacim: 5 µL ara stok (P10)',pipdcm:'Organik çözücü: 100 µL DCM, ön ıslatma',senkan:'Kan: plazma ayırma',senlle:'Sıvı-sıvı ekstraksiyon',senepp:'Eppendorf: protein çöktürme',sensic:'Sıcaklık, ön soğutma ve kapak kontrolü',sentani:'Cihazı tanıma'}
 };
 })();

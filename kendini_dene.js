@@ -3,7 +3,9 @@
    Ekranlar tek bir katmanda (#kdO) açılır: cihaz seçimi (ana sayfa), makale listesi, makale paneli, rapor, tebrik.
    Veri: kendini_dene_veri.js (window.KD_VERI). Görev tezgâhta: <cihaz>_pilot.html?kd=TL-01 (cihaz_ders.js kurar,
    sayfanın window.KD_CIHAZ değerlendiricisi puanlar). İlerleme tarayıcıda: localStorage toksilab_kendini_dene_v1
-   {g:{'TL-01':{tamam, en:{a,aT,l,lT}, son, t}}, tebrik:{santrifuj:1}}. Ders kaydı: toksilab_ders_v1. */
+   {g:{'TL-01':{tamam, en:{a,aT,l,lT}, son, t}}, tebrik:{santrifuj:1}}. Ders kaydı: toksilab_ders_v1.
+   Rapor: r = {makale, ders, kritik, satir, ozet, svg, gorunum, sure, ekHtml?}; ekHtml sayfanın kendi hazırladığı ek bölüm
+   (ör. terazide laboratuvar defteri tablosu), sonuç görüntüsünün önüne konur. */
 (function(){
 if(window.KD)return;
 var V=window.KD_VERI;if(!V){console.warn('KD_VERI yok');return}
@@ -68,7 +70,7 @@ var CSS=
 '.kdM article{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:26px;font-family:var(--serif);font-size:17px;line-height:1.65}'+
 '.kdM .m-hl{background:var(--info-bg);border:1px solid var(--info-border);border-radius:8px;padding:20px 24px}'+
 '.kdM .m-label{margin:0 0 10px;font:600 13px var(--sans);letter-spacing:1.5px;color:var(--link)}.kdM .m-hl ul{margin:0;padding-left:20px;font-size:16px;line-height:1.6}'+
-'.kdM article h2{margin:0 0 8px;font-size:22px;font-weight:600}.kdM article h3{margin:12px 0 8px;font-size:18px;font-weight:600}.kdM article p{margin:0}'+
+'.kdM article h2{margin:0 0 8px;font-size:22px;font-weight:600}.kdM article h3{margin:12px 0 8px;font-size:18px;font-weight:600}.kdM article p{margin:0}.kdM article h3+p{margin-bottom:8px}'+
 '.kdM mark{background:linear-gradient(100deg,rgba(255,228,92,0) .6%,var(--mark) 2.2%,var(--mark) 97%,rgba(255,228,92,.2) 99.4%);color:var(--mark-text);padding:2px 4px;border-radius:3px 9px 4px 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone;background-size:0% 100%;background-repeat:no-repeat;animation:kdKalem .9s .35s ease-out forwards}'+
 '@keyframes kdKalem{to{background-size:100% 100%}}@media (prefers-reduced-motion:reduce){.kdM mark{animation:none;background-size:100% 100%}}'+
 '.kdM .m-kw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:13px var(--sans)}.kdM .m-kw strong{margin-right:4px}.kdM .m-kw span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px}'+
@@ -94,6 +96,11 @@ var CSS=
 '.kdR a.r-ders{display:inline-block;margin-top:6px;font-weight:600;font-size:13.5px;color:#0F5C70;text-decoration:none;border-bottom:1px dashed #0F5C70}'+
 '.kdR .r-gor{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:#fff;border:1px solid #DDDAD2;border-radius:12px;padding:12px 14px}.kdR .r-gor svg{height:150px;max-width:100%}.kdR .r-gor p{margin:0;font-size:14.5px}'+
 '.kdR .r-bt{display:flex;flex-wrap:wrap;gap:8px}.kdR .r-bt button{min-height:44px;border-radius:8px;border:1px solid #B9C4C8;background:#fff;color:#1D2327;padding:0 16px;font:600 14px Inter,system-ui,sans-serif}.kdR .r-bt button.p{background:#0F3D4C;border-color:#0F3D4C;color:#fff}.kdR .r-bt button.y{background:#F2C230;border-color:#F2C230;color:#1E1A0A}'+
+/* laboratuvar defteri tablosu ve bilgi kutusu (terazi raporu: r.ekHtml) */
+'.kdR .r-def{overflow-x:auto;background:#FFFDF6;border:1px solid #DDDAD2;border-radius:12px;padding:10px 12px}.kdR .r-def table{border-collapse:collapse;width:100%;min-width:560px;font:500 13.5px "IBM Plex Mono",monospace}'+
+'.kdR .r-def th{font:600 12px Inter,system-ui,sans-serif;color:#55646A;text-align:left;border-bottom:2px solid #0F3D4C;padding:6px 8px}.kdR .r-def td{border-bottom:1px solid #E6E1D4;padding:6px 8px}.kdR .r-def td.no{color:#B3261E;font-weight:700}.kdR .r-def td.ok{color:#1F7A3A}'+
+'.kdR .r-def caption{caption-side:bottom;text-align:left;font:500 12px Inter,system-ui,sans-serif;color:#55646A;padding-top:8px}'+
+'.kdR .r-bilgi{background:#EEF4F5;border:1px solid #CFE0E4;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.5;color:#1D2327}.kdR .r-bilgi b{color:#0F3D4C}'+
 '@media (max-width:640px){.kdR{padding:16px}.kdR .r-gor{grid-template-columns:1fr}}'+
 /* tebrik, onay ve kilit mesajı */
 '.kdT{max-width:520px;margin:10vh auto 0;background:#F7F6F2;color:#1D2327;border-radius:18px;padding:24px;display:grid;gap:14px;justify-items:center;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55);position:relative;overflow:hidden}'+
@@ -143,7 +150,9 @@ function liste(cid,op){op=op||{};var c=cihaz(cid);if(!c)return;var d=durum(c);
 
 /* ---------- makale paneli ---------- */
 function makale(gid,op){op=op||{};var x=gorev(gid);if(!x)return;var c=cihaz(x.cihaz),m=mak(x),dil=op.dil||'en',t=m[dil];
- var met=t.method.map(function(p){return (p.hl===true||p.hl===x.cihaz)?'<mark>'+esc(p.text)+'</mark>':esc(p.text)}).join('');
+ /* yöntem: ana alt bölümün önünde ek alt bölümler olabilir (t.on: [{sub, method}]) */
+ var hl=function(L){return L.map(function(p){return (p.hl===true||p.hl===x.cihaz)?'<mark>'+esc(p.text)+'</mark>':esc(p.text)}).join('')};
+ var met=(t.on||[]).concat([{sub:t.sub,method:t.method}]).map(function(b){return '<h3>'+esc(b.sub)+'</h3><p>'+hl(b.method)+'</p>'}).join('');
  var gorevde=!!op.gorevde;
  var h='<div class="kdK"><div class="kdUst">'+(op.geri?'<button class="kdGeri" data-g>‹ Makale listesi</button>':'')+'<span class="bos"></span><button class="kdGeri" data-x>'+(gorevde?'Tezgâha dön ›':'✕ Kapat')+'</button></div>'+
   '<div class="kdM" lang="'+dil+'"><header><div class="m-w m-bi"><div class="m-br">'+LOGO+'<div class="m-bn"><b>ToksiLab</b><span>TRAINING PAPERS</span></div></div><div class="m-bm"><span>'+esc(m.sayi)+'</span><span class="m-pill">Eğitim amaçlı kurgusal yayın</span></div></div></header>'+
@@ -156,7 +165,7 @@ function makale(gid,op){op=op||{};var x=gorev(gid);if(!x)return;var c=cihaz(x.ci
   '<div class="m-cols"><article><section class="m-hl"><h2 class="m-label">'+esc(t.hlLabel)+'</h2><ul>'+t.highlights.map(function(a){return '<li>'+esc(a)+'</li>'}).join('')+'</ul></section>'+
   '<section><h2>'+esc(t.absTitle)+'</h2><p>'+esc(t.abstract)+'</p></section>'+
   '<div class="m-kw"><strong>'+esc(t.kwLabel)+'</strong>'+t.keywords.map(function(k){return '<span>'+esc(k)+'</span>'}).join('')+'</div>'+
-  '<section><h2>'+esc(t.section)+'</h2><h3>'+esc(t.sub)+'</h3><p>'+met+'</p></section></article>'+
+  '<section><h2>'+esc(t.section)+'</h2>'+met+'</section></article>'+
   '<aside><section class="m-card"><h2 class="m-label">MAKALE BİLGİSİ</h2><dl><dt>Kod</dt><dd>'+esc(m.kod)+'</dd><dt>Tür</dt><dd>'+esc(m.tur)+'</dd><dt>Alan</dt><dd>'+esc(m.alan)+'</dd><dt>Cihaz</dt><dd>'+esc(c.ad)+'</dd></dl></section>'+
   '<section class="m-task"><h2 class="m-label">SİMÜLASYON GÖREVİ</h2><p>'+esc(c.gorevMetni||('Makalede fosforlu kalemle işaretlenen '+c.ad.toLocaleLowerCase('tr-TR')+' adımını laboratuvar tezgâhında uygulayın. Örnekleriniz hazırlanmış durumda.'))+'</p>'+
   '<button type="button" data-bas>'+(gorevde?'Tezgâha dön':'Görevi başlat')+'</button></section></aside></div>'+
@@ -184,6 +193,7 @@ function rapor(gid,r){var x=gorev(gid);if(!x||!r)return;kaydet(gid,r);var c=ciha
   '<div class="r-oz">'+esc(r.ozet)+'</div>'+
   (kot.length?'<h3>Eksik ya da hatalı adımlar</h3><ul>'+kot.map(function(s){return '<li class="no"><i>✗</i><span>'+et(s)+esc(s.metin)+(s.ayrinti?'<span class="r-ay">'+esc(s.ayrinti)+'</span>':'')+dk(s)+'</span></li>'}).join('')+'</ul>':'')+
   (iyi.length?'<h3>Doğru yapılanlar</h3><ul>'+iyi.map(function(s){return '<li class="ok"><i>✓</i><span>'+esc(s.metin)+(s.ayrinti?'<span class="r-ay">'+esc(s.ayrinti)+'</span>':'')+'</span></li>'}).join('')+'</ul>':'')+
+  (r.ekHtml||'')+
   '<h3>Sonuç görüntüsü</h3><div class="r-gor">'+(r.svg||'')+'<p>'+esc(r.gorunum||'')+'</p></div>'+
   '<div class="r-bt"><button class="y" data-t>↺ Tekrar dene</button>'+(sonraki?'<button class="p" data-s>Sonraki makale: '+sonraki.id+' ›</button>':'')+'<button data-l>Makale listesine dön</button><button data-y>🖨 Yazdır</button></div></div></div>';
  var o=goster(h,false);

@@ -49,8 +49,8 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   Makale listesi, Yazdır). Son ders bitince tebrik penceresi bir kez (`KD.tebrik`; kaçırılırsa sonraki girişte). Ana sayfada
   Eğitimler ile Adli Vakalar arasında kart → cihaz seçimi (`KD.cihazlar`, adresle `index.html#kendini`): kilitli cihaz derse
   götürür, görevi olmayan "Yakında". İlerleme: localStorage `toksilab_kendini_dene_v1` (en iyi puan, tamamlandı, tebrik).
-  Makaleler (`KD_VERI.makaleler`) santrifüj ve pipette ORTAK; görev `makale:'TL-01'` ile bağlanır, yöntem parçasındaki
-  `hl:'santrifuj'|'pipet'` o cihazın görevinde vurgulanan cümledir (aynı makale, farklı adım). Santrifüj görevleri: TL-01
+  Makaleler (`KD_VERI.makaleler`) santrifüj, pipet ve terazide ORTAK; görev `makale:'TL-01'` ile bağlanır, yöntem parçasındaki
+  `hl:'santrifuj'|'pipet'|'terazi'` o cihazın görevinde vurgulanan cümledir (aynı makale, farklı adım). Santrifüj görevleri: TL-01
   atık su (15 mL tüp, 3.500 rpm, kovalı), TL-02 plazma protein çöktürme (13.000 rpm, mikrotüp rotoru, 3 tüp 120°), TL-03
   MTBE ile LLE (3.000 rpm, kovalı, gaz alma + kapağı yeniden sıkma); hız makalelerde **rpm** (kullanıcı kararı). Pipet
   görevleri: TL-01-P iç standart 50 µL (P200, ters, her tüpe yeni uç, çökeltiye değme), TL-02-P 200 µL plazma (P200, aynı
@@ -77,6 +77,20 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   (`kdKur` içindeki `xs`), uç atığı görevde biraz sağda (`kdSahne`); pipet penceresinde ayarlı hacmin yanında "µL" birimi
   (pipet modeli, `dtxt`); pipet sürüklenip hiçbir kabın üstüne denk gelmeyen boş yere bırakılınca görevde `kdTezgah()`
   çağrılır (düğmeyle aynı kurallar). Bir kabın üstüne bırakılınca `kdYakin`/`kdBirak` en yakın kabı ve daldırmayı seçer.
+- Terazi Kendini Dene (`terazi_pilot.html`, `kdKur`… "KENDİNİ DENE" bölümü; görev kimliği `S.task='kd'`, görev listesinde gizli):
+  görevler TL-02-T (zorluk 1: MDMB 1,00 mg; tuzak: kefede eski kayık, sağ kapı açık), TL-03-T (2: AMI HCl 1,13 mg + NOR HCl
+  1,14 mg; seviye bozuk, birim g, benzer etiketler), TL-01-T (3: BE, METH, MDMA 1,00 mg; seviye, kalibrasyon yok, g, iki kapı
+  açık, tuzak kokain 1 mg/mL ampulü). Yalnız tartım: tartıp balon jojeye aktarmak (çizgisine tamamlama yok). Makalelerde
+  vurgulanan cümle yeni "Kimyasallar ve standart çözeltiler" alt bölümünde (`on:[{sub,method}]`, `hl:'terazi'`). Tezgâh:
+  standart şişeleri (eller boşken tıklama kapağı açar/kapatır, spatula eldeyken madde alır), etiketli balon jojeler (`kdBalon`),
+  kullanılmış spatula kabı (`item('kir')`); kirli spatula temiz kaba konursa kap kirlenir (`S.kd.kavanoz`). Görevde spatula
+  az ekler (bol 0,25–0,55 mg, az 0,02–0,08 mg). Kaydet kapı açıkken/kararsızken bekler, kapı kapanıp değer oturunca kaydeder
+  ama hata sayılır. Kritik: dara yok, kayıksız döküm, aynı kayıkta iki madde, kirli spatulayla başka standart, yanlış balon,
+  ±0,10 mg dışı (kullanıcı kararı: dersteki tolerans, tek kademe), madde aktarılmadı. Küçük: eski kayık, plastik kayık
+  (kullanıcı kararı), seviye, kalibrasyon, birim, kapı açık, kararsız kayıt, şişe açık, ampule spatula. Rapor `ekHtml`:
+  laboratuvar defteri tablosu (kaydedilen mg, sapma, balon, gerçek stok derişimi; TL-03'te serbest baz) ve bilgi kutuları.
+- Vorteks, ultrasonik banyo ve ultra saf su Kendini Dene'de yok (kullanıcı kararı; ileride zincir görevlerin adımı): cihaz
+  listesinden çıkarıldı, bu yüzden sayfalarında Kendini Dene düğmesi/kartı da çıkmaz.
 - Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince
   bütün makaleler birden açılır, "tamamlandı" = kritik hata yok (puan şartı yok), rapor yazdırılabilir, Geri al görevde
   çalışır ama yapılan hatalar rapordan silinmez, "tüpleri sarsmadan çıkarma" değerlendirilmez.
@@ -147,7 +161,7 @@ Testler `tests/` klasöründe; ayrıntı `tests/README.md`. İlk kullanımda bir
 | `lab_giris.html` veya `gaz_pilot.html` | `node tests/labtur.js` |
 | `cihaz_ders.js` ortak kısmı, `anamenu.js`, `egitim_cubugu.js` | `node tests/dersler.js` (hepsi, uzun sürer: arka planda çalıştır) |
 | Geri al (`geri_al.js`, ders dosyalarındaki geri al kısmı, bir sayfanın durumu) | `GERI=1 node tests/dersler.js <sayfa>` · HS-GC-MS: `node tests/hs_geri.js` |
-| Kendini Dene (`kendini_dene*.js`, santrifüj/pipetin görev kısmı) | `node tests/kendini_dene.js [TL-02-P …]` (6 görev, doğru + hatalı yol) |
+| Kendini Dene (`kendini_dene*.js`, santrifüj/pipet/terazinin görev kısmı) | `node tests/kendini_dene.js [TL-02-T …]` (9 görev, doğru + hatalı yol; `YOL=dogru\|hatali`) |
 
 - Sonucu kullanıcıya bildir; başarısız test varsa nedenini incele (simülasyon hatası mı, test robotunun eksiği mi) ve açıkça söyle.
 - Yeni bir derste halkanın göstermediği, öğrencinin karar verdiği bir adım varsa robot takılabilir:
