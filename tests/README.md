@@ -60,4 +60,6 @@ Pipet (TL-01-P, TL-02-P, TL-03-P) ve terazi görevleri (TL-02-T, TL-03-T, TL-01-
 hatalı yollar: TL-02-T eski kayıkta darasız tartım, kapı açıkken kayıt, şişe açık; TL-03-T seviye/kalibrasyon/birim yok,
 aynı spatula, balon jojeler karışık; TL-01-T plastik kayık, kokain ampulüne spatula, iki madde aynı kayıkta, MDMA tartılmaz.
 Terazide kararlı değer için gerçek süre (2,2 sn) beklendiğinden her terazi görevi birkaç dakika sürebilir.
+SPE (TL-01-S) doğru yolda makaledeki protokolü uygular; hatalı yolda ADJ 15 psi'de bırakılır (analit kaçağı), yıkamada
+metanol kullanılır ve toplama rafına geçilmez. Her yol yaklaşık 3 dakika sürer.
 `YOL=dogru` ya da `YOL=hatali` ile yalnız bir yol çalışır.

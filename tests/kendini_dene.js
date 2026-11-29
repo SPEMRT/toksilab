@@ -6,7 +6,7 @@
 const { chromium } = require('playwright');
 const { sunucuAc, tarayiciAc, yonlendir } = require('./ortak.js');
 
-const DERSLER = ['sentani', 'senkan', 'senlle', 'senepp', 'sensic', 'piptani', 'pipsu', 'pipkan', 'pipstok', 'pipdcm', 'terani', 'terkal', 'ter10'];
+const DERSLER = ['sentani', 'senkan', 'senlle', 'senepp', 'sensic', 'piptani', 'pipsu', 'pipkan', 'pipstok', 'pipdcm', 'terani', 'terkal', 'ter10', 'spetani', 'spesart', 'speyuk', 'speelu'];
 /* pipet: sayfa içinde çalışan yardımcılar (uç tak, çek, boşalt, at). mod: 'ileri' | 'ters' */
 const PIPYARD = `
 window.__u = ms => new Promise(r => setTimeout(r, ms));
@@ -39,6 +39,23 @@ window.__tart = async (std, hedef, balon, o = {}) => {
   if (o.acikKaydet) { const n = S.kayit.length; key('s'); await __kapiKapat(); await __bekle(() => S.kayit.length > n) } else { await __kapiKapat(); await __kaydet() }
   if (o.aktarma) return; await __kapiAc(); panTap(); kdBalon(balon);
 };`;
+
+/* SPE: sayfa içinde çalışan yardımcılar. Süre 60× hızlıdır; akış ve kurutma simülasyon zamanıyla ölçülür. */
+const SPEYARD = `
+window.__u = ms => new Promise(r => setTimeout(r, ms));
+window.__bekle = async (f, n = 2400) => { for (let i = 0; i < n && !f(); i++) await __u(50) };
+window.T = window.__speTest; window.K = window.__speKD;
+window.__one = async on => { if (S.pulled !== on) { await __bekle(() => !S.busy && S.headT <= 0.001); T.togglePull(); await __bekle(() => !S.busy) } };
+/* kafayı indir, verilen modda geçir, kartuşlar boşalınca gazı kapat ve kafayı kaldır */
+window.__gecir = async (mod = 'adj') => { await __one(false); if (!S.headDown) ikiAnahtar(); await __bekle(() => S.headT >= 1); setMode(mod);
+  await __bekle(() => K.carts.slice(0, S.nCart).every(c => c.where !== 'rack' || cartVol(c) < 0.002)); setMode('off'); ikiAnahtar(); await __bekle(() => S.headT <= 0.001); await __one(true) };
+/* şişeden dispenserle her kartuşa v mL */
+window.__ver = async (id, v) => { await __one(true); if (!(S.hand && S.hand.type === 'disp' && S.hand.src.id === id)) { S.hand = null; T.aspirate(id) } S.dispVol = v; for (let k = 0; k < S.nCart; k++) T.dispense(k) };
+window.__tur = async (id, v, n, mod) => { for (let i = 0; i < n; i++) { await __ver(id, v); await __gecir(mod) } S.hand = null };
+/* örneği pipetle kendi kartuşuna (her örnekte yeni uç), 3 + 3 + 3 + 1 mL */
+window.__yukle = async (mod) => { S.hand = null; T.pipetAl(); for (let p = 0; p < 4; p++) { await __one(true); for (let k = 0; k < S.nCart; k++) { if (S.hand.uc) T.ucAt(); T.ucTak(); T.aspirate('n' + (k + 1)); T.dispense(k) } await __gecir(mod) } if (S.hand.uc) T.ucAt(); T.pipetAl() };
+window.__kurut = async (psi, dk) => { await __one(false); ikiAnahtar(); await __bekle(() => S.headT >= 1); T.setReg('max', psi); setMode('max'); const t0 = S.time; await __bekle(() => S.time - t0 >= dk * 60); setMode('off'); ikiAnahtar(); await __bekle(() => S.headT <= 0.001); await __one(true) };
+window.__kartus = async tip => { setSpeed(60); await __one(true); for (let k = 0; k < S.nCart; k++) { K.takeCart(tip); K.placeNext() } };`;
 
 /* her görev için doğru ve hatalı yapılış (sayfa işlevleriyle) */
 const YOL = {
@@ -107,6 +124,16 @@ const YOL = {
       ['T-P1','T-P2','T-P3','T-P4'].forEach(kdKapak);`,
     beklenen: ['hacim:mtbe', 'teknik:mtbe', 'sira'], kritikYok: true, /* bu hataların hepsi küçük hata */
   },
+  /* ---- SPE ---- */
+  'TL-01-S': {
+    spe: true,
+    dogru: `await __kartus('hlb'); T.setReg('adj', 5); await __tur('meoh', 3, 3); await __tur('water', 3, 3); await __yukle();
+      await __tur('water', 3, 3); await __tur('mix', 1.5, 1); await __kurut(20, 10); await K.swapRacks(); T.setReg('adj', 3); await __tur('meoh', 3, 1);`,
+    // ADJ 15 psi'de kalır (yükleme > 3 mL/dk), yıkamada 4:1 yerine metanol, toplama rafına geçilmez
+    hatali: `await __kartus('hlb'); await __tur('meoh', 3, 3); await __tur('water', 3, 3); await __yukle();
+      await __tur('water', 3, 3); await __tur('meoh', 1.5, 1); await __kurut(20, 10); await __tur('meoh', 3, 1);`,
+    beklenen: ['kacak', 'yukAkis', 'zayifYikama', 'toplama', 'yikama'],
+  },
   /* ---- terazi ---- */
   'TL-02-T': {
     terazi: true,
@@ -142,6 +169,13 @@ async function gorevYap(tarayici, port, gid, dogru) {
   s.on('pageerror', e => hatalar.push(e.message));
   await yonlendir(s);
   await s.addInitScript(d => { const o = {}; d.forEach(k => o[k] = { bitti: 1 }); localStorage.setItem('toksilab_ders_v1', JSON.stringify(o)); localStorage.setItem('toksilab_kendini_dene_v1', JSON.stringify({ g: {}, tebrik: { santrifuj: 1 } })) }, DERSLER);
+  if (y.spe) {
+    await s.goto(`http://localhost:${port}/spe_pilot.html?kd=${gid}`, { waitUntil: 'load' });
+    await s.waitForFunction(() => window.KD_CIHAZ && window.S && window.__speKD && S.nCart === 3 && window.KD_CIHAZ.durum(), null, { timeout: 120000 });
+    await s.evaluate(SPEYARD);
+    await s.evaluate(`(async () => { ${dogru ? y.dogru : y.hatali} })()`);
+    return sonuclandir(s, gid, dogru, y, hatalar);
+  }
   if (y.terazi) {
     await s.goto(`http://localhost:${port}/terazi_pilot.html?kd=${gid}`, { waitUntil: 'load' });
     await s.waitForFunction(() => window.KD_CIHAZ && window.S && S.task === 'kd' && S.kd, null, { timeout: 120000 });
