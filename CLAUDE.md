@@ -65,8 +65,14 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   erişimci (geri al kopyasına girmez). Kapaklar kapalı başlar (tıkla ya da paneldeki düğme). Aktarımlar `S.akt` (geri
   alınabilir), hatalar `KDL.hata` (kalır): uçsuz sıvıya girme ve aralık dışı hacim (kritik), yanlış tüpe aktarma ve
   örnekler arası aynı uç (kritik), reaktifte aynı uç (küçük), çökeltiye değme, uç atığın dışına (küçük), teknik bayrakları
-  (durak, hızlı bırakma, derin daldırma, uçucu çözücünün damlaması). Kullanıcı kararları: pipeti yatırma değerlendirilmez
-  (simülasyonda yok), reaktifte uç değiştirmeme küçük hata, uç atık dışına küçük hata. Görevde terazi göstergesi gizli.
+  (durak, hızlı bırakma, kaynakta dibe kadar daldırma, piston uç sıvıdayken bırakma). Aktarım, boşaltılan sıvı için uç
+  tüpten çıkarken, piston bırakılırken ya da pipet başka yere giderken kaydedilir (`kdAktar`; aynı çekimin parçaları
+  birleşir). Tüpler beyaz **tüp rafında** (etiketler rafın önünde), şişeler yanında; sıvı yüzeyi çizgisi görünür. Görev
+  pipet **standda** başlar; eller boşken (pipet standda ya da tezgâhta) tüpe tıklamak kapağı açar/kapatır, pipet eldeyken
+  pipeti o kaba götürür. "✋ Pipeti tezgâha bırak" (`kdTezgah`; pipete tıklayınca geri alınır): uç takılıyken bırakmak
+  hata (uçta sıvı varsa kritik "sıvı gövdeye kaçtı", boş uçta küçük). Kullanıcı kararları: pipeti havada yatırma
+  değerlendirilmez, reaktifte uç değiştirmeme küçük hata, uç atık dışına küçük hata, Kendini Dene'de uçucu çözücü
+  **damlamaz** (öğrenci heyecan yapmasın; derslerdeki DCM damlaması duruyor). Görevde terazi göstergesi gizli.
 - Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince
   bütün makaleler birden açılır, "tamamlandı" = kritik hata yok (puan şartı yok), rapor yazdırılabilir, Geri al görevde
   çalışır ama yapılan hatalar rapordan silinmez, "tüpleri sarsmadan çıkarma" değerlendirilmez.

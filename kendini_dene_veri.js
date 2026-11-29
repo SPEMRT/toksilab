@@ -210,7 +210,7 @@ window.KD_VERI={
    {id:'T-P3',etiket:'P3',tur:'vidali',liq:null,v:0,rol:'hedef',numune:'P3'},
    {id:'T-P4',etiket:'P4',tur:'vidali',liq:null,v:0,rol:'hedef',numune:'P4'},
    {id:'NAOH',etiket:'0,1 M NaOH',kisa:'NaOH',tur:'sise',liq:'naoh',v:5000,rol:'reaktif'},
-   {id:'MTBE',etiket:'MTBE',kisa:'MTBE',tur:'sise',liq:'mtbe',v:12000,rol:'reaktif'}]},
+   {id:'MTBE',etiket:'MTBE',kisa:'MTBE',tur:'sise',liq:'mtbe',v:11000,rol:'reaktif'}]},
   hedef:{tupler:['T-P1','T-P2','T-P3','T-P4'],bilesen:[{id:'plazma',ad:'plazma',kaynak:'es',hacim:500,pip:'P1000',teknik:'serbest'},{id:'naoh',ad:'0,1 M NaOH',kaynak:'NAOH',hacim:100,pip:'P200',teknik:'ileri'},{id:'mtbe',ad:'MTBE',kaynak:'MTBE',hacim:2000,pip:'P1000',teknik:'ters'}],sira:['plazma','naoh','mtbe']},
   kontroller:[
    {id:'hacim:plazma',kaynak:'makale',tur:'kucuk',iyi:'Her tüpe 500 µL plazma aktarıldı',kotu:'Plazma hacmi makaledekiyle uyuşmuyor (500 µL).',ders:'pipkan'},
