@@ -371,8 +371,8 @@ let relT=null;function slowRelease(){clearInterval(relT);relT=setInterval(()=>{c
    (geri alınsa da raporda kalır). */
 let KDG=null,KDL=null;
 const kn=t=>{if(KDL)KDL.not={t,z:Date.now()}};
-const KTUR={tup15:{r:.72,h:7.4,y0:0,kap:15000,cap:'#2F7DE1',kon:true,ad:'15 mL konik tüp'},tup5:{r:.6,h:5.4,y0:0,kap:5000,cap:'#9B7BD4',ad:'plazma tüpü'},
- epp:{r:.46,h:2.8,y0:1.3,kap:1500,cap:'#EDE7D6',kon:true,ad:'1,5 mL mikrotüp'},vidali:{r:.66,h:5.6,y0:0,kap:6000,cap:'#C2312B',ad:'vidalı kapaklı tüp'},sise:{r:1.15,h:6.2,y0:0,kap:15000,cap:'#33424A',ad:'reaktif şişesi'}};
+const KTUR={tup15:{r:.72,h:7.4,y0:0,kap:15000,cap:'#2F7DE1',kon:true,ad:'15 mL konik tüp'},tup5:{r:.6,h:5.4,y0:0,kap:3000,cap:'#9B7BD4',ad:'plazma tüpü'},
+ epp:{r:.46,h:2.8,y0:1.3,kap:1500,cap:'#3E9BD8',kon:true,ad:'1,5 mL mikrotüp'},vidali:{r:.66,h:5.6,y0:0,kap:6000,cap:'#C2312B',ad:'vidalı kapaklı tüp'},sise:{r:1.15,h:6.2,y0:0,kap:15000,cap:'#33424A',ad:'reaktif şişesi'}};
 Object.assign(LIQ,{atiksu:{n:'Atık su süpernatantı',c:'#D8C79A'},ismix:{n:'İç standart karışımı (metanolde)',c:'#5FB3DE'},plazma:{n:'Plazma',c:'#E9C46A'},
  acn:{n:'Asetonitril (ACN + IS)',c:'#B9E0EF'},naoh:{n:'0,1 M NaOH',c:'#A7D6EA'},mtbe:{n:'MTBE',c:'#C6E6F2'}});
 const UCUCU=k=>k==='dcm'||k==='acn'||k==='mtbe'||k==='ismix';
@@ -483,11 +483,11 @@ function kdSahne(){if(!R3||!KDG||K.kd)return;K.kd={};const sc=R3.scene,RB=(w,h,d
  const etk=(txt,w)=>canvasTex(256,64,(c,W,H)=>{c.fillStyle='#FFFFFF';c.beginPath();c.roundRect(2,2,W-4,H-4,10);c.fill();c.strokeStyle='#24333B';c.lineWidth=3;c.stroke();c.fillStyle='#14222A';let fs=40;c.font='700 '+fs+'px "Source Sans 3",sans-serif';while(c.measureText(txt).width>W-16&&fs>18){fs-=2;c.font='700 '+fs+'px "Source Sans 3",sans-serif'}c.textAlign='center';c.textBaseline='middle';c.fillText(txt,W/2,H/2+2)});
  /* tüp rafı: numune ve hedef tüpler rafta, şişeler yanında tezgâhta */
  const RF=S.kap.filter(c=>c.tur!=='sise');if(RF.length){const x0=Math.min(...RF.map(c=>c.x))-1.3,x1=Math.max(...RF.map(c=>c.x))+1.3,rg=new THREE.Group();rg.position.set((x0+x1)/2,0,LZ);sc.add(rg);
-  add(RB(x1-x0,2.0,2.6,.18),new THREE.MeshStandardMaterial({color:'#F2F4F5',roughness:.55}),0,1.0,0,rg);
-  RF.forEach(c=>{const D=KTUR[c.tur];add(new THREE.CircleGeometry(D.r+.06,24),M.dark,c.x-(x0+x1)/2,2.012,0,rg,false).rotation.x=-Math.PI/2});K.kdRaf=rg}
+  add(RB(x1-x0,1.4,2.6,.16),new THREE.MeshStandardMaterial({color:'#F2F4F5',roughness:.55}),0,.7,0,rg);
+  RF.forEach(c=>{const D=KTUR[c.tur];add(new THREE.CircleGeometry(D.r+.06,24),M.dark,c.x-(x0+x1)/2,1.412,0,rg,false).rotation.x=-Math.PI/2});K.kdRaf=rg}
  S.kap.forEach(c=>{const D=KTUR[c.tur],g=new THREE.Group();g.position.set(c.x,0,LZ);sc.add(g);const o={g},rafta=c.tur!=='sise';
   if(c.buz){add(RB(3.2,.9,3.0,.2),new THREE.MeshPhysicalMaterial({color:'#E9F4F8',roughness:.2,transparent:true,opacity:.9}),0,.45,0,g)}
-  const y0=rafta?(c.tur==='epp'?1.25:.35):D.y0+(c.buz?.5:0);o.y0=y0;
+  const y0=rafta?(c.tur==='epp'?.95:.3):D.y0+(c.buz?.5:0);o.y0=y0;
   add(new THREE.CylinderGeometry(D.r,D.r,D.h-(D.kon?.6:0),24,1,true),M.glass,0,y0+(D.kon?.6:0)+(D.h-(D.kon?.6:0))/2,0,g,false);
   if(D.kon)add(new THREE.CylinderGeometry(D.r,.1,.6,24,1,true),M.glass,0,y0+.3,0,g,false);else add(new THREE.SphereGeometry(D.r,20,10,0,Math.PI*2,Math.PI/2,Math.PI/2),M.glass,0,y0+D.r,0,g,false);
   if(c.cokelti)add(new THREE.CylinderGeometry(D.r*.6,.12,.5,20),new THREE.MeshStandardMaterial({color:'#4A3320',roughness:.8}),0,y0+.28,0,g,false);
@@ -495,18 +495,19 @@ function kdSahne(){if(!R3||!KDG||K.kd)return;K.kd={};const sc=R3.scene,RB=(w,h,d
   o.ust=add(new THREE.CylinderGeometry(D.r-.08,D.r-.08,1,24),new THREE.MeshPhysicalMaterial({color:'#F7FBFC',transparent:true,opacity:.55,roughness:.1,depthWrite:false}),0,y0+1,0,g,false);o.ust.visible=false;
   o.cap=add(new THREE.CylinderGeometry(D.r+.1,D.r+.1,c.tur==='sise'?.9:.6,24),new THREE.MeshStandardMaterial({color:D.cap,roughness:.4}),0,y0+D.h+.3,0,g);
   const sp=S.kap.length>1?(S.kap[1].x-S.kap[0].x):3,lw=Math.min(2.7,sp*.92);
-  const lb=add(new THREE.PlaneGeometry(lw,lw*.3),new THREE.MeshBasicMaterial({map:etk(c.rol==='reaktif'?c.kisa:c.etiket),toneMapped:false}),0,rafta?1.0:y0+Math.min(D.h*.42,2.2),rafta?1.32:D.r+.25,g,false);
+  const lb=add(new THREE.PlaneGeometry(lw,lw*.3),new THREE.MeshBasicMaterial({map:etk(c.rol==='reaktif'?c.kisa:c.etiket),toneMapped:false}),0,rafta?.7:y0+Math.min(D.h*.42,2.2),rafta?1.32:D.r+.25,g,false);
   o.men=add(new THREE.TorusGeometry(D.r-.07,.035,6,28),new THREE.MeshBasicMaterial({color:'#3E6B7E',toneMapped:false}),0,y0+1,0,g,false);o.men.rotation.x=Math.PI/2;
   o.hb=hot(add(new THREE.CylinderGeometry(D.r+.3,D.r+.3,D.h+.6,12),new THREE.MeshBasicMaterial({visible:false}),0,y0+D.h/2,0,g,false),'kap:'+c.id);
-  o.hc=hot(add(new THREE.BoxGeometry(D.r*2+.8,1.1,D.r*2+.8),new THREE.MeshBasicMaterial({visible:false}),0,y0+D.h+.4,0,g,false),'kapak:'+c.id);
+  const hw=Math.min(sp*.95,D.r*2+1.3);o.hc=hot(add(new THREE.BoxGeometry(hw,1.5,hw),new THREE.MeshBasicMaterial({visible:false}),0,y0+D.h+.4,0,g,false),'kapak:'+c.id);
+  o.capH=c.tur==='sise'?.9:.6;o.onZ=(rafta?1.3:c.buz?1.5:D.r)+Math.max(1.0,hw/2+.25);
   o.D=D;K.kd[c.id]=o})}
 function kdCiz(){if(!KDG||!S.kap)return;if(!K.kd)kdSahne();if(!K.kd)return;
  S.kap.forEach(c=>{const o=K.kd[c.id];if(!o)return;const D=o.D,y0=o.y0,ic=c.ic||{},mt=ic.mtbe||0,sv=Math.max(0,c.v-mt),hIn=D.h-.25;
   const hs=Math.min(hIn,sv/D.kap*hIn*(c.tur==='sise'?1.3:1)),hm=Math.min(hIn-hs,mt/D.kap*hIn);
   o.liq.visible=hs>.02;o.men.visible=(hs+hm)>.02;o.men.position.y=y0+.12+hs+hm;if(o.liq.visible){o.liq.scale.y=hs;o.liq.position.y=y0+.12+hs/2;const sul=Object.keys(ic).filter(k=>k!=='mtbe');o.liq.material.color.set(ic.plazma&&ic.acn?'#F1EEE6':sul.length>1?'#E8CF84':LIQ[c.liq]?LIQ[c.liq].c:'#ccc')}
   o.ust.visible=hm>.02;if(o.ust.visible){o.ust.scale.y=hm;o.ust.position.y=y0+.12+hs+hm/2}
-  const top=y0+D.h;if(c.kapali){o.cap.position.set(0,top+.3,0);o.cap.rotation.set(0,0,0)}else{o.cap.position.set(D.r+.7,.3,D.r+.4);o.cap.rotation.set(Math.PI/2,0,0)}
-  o.hc.position.set(c.kapali?0:D.r+.7,c.kapali?top+.4:.5,c.kapali?0:D.r+.4)})}
+  const top=y0+D.h;if(c.kapali){o.cap.position.set(0,top+o.capH/2,0);o.cap.rotation.set(0,0,0)}else{o.cap.position.set(0,o.capH/2,o.onZ);o.cap.rotation.set(Math.PI,0,0)}
+  o.hc.position.set(0,c.kapali?top+.4:.6,c.kapali?0:o.onZ)})}
 /* pipetin bir kap üstündeki duruşu */
 function kdPoz(L){const c=kdCur(),o=c&&K.kd&&K.kd[c.id];if(!c||!o)return null;const D=o.D,y0=o.y0,ic=c.ic||{},hIn=D.h-.25,top=y0+D.h,liqTop=y0+.12+Math.min(hIn,c.v/D.kap*hIn*(c.tur==='sise'?1.3:1));
  let tb;if(L==='src')tb=S.imm==='deep'?Math.max(y0+.25,liqTop-2.2):S.imm==='sh'?Math.max(y0+.3,liqTop-.35):top+1.3;
