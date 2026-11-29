@@ -253,17 +253,40 @@ const box=$('#cv3');let R3=null;const K={kap:{},padM:[]};const HOT=[];
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
 function noiseTex(base,amt,n=512,speck=0){return canvasTex(n,n,(c,w,h)=>{c.fillStyle=base;c.fillRect(0,0,w,h);const d=c.getImageData(0,0,w,h);for(let i=0;i<d.data.length;i+=4){const v=(Math.random()-.5)*amt;d.data[i]+=v;d.data[i+1]+=v;d.data[i+2]+=v}c.putImageData(d,0,0);for(let i=0;i<speck;i++){c.fillStyle=`rgba(${Math.random()<.5?'60,70,75':'255,255,255'},${.15+Math.random()*.25})`;c.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}})}
 function hot(o,id){o.userData.hot=id;HOT.push(o);return o}
-/* kutu yüzü baskısı: başlık, 8 numaralı sütun (4 renk), arka yüzde talimat */
-function yuzTex(f){return canvasTex(700,900,(c,w,h)=>{c.fillStyle='#FFFFFF';c.fillRect(0,0,w,h);c.strokeStyle='#CFCAB8';c.lineWidth=6;c.strokeRect(3,3,w-6,h-6);
- c.fillStyle='#1D2327';c.font='700 40px "Source Sans 3",sans-serif';c.textAlign='center';c.fillText('Evrensel pH indikatör şeritleri',w/2,70);
- c.font='600 32px "Source Sans 3",sans-serif';c.fillStyle='#3E4A4F';c.fillText('pH 0–14 · boya akıtmaz · 100 test',w/2,114);
- c.font='700 30px "IBM Plex Mono",monospace';c.fillStyle='#0F5C70';c.fillText(f==='on'?'ÖN YÜZ · pH 0–7':'ARKA YÜZ · pH 7–14',w/2,166);
- const L=YUZ[f],cw=76,gx=(w-L.length*cw)/2;L.forEach((ph,i)=>{const x=gx+i*cw;c.fillStyle='#1D2327';c.font='700 34px "Source Sans 3",sans-serif';c.fillText(String(ph),x+cw/2,232);
-  SKALA[ph].forEach((col,j)=>{c.fillStyle=col;c.fillRect(x+8,252+j*74,cw-16,62)})});
- if(f==='arka'){c.font='600 26px "Source Sans 3",sans-serif';c.fillStyle='#3E4A4F';const ic=[['⤓','Daldır ~2 sn'],['⇢','Çıkar, sıyır'],['▦','Skalayla karşılaştır']];
-  ic.forEach((q,i)=>{const x=w/2+(i-1)*210;c.strokeStyle='#9AA4A9';c.lineWidth=3;c.strokeRect(x-90,620,180,150);c.font='700 54px sans-serif';c.fillStyle='#0F5C70';c.fillText(q[0],x,700);c.font='600 24px "Source Sans 3",sans-serif';c.fillStyle='#3E4A4F';c.fillText(q[1],x,750)})}
- else{c.font='600 26px "Source Sans 3",sans-serif';c.fillStyle='#3E4A4F';c.fillText('pH 7–14 skalası kutunun arka yüzündedir.',w/2,680)}
- c.font='500 22px "IBM Plex Mono",monospace';c.fillStyle='#8A969B';c.fillText('Lot 2611 · Son kullanma 2028-06',w/2,860)})}
+/* kutu yüzü baskısı (gerçek kutulardaki gibi, marka yok): üstte yazılar (arka yüzde 3 talimat çizimi), altta 8 numaralı sütun
+   (4 renk); ilk sütunun çevresinde şerit biçiminde çerçeve (şeridi buraya tutup karşılaştır) */
+function yuzTex(f){return canvasTex(700,820,(c,w,h)=>{c.fillStyle='#FFFFFF';c.fillRect(0,0,w,h);
+ const sol=(t,x,y,font,renk)=>{c.font=font;c.fillStyle=renk||'#1D2327';c.textAlign='left';c.fillText(t,x,y)};
+ if(f==='on'){c.fillStyle='#1D2327';c.fillRect(28,62,644,4);sol('pH-ST · 100 test',30,48,'600 28px "IBM Plex Mono",monospace','#3E4A4F');c.textAlign='right';c.font='700 30px "Source Sans 3",sans-serif';c.fillText('100 Tests',672,48);
+  sol('Evrensel pH indikatör şeritleri',30,112,'800 38px "Source Sans 3",sans-serif');
+  sol('pH-indicator strips (non-bleeding)',30,152,'600 27px "Source Sans 3",sans-serif');
+  sol('pH 0 – 14',30,212,'800 52px "Source Sans 3",sans-serif');
+  sol('Universal indicator',30,256,'800 34px "Source Sans 3",sans-serif');
+  sol('Boya akıtmaz · Ped boyaları örneğe geçmez',30,300,'600 25px "Source Sans 3",sans-serif','#3E4A4F');
+  sol('Şeridi en az 2 sn daldır, çıkar, skalayla karşılaştır.',30,336,'500 23px "Source Sans 3",sans-serif','#55646A')}
+ else{/* talimat: 1) en az 2 sn daldır 2) fazla sıvıyı silkele 3) skalayla karşılaştır */
+  c.strokeStyle='#1D2327';c.lineWidth=4;c.lineJoin='round';
+  sol('pH 0 – 14',30,52,'800 38px "Source Sans 3",sans-serif');c.textAlign='right';c.font='600 24px "Source Sans 3",sans-serif';c.fillText('Lot 2611 · SKT 2028-06',672,50);
+  const kx=[40,262,484];kx.forEach(x=>{c.strokeStyle='#9AA4A9';c.lineWidth=2;c.strokeRect(x,74,176,170)});
+  c.strokeStyle='#1D2327';c.lineWidth=4;
+  /* 1: beher içinde şerit, aşağı ok, "min. 2 s" */
+  c.beginPath();c.moveTo(60,120);c.lineTo(60,230);c.lineTo(150,230);c.lineTo(150,120);c.stroke();c.fillStyle='#CFE6F0';c.fillRect(62,170,86,58);
+  c.fillStyle='#fff';c.fillRect(92,96,18,118);c.strokeRect(92,96,18,118);c.fillStyle='#F4CB35';c.fillRect(94,186,14,26);
+  c.beginPath();c.moveTo(180,100);c.lineTo(180,200);c.moveTo(168,186);c.lineTo(180,204);c.lineTo(192,186);c.stroke();
+  c.save();c.translate(204,150);c.rotate(Math.PI/2);c.font='700 20px "Source Sans 3",sans-serif';c.fillStyle='#1D2327';c.textAlign='center';c.fillText('min. 2 s',0,0);c.restore();
+  /* 2: eğik şerit, iki yönlü oklar (silkele) */
+  c.save();c.translate(350,160);c.rotate(-Math.PI/4);c.fillStyle='#fff';c.fillRect(-12,-70,24,140);c.strokeRect(-12,-70,24,140);c.fillStyle='#F4CB35';c.fillRect(-10,40,20,28);c.restore();
+  [[290,120,262+40,92],[410,200,262+150,226]].forEach(([x1,y1,x2,y2],k)=>{c.beginPath();c.moveTo(k?380:320,k?190:130);c.lineTo(x1,y1);c.stroke()});
+  c.beginPath();c.moveTo(292,108);c.lineTo(286,124);c.lineTo(302,122);c.moveTo(414,212);c.lineTo(420,196);c.lineTo(404,198);c.stroke();
+  /* 3: şerit ile skala sütunu yan yana */
+  c.fillStyle='#fff';c.fillRect(520,92,22,136);c.strokeRect(520,92,22,136);['#F2B648','#EC9A4C','#86983C','#F4CB35'].forEach((col,j)=>{c.fillStyle=col;c.fillRect(523,148+j*19,16,15);c.fillRect(560+0,148+j*19,30,15);c.fillRect(600,148+j*19,30,15)});
+  sol('Kullanmadan önce kutuyu kuru ve kapalı tutun.',30,290,'600 24px "Source Sans 3",sans-serif','#3E4A4F');
+  sol('Yalnız sulu çözeltiler içindir.',30,324,'600 24px "Source Sans 3",sans-serif','#3E4A4F')}
+ /* skala: 8 sütun; ilk sütunun çevresinde şerit biçiminde çerçeve */
+ const L=YUZ[f],cw=82,gx=(w-L.length*cw)/2,y0=392;
+ L.forEach((ph,i)=>{const x=gx+i*cw;c.fillStyle='#1D2327';c.font='700 36px "Source Sans 3",sans-serif';c.textAlign='center';c.fillText(String(ph),x+cw/2,y0+40);
+  SKALA[ph].forEach((col,j)=>{c.fillStyle=col;c.fillRect(x+6,y0+64+j*88,cw-12,76)})});
+ c.strokeStyle='#5E686D';c.lineWidth=3;c.beginPath();const x0=gx+1,x1=gx+cw-1,yt=y0+4,yb=h-4;c.moveTo(x0,yb);c.lineTo(x0,yt+26);c.lineTo(x0+22,yt);c.lineTo(x1,yt);c.lineTo(x1,yb);c.stroke()})}
 function build(){const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  box.prepend(renderer.domElement);
  const scene=new THREE.Scene();scene.background=new THREE.Color('#9FB3BA');scene.fog=new THREE.Fog('#A9BBC1',120,300);const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
@@ -285,13 +308,14 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
  {const tile=canvasTex(512,256,(c,w,h)=>{c.fillStyle='#9DB3BB';c.fillRect(0,0,w,h);for(let y=0;y<4;y++)for(let x=0;x<8;x++){c.fillStyle=`hsl(192,${18+Math.random()*8}%,${70+Math.random()*5}%)`;c.fillRect(x*64+2,y*64+2,60,60)}});tile.wrapS=tile.wrapT=THREE.RepeatWrapping;tile.repeat.set(8,1);
   add(new THREE.PlaneGeometry(260,26),new THREE.MeshStandardMaterial({map:tile,roughness:.35}),12,13,-34.9,scene,false);
   const cab=new THREE.MeshStandardMaterial({color:'#5E8792',roughness:.55});for(let i=0;i<6;i++)add(new THREE.BoxGeometry(33,30,14),cab,-75+i*34,70,-28,scene,false)}
- /* ---- şerit kutusu: şeffaf, iki yüzü baskılı; üstten şerit uçları görünür ---- */
+ /* ---- şerit kutusu: ince, şeffaf; altta iki yüzü baskılı kart, üstte içindeki şeritler görünür (gerçek kutudaki gibi) ---- */
  {const g=new THREE.Group();g.position.set(-7,0,0);scene.add(g);K.kutu=g;
-  add(RB(7.4,9.6,3.4,.3),M.pp,0,4.8,0,g,false);
-  K.yuzOn=hot(add(new THREE.PlaneGeometry(7,8.9),new THREE.MeshStandardMaterial({map:yuzTex('on'),roughness:.6}),0,4.75,1.72,g,false),'yuz:on');
-  const b=add(new THREE.PlaneGeometry(7,8.9),new THREE.MeshStandardMaterial({map:yuzTex('arka'),roughness:.6}),0,4.75,-1.72,g,false);b.rotation.y=Math.PI;K.yuzArka=hot(b,'yuz:arka');
-  for(let i=0;i<9;i++){add(new THREE.BoxGeometry(.5,2.2,.06),M.strip,-2.6+i*.65,9.7+(i%3)*.25,(i%2?.4:-.4),g)}
-  hot(add(new THREE.BoxGeometry(7.6,11.4,3.8),new THREE.MeshBasicMaterial({visible:false}),0,5.6,0,g,false),'kutu')}
+  add(RB(6.8,10.6,1.2,.18),M.pp,0,5.3,0,g,false);
+  K.yuzOn=hot(add(new THREE.PlaneGeometry(6.4,7.5),new THREE.MeshStandardMaterial({map:yuzTex('on'),roughness:.6}),0,3.95,.62,g,false),'yuz:on');
+  const b=add(new THREE.PlaneGeometry(6.4,7.5),new THREE.MeshStandardMaterial({map:yuzTex('arka'),roughness:.6}),0,3.95,-.62,g,false);b.rotation.y=Math.PI;K.yuzArka=hot(b,'yuz:arka');
+  /* içerideki şeritler: sık dizili, bir kısmı biraz yukarıda */
+  for(let i=0;i<26;i++){const x=-2.9+i*.232;add(new THREE.BoxGeometry(.22,3.4,.03),M.strip,x,8.9+((i*7)%5)*.09,((i%3)-1)*.16,g,false)}
+  hot(add(new THREE.BoxGeometry(7,11,1.6),new THREE.MeshBasicMaterial({visible:false}),0,5.4,0,g,false),'kutu')}
  /* ---- beherler ---- */
  const KX=[1,7.5,14,20.5,27];K.kapX={};
  Object.keys(SIVI).forEach(id=>{const L=SIVI[id],g=new THREE.Group();scene.add(g);g.visible=false;
@@ -327,10 +351,10 @@ function camGoal(){const nar=box.clientWidth<600;const c=nar?new THREE.Vector3(5
  const asp=box.clientWidth/Math.max(1,box.clientHeight),v=THREE.MathUtils.degToRad(30)/2,hf=Math.atan(Math.tan(v)*asp);const d=rad/Math.sin(Math.min(v,hf));return {t:c,p:c.clone().add(camDir.clone().multiplyScalar(d))}}
 function fit(){if(!R3)return;const w=box.clientWidth,h=box.clientHeight;R3.renderer.setSize(w,h,false);R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix();const g=camGoal();R3.cam.position.copy(g.p);R3.ctl.target.copy(g.t);R3.ctl.update()}
 /* her kare */
-const cA=new THREE.Color(),cB=new THREE.Color();let faceA=0;/* kutunun o anki dönüş açısı (animasyon; durumda tutulmaz, geri al etkilemez) */
+const cA=new THREE.Color(),cB=new THREE.Color();let faceA=0,faceT=performance.now();/* kutunun o anki dönüş açısı (animasyon; durumda tutulmaz, geri al etkilemez) */
 function sync(t){
  /* kutu: bakan yüze döner */
- const hedef=S.face==='arka'?Math.PI:0;faceA+=(hedef-faceA)*.12;if(Math.abs(hedef-faceA)<.002)faceA=hedef;K.kutu.rotation.y=faceA;
+ const hedef=S.face==='arka'?Math.PI:0,now0=performance.now(),dt=Math.min(.5,(now0-faceT)/1000);faceT=now0;faceA+=(hedef-faceA)*(1-Math.exp(-dt*6));if(Math.abs(hedef-faceA)<.002)faceA=hedef;K.kutu.rotation.y=faceA;
  /* beherler: görevin çözeltileri sırayla */
  Object.keys(K.kap).forEach(id=>{const i=S.kap.indexOf(id),g=K.kap[id];g.visible=i>=0;if(i>=0)g.position.set(0+i*6,0,1)});
  /* şerit */

@@ -161,6 +161,9 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   ped okuma ipucu), pholc (hidrolize idrar pH 5; kutu ters başlar → doğru yüzü seçme adımı; MeOH/NH₃ denemesi), phuyg (A pH 2,
   B pH 7, C pH 11; halka sütunu göstermez, robot için `tests/dersler.js` COZUM). Çözeltiler `SIVI` (ileride SPE TL-04-S'de
   asitlendirme 5 → 3 → 2 için kullanılacak). Kendini Dene'de yok.
+  Kutu, kullanıcının gönderdiği gerçek kutu fotoğraflarına göre: ince şeffaf kutu, üst yarıda sık dizili şeritler, altta iki yüzü
+  baskılı kart (`yuzTex`: ön yüzde yazılar, arka yüzde 3 talimat çizimi; altta skala, ilk sütunda şerit biçiminde çerçeve).
+  Marka adı/logosu ve renkli marka bandı bilerek yok. Kutunun dönüşü süreye bağlı (`faceA`, durumda tutulmaz; geri al etkilenmez).
 - `modeller/*.glb`: lab turundaki (Örnek Hazırlama odası) cihaz modelleri; cihaz sayfalarından
   `node araclar/model_cikar.js [cihaz]` ile çıkarılır. Bir cihaz sayfasında 3B model değişirse bu aracı
   o cihaz için yeniden çalıştır ve lab turunu kontrol et.
