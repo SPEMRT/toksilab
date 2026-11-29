@@ -49,11 +49,25 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   Makale listesi, Yazdır). Son ders bitince tebrik penceresi bir kez (`KD.tebrik`; kaçırılırsa sonraki girişte). Ana sayfada
   Eğitimler ile Adli Vakalar arasında kart → cihaz seçimi (`KD.cihazlar`, adresle `index.html#kendini`): kilitli cihaz derse
   götürür, görevi olmayan "Yakında". İlerleme: localStorage `toksilab_kendini_dene_v1` (en iyi puan, tamamlandı, tebrik).
-  Şimdilik yalnız santrifüjde 3 görev: TL-01 atık su (15 mL tüp, 3.500 rpm, kovalı), TL-02 plazma protein çöktürme
-  (13.000 rpm, mikrotüp rotoru, 3 tüp 120°), TL-03 MTBE ile LLE (3.000 rpm, kovalı, gaz alma + kapağı yeniden sıkma); hız
-  makalelerde **rpm** (kullanıcı kararı). Yeni görev = `kendini_dene_veri.js`'e veri; yeni cihaz için o cihaz sayfasına
-  `window.KD_CIHAZ` = {kur, degerlenir, degerlendir, tup, kapakSik, kapakGevset, durum, kosuSay} değerlendiricisi gerekir
-  (santrifüjdeki örneğe bak). Kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince
+  Makaleler (`KD_VERI.makaleler`) santrifüj ve pipette ORTAK; görev `makale:'TL-01'` ile bağlanır, yöntem parçasındaki
+  `hl:'santrifuj'|'pipet'` o cihazın görevinde vurgulanan cümledir (aynı makale, farklı adım). Santrifüj görevleri: TL-01
+  atık su (15 mL tüp, 3.500 rpm, kovalı), TL-02 plazma protein çöktürme (13.000 rpm, mikrotüp rotoru, 3 tüp 120°), TL-03
+  MTBE ile LLE (3.000 rpm, kovalı, gaz alma + kapağı yeniden sıkma); hız makalelerde **rpm** (kullanıcı kararı). Pipet
+  görevleri: TL-01-P iç standart 50 µL (P200, ters, her tüpe yeni uç, çökeltiye değme), TL-02-P 200 µL plazma (P200, aynı
+  etiketli tüpe) + 600 µL ACN (P1000, ters), TL-03-P 500 µL plazma (P1000) + 100 µL NaOH (P200, ileri) + 2 × 1000 µL MTBE
+  (P1000, ters); sıra denetlenir, köprü (santrifüje geçiş) yok. Yeni görev = `kendini_dene_veri.js`'e veri; yeni cihaz için
+  o cihaz sayfasına `window.KD_CIHAZ` = {kur, degerlenir, degerlendir, tup, kapakSik, kapakGevset, durum, kosuSay,
+  bekleMetni?} değerlendiricisi gerekir (santrifüj ve pipetteki örneklere bak); cihaz kaydına `makaleOlcut`, `dersOlcut`,
+  `gorevMetni` yazılır.
+- Pipet Kendini Dene (`pipet_pilot.html`, `kdKur`…): tek kaynak/hedef yerine **raf** (`S.kap`: numune, hedef, reaktif
+  şişesi; 3B `kdSahne`/`kdCiz`, Kontroller'de kap düğmeleri `#kdRaf`). Pipet bir kabın üstüne gelince rolü uca göre:
+  uç boşsa ya da sıvı o kaptan çekildiyse `src`, başka kaptan sıvı varsa `dst`; `S.src` görevde kabı gösteren sayılmayan
+  erişimci (geri al kopyasına girmez). Kapaklar kapalı başlar (tıkla ya da paneldeki düğme). Aktarımlar `S.akt` (geri
+  alınabilir), hatalar `KDL.hata` (kalır): uçsuz sıvıya girme ve aralık dışı hacim (kritik), yanlış tüpe aktarma ve
+  örnekler arası aynı uç (kritik), reaktifte aynı uç (küçük), çökeltiye değme, uç atığın dışına (küçük), teknik bayrakları
+  (durak, hızlı bırakma, derin daldırma, uçucu çözücünün damlaması). Kullanıcı kararları: pipeti yatırma değerlendirilmez
+  (simülasyonda yok), reaktifte uç değiştirmeme küçük hata, uç atık dışına küçük hata. Görevde terazi göstergesi gizli.
+- Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince
   bütün makaleler birden açılır, "tamamlandı" = kritik hata yok (puan şartı yok), rapor yazdırılabilir, Geri al görevde
   çalışır ama yapılan hatalar rapordan silinmez, "tüpleri sarsmadan çıkarma" değerlendirilmez.
 - Santrifüj (`santrifuj_pilot.html`): sıcaklık ayarı (Kontroller'de "Sıcaklık" satırı; cihazda SELECT hız → süre → sıcaklık)
@@ -123,7 +137,7 @@ Testler `tests/` klasöründe; ayrıntı `tests/README.md`. İlk kullanımda bir
 | `lab_giris.html` veya `gaz_pilot.html` | `node tests/labtur.js` |
 | `cihaz_ders.js` ortak kısmı, `anamenu.js`, `egitim_cubugu.js` | `node tests/dersler.js` (hepsi, uzun sürer: arka planda çalıştır) |
 | Geri al (`geri_al.js`, ders dosyalarındaki geri al kısmı, bir sayfanın durumu) | `GERI=1 node tests/dersler.js <sayfa>` · HS-GC-MS: `node tests/hs_geri.js` |
-| Kendini Dene (`kendini_dene*.js`, santrifüjün görev/değerlendirme kısmı) | `node tests/kendini_dene.js` (3 görev, doğru + hatalı yol) |
+| Kendini Dene (`kendini_dene*.js`, santrifüj/pipetin görev kısmı) | `node tests/kendini_dene.js [TL-02-P …]` (6 görev, doğru + hatalı yol) |
 
 - Sonucu kullanıcıya bildir; başarısız test varsa nedenini incele (simülasyon hatası mı, test robotunun eksiği mi) ve açıkça söyle.
 - Yeni bir derste halkanın göstermediği, öğrencinin karar verdiği bir adım varsa robot takılabilir:

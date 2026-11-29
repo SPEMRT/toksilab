@@ -119,6 +119,7 @@ body.panel #side{transform:none}body.panel .mentor{left:294px;transform:none;wid
 .kpop{position:absolute;z-index:6;transform:translate(-50%,-50%);background:#16242A;border-radius:12px;padding:7px;display:grid;gap:5px;box-shadow:0 8px 20px rgba(0,0,0,.4);text-align:center}.kpop[hidden]{display:none}.kpop b{font-size:12px;color:#fff}.kpop div{display:flex;gap:6px;align-items:center}.kpop button{width:44px;height:40px;border:0;border-radius:9px;background:#2F7DE1;color:#fff;font-size:24px;font-weight:700}.kpop span{font:700 20px var(--f-mono);color:#fff;min-width:54px}
 @keyframes hwP{0%,100%{box-shadow:0 0 0 2px #E5484D}50%{box-shadow:0 0 0 4px #FF1F1F,0 0 16px rgba(255,40,40,.85)}}.hw{animation:hwP 1s infinite}
 @media (max-width:900px){.rot{display:none}.held{top:auto;bottom:calc(28vh + 20px)}}
+.kdRaf{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important}.kdRaf .bt{font-size:12px;padding:6px 4px}.kdRaf .bt.on{outline:2px solid #F2C230}
 </style>
 <style id="dersOnCss">/* rehberli ders / serbest kullanım düzeni sayfa açılır açılmaz uygulanır: eski pilot arayüzü bir an bile görünmez (cihaz_ders.js yüklenince kendi stiline devreder) */
 html.dersOn .mentor,html.dersOn #stepc,html.dersOn #tband,html.dersOn #side,html.dersOn #res,html.dersOn .rot,html.dersOn #mTasks,html.dersOn #mParts,html.dersOn #mUse,html.dersOn #mPanel,html.dersOn #mReset,html.dersOn #egCubuk,html.dersOn #mHome,html.dersOn #hLab{display:none!important}
@@ -229,6 +230,7 @@ function panel(){const p=P(),t=T(),use=S.mode==='use';
  const busy=!use;['#p1','#p2','#rS','#rF','#lT','#lS','#lD','#lW','#iS','#iD','#iO','#ej'].forEach(i=>$(i).disabled=busy);
  if(use){$('#iS').disabled=!(S.loc==='src'||S.loc==='dst')||!S.tip||!!S.imm;$('#iD').disabled=S.loc!=='src'||!S.tip||!!S.imm;$('#iO').disabled=!S.imm;$('#ej').disabled=!S.tip;$('#rS').disabled=$('#rF').disabled=S.depth<=0;$('#p1').disabled=S.depth>=1;$('#p2').disabled=S.depth>=1.2}
  ['#lT','#lS','#lD','#lW'].forEach((i,k)=>$(i).classList.toggle('on',use&&S.loc===['tips','src','dst','waste'][k]));
+ if(KDG)kdPanel();
  const st=steps();$('#steps').innerHTML=st.map((s,i)=>`<li class="${s.st}"><i>${s.st==='done'?'✓':i+1}</i>${s.t}</li>`).join('')}
 function steps(){if(S.task==='parts')return PARTS.map(p=>({t:p[1],st:S.seen[p[0]]?'done':'todo'})).map((x,i,a)=>{if(x.st!=='done'&&!a.slice(0,i).some(y=>y.st==='cur'))x.st='cur';return x});
  const t=T(),e=S.ev;if(t.liq==='dcm'){const L=[['Uygun pipeti seç',e.pip],['Hacmi 100 µL’ye ayarla',e.vol],['Uç tak',e.tip],['Havada 1. durağa bas',e.arm],['Daldır, yavaşça bırak',e.asp],['Ucu 2 kez ön ıslat (bas – bırak)',e.prewet],['Hızlıca hedefe: 1. sonra 2. durak',e.disp],['Ucu çıkar, pistonu bırak',e.fin],['Ucu atığa at (ejektör)',e.ejt]];let cur=false;return L.map(([t,d])=>{let st=d?'done':'todo';if(!d&&!cur){st='cur';cur=true}return {t,st}})}
@@ -237,24 +239,26 @@ function steps(){if(S.task==='parts')return PARTS.map(p=>({t:p[1],st:S.seen[p[0]
 /* ---------- hareketler ---------- */
 function tapLoc(loc){if(S.loc!==loc||loc==='rest'){go(loc);return}
  if(loc==='tips'){go(loc);return}if(loc==='waste'){if(S.tip)say('Ucu atmak için pipetteki <b>ejektör düğmesine</b> bas: pistonun yanındaki gri düğme ya da piston panelindeki <b>EJEKTÖR</b>.');return}
- if(loc==='src'||loc==='dst'){if(!S.tip){say('Önce uç tak: <b>uç kutusuna</b> dokun.');return}S.imm?withdraw():immerse('sh')}}
+ if(loc==='src'||loc==='dst'){if(!S.tip){if(KDG){const c=kdCur();if(c&&c.kapali){kn('Kapak kapalı.');return}kdHata('ucsuz',c?c.etiket:'');kn('Uç takılı değil! Pipetin konisi sıvıya değdi; pipet kontamine oldu.');return}say('Önce uç tak: <b>uç kutusuna</b> dokun.');return}S.imm?withdraw():immerse('sh')}}
 function go(loc){if(S.mode!=='use')return;if(S.imm){say('Önce <b>ucu sıvıdan çıkar</b>, sonra pipeti hareket ettir.');return}if(loc==='rest'&&S.tip){say('Uç takılıyken pipeti standa asma; uçtaki sıvı pistona kaçabilir. Önce ucu <b>atığa</b> at.');return}S.loc=loc;S.part=null;
  if(loc==='rest'){say(`<b>${S.pip}</b> pipetini standa dik astın ✓. Kullanılmayan pipet böyle durur; uçta kalan sıvı pistona akmaz.`);render();return}
- if(loc==='tips'){if(S.tip){say('Pipette zaten uç takılı. Önce eskisini <b>atığa</b> at.')}else{S.anim='attach';render();setTimeout(()=>{S.anim=null;S.tip={liq:0,kind:null,del:0,used:false};S.ev.tip=true;checkSetup();say(`Ucu koniye bastırarak taktın. ${S.pip} için ${P().cap === 'sarı'?'sarı':P().cap==='mavi'?'mavi':'şeffaf'} kutudaki uçları kullanırız. ${T().mode==='ters'?'Şimdi pistonu havada <b>basılı tut</b>: 2. durağa iner (ters pipetaj).':'Şimdi pistona havada <b>dokun</b>: 1. durağa iner.'}`);render()},600);return}}
+ if(loc==='tips'){if(S.tip){say('Pipette zaten uç takılı. Önce eskisini <b>atığa</b> at.')}else{S.anim='attach';render();setTimeout(()=>{S.anim=null;S.tip={liq:0,kind:null,del:0,used:false};kdUc(S.tip);S.ev.tip=true;checkSetup();say(`Ucu koniye bastırarak taktın. ${S.pip} için ${P().cap === 'sarı'?'sarı':P().cap==='mavi'?'mavi':'şeffaf'} kutudaki uçları kullanırız. ${T().mode==='ters'?'Şimdi pistonu havada <b>basılı tut</b>: 2. durağa iner (ters pipetaj).':'Şimdi pistona havada <b>dokun</b>: 1. durağa iner.'}`);render()},600);return}}
  else if(loc==='waste'&&S.tip)say('Atığın üstündesin. Ucu atmak için pipetin <b>ejektör düğmesine</b> bas.');
  else if(loc==='src'&&S.tip&&S.tip.used&&!S.usedTipWarn){S.usedTipWarn=true;say('<b>Dikkat:</b> bu uç kullanılmış. Kullanılmış uçla kaynağa girersen numuneyi kontamine edersin. Ucu at, yeni uç tak.')}
  render()}
-Object.defineProperty(window,'TUBE',{get(){return VOL.tube[S.task]||0},set(x){VOL.tube[S.task]=Math.max(0,x)}});
-function immerse(kind){if(!S.tip){say('Uç takmadan sıvıya girme!');return}if(S.loc!=='src'&&S.loc!=='dst')return;
- if(S.loc==='src'&&S.tip.used){S.flags.push('Kullanılmış uçla kaynağa girildi (kontaminasyon).');S.tip.used=false}
- if(S.loc==='src'&&!S.tip.liq&&S.src.v<S.vol*1.3){say(`<b>Kaynakta yeterli sıvı kalmadı</b> (${fmt(S.src.v)} µL). Uç sıvıya tam değmez ve hava çekersin. <b>Kaynağı yenile</b> düğmesiyle tüpü doldur.`);return}
- if(S.loc==='dst'&&S.tip.liq>0&&TUBE+S.tip.liq>1500){say('<b>Hedef tüp dolmak üzere</b> (1,5 mL). Gerçekte taşar. Önce <b>hedef tüpü boşalt</b>.');return}
- S.imm=kind;if(S.loc==='src'&&kind==='deep'){S.deepSrc=true;say('Ucu çok derine daldırdın. Ucun dışına sıvı yapışır ve hedefe fazladan gider. Doğrusu: yüzeyin <b>2–3 mm</b> altı.')}
+Object.defineProperty(window,'TUBE',{get(){if(KDG){const c=kdCur();return c?c.v:0}return VOL.tube[S.task]||0},set(x){if(KDG){const c=kdCur();if(c)c.v=Math.max(0,x);return}VOL.tube[S.task]=Math.max(0,x)}});
+function immerse(kind){if(!S.tip){if(KDG&&(S.loc==='src'||S.loc==='dst')){tapLoc(S.loc);return}say('Uç takmadan sıvıya girme!');return}if(S.loc!=='src'&&S.loc!=='dst')return;
+ if(KDG&&!kdDaldir(kind))return;
+ if(S.loc==='src'&&S.tip.used&&!KDG){S.flags.push('Kullanılmış uçla kaynağa girildi (kontaminasyon).');S.tip.used=false}
+ if(KDG&&kind==='deep'&&S.loc==='src'&&!(kdCur()||{}).cokelti&&S.flags.indexOf('Uç kaynakta çok derine daldırıldı.')<0)S.flags.push('Uç kaynakta çok derine daldırıldı.');
+ if(S.loc==='src'&&!S.tip.liq&&S.src.v<S.vol*1.3){kn('Kapta bu hacim için yeterli sıvı yok.');say(`<b>Kaynakta yeterli sıvı kalmadı</b> (${fmt(S.src.v)} µL). Uç sıvıya tam değmez ve hava çekersin. <b>Kaynağı yenile</b> düğmesiyle tüpü doldur.`);return}
+ if(S.loc==='dst'&&S.tip.liq>0&&TUBE+S.tip.liq>(KDG&&kdCur()?KTUR[kdCur().tur].kap:1500)){kn('Tüp dolu: bu kadar sıvı almaz.');say('<b>Hedef tüp dolmak üzere</b> (1,5 mL). Gerçekte taşar. Önce <b>hedef tüpü boşalt</b>.');return}
+ S.imm=kind;if(S.loc==='src'&&kind==='deep'&&!KDG){S.deepSrc=true;say('Ucu çok derine daldırdın. Ucun dışına sıvı yapışır ve hedefe fazladan gider. Doğrusu: yüzeyin <b>2–3 mm</b> altı.')}
  else if(S.loc==='src')say(S.depth>0?'Uç sıvıda. Şimdi pistona <b>tekrar dokun</b>: piston yavaşça bırakılır ve sıvı uca çekilir.':'<b>Dikkat:</b> pistona basmadan daldırdın. Şimdi basarsan numuneye hava üflersin. Ucu çıkar, havada bas, sonra daldır.');
  else say(S.tip.liq>0?`Ucu hedef tüpün iç duvarına değdirdin. Şimdi ${T().mode==='ters'?'<b>yalnız 1. durağa</b>':'<b>1. durağa</b>, ardından <b>2. durağa</b>'} bas.`:'Uçta sıvı yok.');
  render()}
 function withdraw(){if(!S.imm)return;S.imm=null;if(S.loc==='dst'&&S.tip&&S.tip.del>0&&S.depth>0)say('Ucu pistonu bırakmadan çıkardın, çok iyi. Şimdi pistona dokunarak bırak.');render()}
-function eject(){if(!S.tip)return;S.ej=1;render();setTimeout(()=>{S.ej=0;const ok=S.loc==='waste';S.tip=null;if(ok){S.ev.ejt=true;say(S.res?'Ucu ejektörle doğrudan atığa attın. Görev tamamlandı! Başka bir görev seçebilirsin.':'Ucu atığa attın.');finishIfDone()}else{S.flags.push('Uç atık kabının dışına atıldı.');if(ot())OT.disari++;say(`<b>Uç ${S.loc==='src'?'kaynak tüpe':S.loc==='dst'?'hedef tüpe':'tezgaha'} düştü!</b> Ucu her zaman atık kabının üstünde at.`)}render()},350)}
+function eject(){if(!S.tip)return;S.ej=1;render();setTimeout(()=>{S.ej=0;const ok=S.loc==='waste';S.tip=null;if(ok){S.ev.ejt=true;say(S.res?'Ucu ejektörle doğrudan atığa attın. Görev tamamlandı! Başka bir görev seçebilirsin.':'Ucu atığa attın.');finishIfDone()}else{if(KDG){const c=kdCur();kdHata('ucAtik',S.loc==='src'||S.loc==='dst'?(c?c.etiket+' kabına':''):'tezgâha');kn('Uç atık kabının dışına düştü.')}else S.flags.push('Uç atık kabının dışına atıldı.');if(ot())OT.disari++;say(`<b>Uç ${S.loc==='src'?'kaynak tüpe':S.loc==='dst'?'hedef tüpe':'tezgaha'} düştü!</b> Ucu her zaman atık kabının üstünde at.`)}render()},350)}
 /* ---------- piston ---------- */
 function setDepth(d,fast){const prev=S.depth;d=Math.max(0,Math.min(1.2,d));if(Math.abs(d-prev)<.001)return;S.depth=d;
  if(d>prev){if(!S.press){S.press={max:d,imm:S.imm,loc:S.loc};if(S.loc==='src'&&S.imm&&S.tip&&!S.tip.liq){S.flags.push('Uç numunedeyken pistona basıldı: numuneye hava üflendi.');say('<b>Hata:</b> uç numunedeyken pistona bastın; numuneye hava kabarcığı üfledin. Pistona daldırmadan <b>önce</b> basılır.')}}
@@ -270,15 +274,16 @@ function release(ctx,fast){const t=S.tip;if(!t)return;const Sv=S.vol;
  if(S.loc==='src'&&S.imm){if(t.liq>0)return;const a=ctx.max;let A=a>=1.15?Sv*1.2:a>=.95?Sv:Sv*a;if(a<.95)S.flags.push('Pistona 1. durağa kadar basılmadı: eksik çekildi.');
   if(fast){A*=.95;t.bub=true;S.flags.push('Piston hızlı bırakıldı: uçta hava kabarcığı, eksik hacim.')}
   S.dst=0;S.res=null;$('#res').innerHTML='';t.del=0;t.film=false;t.air=0;t.drip=false;
-  t.liq=A;t.kind=S.src.liq;t.arm=a;t.out=!!S.deepSrc;S.src.v-=A;S.ev.asp=!fast&&a>=.95;
-  if(!fast&&S.src.liq==='dcm'){say((t.pw||0)>=2?'DCM çekildi; uç ön ıslatıldığı için damlatmaz. Yine de oyalanma: ucu çıkar ve <b>hedef tüpe</b> geç.':'DCM çekildi. <b>Dikkat:</b> organik çözücüler uçucudur; uç havada beklerse çözücü damlar. Ya hızlı ol ya da önce ucu <b>2 kez ön ıslat</b>: daldırılmışken pistona dokun (kaynağa ver), sonra tekrar dokun (çek).');return}
+  t.liq=A;t.kind=S.src.liq;t.arm=a;t.out=!!S.deepSrc;S.src.v-=A;S.ev.asp=!fast&&a>=.95;if(KDG)kdCekti(t);
+  if(!fast&&!KDG&&S.src.liq==='dcm'){say((t.pw||0)>=2?'DCM çekildi; uç ön ıslatıldığı için damlatmaz. Yine de oyalanma: ucu çıkar ve <b>hedef tüpe</b> geç.':'DCM çekildi. <b>Dikkat:</b> organik çözücüler uçucudur; uç havada beklerse çözücü damlar. Ya hızlı ol ya da önce ucu <b>2 kez ön ıslat</b>: daldırılmışken pistona dokun (kaynağa ver), sonra tekrar dokun (çek).');return}
   say(fast?'<b>Hızlı bıraktın!</b> Sıvı uca sıçradı, içeride hava kabarcığı var ve hacim eksik. Pistonu her zaman yavaş bırak.':`Sıvı uca çekildi${a>=1.15?' (ters pipetajda ayarlanandan biraz fazla çekilir, bu normal)':''}. Kaynak tüpe tekrar dokunarak <b>ucu çıkar</b>, sonra <b>hedef tüpe</b> dokun.`);return}
  if(S.loc==='dst'&&S.imm&&t.del>0){const back=t.del*.3;t.del-=back;S.dst-=back;TUBE-=back;t.liq+=back;S.flags.push('Piston uç sıvıdayken bırakıldı: sıvının bir kısmı geri çekildi.');say('<b>Hata:</b> pistonu uç hâlâ sıvıdayken bıraktın; sıvının bir kısmı uca geri çekildi. Önce ucu çıkar, sonra bırak.');return}
- if(S.loc==='dst'&&!S.imm&&t.del>0){S.ev.fin=true;evaluate();return}}
+ if(S.loc==='dst'&&!S.imm&&t.del>0){S.ev.fin=true;if(KDG){kdAktar();return}evaluate();return}}
 function dispense(){const t=S.tip,m=S.press.max,Sv=S.vol,blood=t.kind==='kan',rev=t.arm>=1.15;const L0=t.liq+t.del;let tgt;
  if(m<.95)tgt=Math.min(L0,Sv*m);else if(m<1.15)tgt=rev?Math.min(L0,Sv):L0*(blood?.92:.97);else tgt=L0*(blood?.96:1);
  if(!S.imm)tgt*=.98;if(tgt>t.del){const add=tgt-t.del;t.del=tgt;t.liq=Math.max(0,L0-tgt);S.dst+=add+(t.out?Sv*.02:0);TUBE+=add+(t.out?Sv*.02:0);t.out=false;
   if(blood&&!rev&&m>=.95)t.film=true;t.bub=false;S.ev.disp=true;
+  if(KDG&&rev&&m>=1.15&&S.flags.indexOf('Ters pipetajda 2. durağa basıldı: fazladan çekilen sıvı da verildi.')<0)S.flags.push('Ters pipetajda 2. durağa basıldı: fazladan çekilen sıvı da verildi.');
   if(m>=1.15&&prevSayKey!=='bo'){prevSayKey='bo';say(rev?'<b>Dikkat:</b> ters pipetajda 2. durağa basmazsın; fazladan çekilen sıvı da hedefe gitti.':'2. durağa bastın; uçta kalan son damla da üflendi. Şimdi pistonu basılı tutarak hedef tüpe tekrar dokun ve <b>ucu çıkar</b>.')}
   else if(m>=.95&&m<1.15&&prevSayKey!=='fs'){prevSayKey='fs';say(rev?'1. durağa bastın; ayarlanan hacim tam olarak verildi, fazlası uçta kaldı. Pistonu basılı tutarak hedef tüpe tekrar dokun ve <b>ucu çıkar</b>.':blood?'1. durağa bastın. Uç duvarında ince bir <b>kan filmi</b> kaldığını görüyor musun? Şimdi pistonu <b>basılı tut</b>: 2. durak.':'1. durağa bastın. Şimdi pistonu <b>basılı tut</b> (2. durak) ve son damlayı üfle.')}}}
 let prevSayKey='';
@@ -355,9 +360,146 @@ function pressStart(e,ppu){if(S.mode!=='use')return;e.preventDefault();e.stopPro
  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
 let drag=null;
 function svgY(e){const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(sv.getScreenCTM().inverse()).y}
-setInterval(()=>{const t=S&&S.tip;if(!t||t.kind!=='dcm'||!(t.liq>0)||S.imm||S.mode!=='use')return;t.air=(t.air||0)+.25;const onset=(t.pw||0)>=2?14:3;
- if(t.air<onset)return;const loss=Math.min(t.liq,S.vol*.035*.25);t.liq-=loss;{const x=LOCX[S.loc]||0;const sp=S.spills.find(o=>Math.abs(o.x-x)<20);if(sp)sp.v+=loss;else S.spills.push({x,v:loss})}if(!t.drip){t.drip=true;t.dripped=true;say('<b>Uçtan damlıyor!</b> DCM uçucu ve yüzey gerilimi düşük; uçtaki hava ısınıp genleşir ve çözücüyü dışarı iter. Hızlı çalış ya da ucu ön ıslat.')}render()},250);
+setInterval(()=>{const t=S&&S.tip;if(!t||!(t.kind==='dcm'||(KDG&&UCUCU(t.kind)))||!(t.liq>0)||S.imm||S.mode!=='use')return;t.air=(t.air||0)+.25;const onset=(t.pw||0)>=2?14:3;
+ if(t.air<onset)return;const loss=Math.min(t.liq,S.vol*.035*.25);t.liq-=loss;{const x=KDG&&kdCur()?kdCur().x:LOCX[S.loc]||0;const sp=S.spills.find(o=>Math.abs(o.x-x)<20);if(sp)sp.v+=loss;else S.spills.push({x,v:loss})}if(!t.drip){t.drip=true;t.dripped=true;say('<b>Uçtan damlıyor!</b> DCM uçucu ve yüzey gerilimi düşük; uçtaki hava ısınıp genleşir ve çözücüyü dışarı iter. Hızlı çalış ya da ucu ön ıslat.')}render()},250);
 let relT=null;function slowRelease(){clearInterval(relT);relT=setInterval(()=>{const d=S.depth-.06;if(d<=0){clearInterval(relT);setDepth(0,false)}else setDepth(d,false)},40)}
+/* ===== Kendini Dene (kendini_dene.js + kendini_dene_veri.js): pipet görevi =====
+   Tezgâhta tek kaynak/tek hedef yerine bir raf: numune tüpleri, hedef tüpler ve reaktif şişeleri (S.kap, soldan sağa).
+   Pipet bir kabın üstüne gidince kabın rolü uçtaki duruma göre belirlenir: uç boşsa ya da sıvı o kaptan çekildiyse
+   'src' (çekme, ön ıslatma), uçta başka kaptan sıvı varsa 'dst' (boşaltma). Görevde ipucu yoktur; cihazın/tezgâhın yalın
+   geri bildirimi (kn) panelde kısa süre görünür. Aktarımlar S.akt'ta (geri alınabilir: tüplerin içeriği), hatalar KDL'de
+   (geri alınsa da raporda kalır). */
+let KDG=null,KDL=null;
+const kn=t=>{if(KDL)KDL.not={t,z:Date.now()}};
+const KTUR={tup15:{r:.72,h:7.4,y0:0,kap:15000,cap:'#2F7DE1',kon:true,ad:'15 mL konik tüp'},tup5:{r:.6,h:5.4,y0:0,kap:5000,cap:'#9B7BD4',ad:'plazma tüpü'},
+ epp:{r:.46,h:2.8,y0:1.3,kap:1500,cap:'#EDE7D6',kon:true,ad:'1,5 mL mikrotüp'},vidali:{r:.66,h:5.6,y0:0,kap:6000,cap:'#C2312B',ad:'vidalı kapaklı tüp'},sise:{r:1.15,h:6.2,y0:0,kap:25000,cap:'#33424A',ad:'reaktif şişesi'}};
+Object.assign(LIQ,{atiksu:{n:'Atık su süpernatantı',c:'#D8C79A'},ismix:{n:'İç standart karışımı (metanolde)',c:'#E6F1F6'},plazma:{n:'Plazma',c:'#E9C46A'},
+ acn:{n:'Asetonitril (ACN + IS)',c:'#EEF5F8'},naoh:{n:'0,1 M NaOH',c:'#D6ECF5'},mtbe:{n:'MTBE',c:'#F3F8FA'}});
+const UCUCU=k=>k==='dcm'||k==='acn'||k==='mtbe'||k==='ismix';
+const kdCur=()=>KDG&&S.cur?S.kap.find(c=>c.id===S.cur):null;
+const kdKap=id=>S.kap.find(c=>c.id===id);
+function kdKur(g){KDG=null;KDL={t0:Date.now(),hata:[],not:null};
+ reset('su');S.mode='use';S.task='su';S.pip='P1000';S.vol=1000;S.loc='ready';S.cur=null;S.akt=[];S.ucNo=0;
+ /* S.src: pipetin altındaki kap (sayılmayan erişimci: geri al kopyasına girmez, kabın kendisini gösterir) */
+ Object.defineProperty(S,'src',{get:()=>kdCur(),set:()=>{},enumerable:false,configurable:true});
+ const L=g.baslangic.kaplar,n=L.length,X0=-.6,X1=17.8;
+ S.kap=L.map((c,i)=>({id:c.id,etiket:c.etiket,kisa:c.kisa||c.etiket,tur:c.tur,liq:c.liq,v:c.v,rol:c.rol,numune:c.numune||null,cokelti:!!c.cokelti,buz:!!c.buz,kapali:true,ic:c.liq&&c.v?{[c.liq]:c.v}:{},x:n>1?X0+i*(X1-X0)/(n-1):8}));
+ KDG=g;window.__kdOlay=null;render()}
+/* hata kaydı (geri alınsa da kalır); aynı türden hata bir kez yazılır, ayrıntılar birikir */
+function kdHata(id,ayr){if(!KDL)return;let h=KDL.hata.find(x=>x.id===id);if(!h){h={id,ayr:[]};KDL.hata.push(h)}if(ayr&&h.ayr.indexOf(ayr)<0)h.ayr.push(ayr)}
+function kdGit(id){if(S.mode!=='use')return;if(S.imm){kn('Önce ucu sıvıdan çıkar.');return}const c=kdKap(id);if(!c)return;S.cur=id;
+ const t=S.tip;S.loc=(!t||!(t.liq>0)||t.from===id)?'src':'dst';S.part=null;render()}
+function kdTik(id){if(S.cur!==id||(S.loc!=='src'&&S.loc!=='dst')){kdGit(id);return}tapLoc(S.loc)}
+function kdKapak(id){const c=kdKap(id);if(!c||S.mode!=='use')return;if(S.imm&&S.cur===id){kn('Uç tüpün içindeyken kapak kapatılamaz.');return}c.kapali=!c.kapali;render()}
+/* uç takılınca: numara, değdiği kaplar, sıvının geldiği kap */
+function kdUc(t){if(!KDG||!t)return;S.ucNo=(S.ucNo||0)+1;Object.assign(t,{no:S.ucNo,temas:[],from:null,numune:null,reaktifTemas:false})}
+/* daldırma öncesi denetim: kapak, çapraz kontaminasyon, çökelti */
+function kdDaldir(kind){const c=kdCur(),t=S.tip;if(!c||!t)return true;
+ if(c.kapali){kn('Kapak kapalı: önce kapağı aç.');return false}
+ const nlar=t.temas.map(id=>kdKap(id)).filter(x=>x&&x.numune).map(x=>x.numune);
+ if(t.numune&&c.numune&&c.numune!==t.numune){kdHata('ucNumune',t.numune+' örneği alınan uç '+c.etiket+' kabına girdi');kn('Bu uç başka bir örneğe değdi!')}
+ else if(!t.numune&&c.numune&&nlar.some(x=>x!==c.numune))kdHata('ucReaktif','aynı uçla '+[...new Set(nlar.concat(c.numune))].join(', ')+' tüplerine girildi');
+ if(c.rol==='reaktif'&&nlar.length){kdHata('ucReaktif','tüplere değmiş uçla '+c.kisa+' şişesine girildi (reaktif kontaminasyonu)');}
+ if(c.cokelti&&kind==='deep'){kdHata('cokelti',c.etiket);kn('Uç tüpün dibindeki çökeltiye değdi.')}
+ if(t.temas.indexOf(c.id)<0)t.temas.push(c.id);return true}
+/* sıvı uca çekilince */
+function kdCekti(t){const c=kdCur();if(!c||!t)return;t.from=c.id;if(c.numune&&!t.numune)t.numune=c.numune;t.pip=S.pip;t.set=S.vol;t.mode=t.arm>=1.15?'ters':'ileri'}
+/* hedefte boşaltıp ucu çıkarıp pistonu bırakınca bir aktarım tamamlanır */
+function kdAktar(){const t=S.tip,c=kdCur();if(!t||!c||!(t.del>0))return;const f=kdKap(t.from);
+ const B=KDG.hedef.bilesen,b=f?B.find(x=>x.kaynak===(f.rol==='numune'?'es':f.id)):null;
+ if(f&&f.numune&&c.numune!==f.numune){kdHata('dogruTup',f.etiket+' örneği '+c.etiket+' '+(c.rol==='hedef'?'tüpüne':'kabına')+' aktarıldı');kn('Numune karışması: '+f.etiket+' → '+c.etiket+'!')}
+ if(t.dripped&&S.flags.indexOf('Uçucu çözücü uçtan damladı: hacim kaybı (ön ıslatma yapılmadı ya da yavaş çalışıldı).')<0)S.flags.push('Uçucu çözücü uçtan damladı: hacim kaybı (ön ıslatma yapılmadı ya da yavaş çalışıldı).');t.dripped=false;
+ S.akt.push({to:c.id,bil:b?b.id:'diger',pip:t.pip||S.pip,set:t.set||S.vol,mode:t.mode||'ileri',del:Math.round(t.del*10)/10,no:t.no,flags:S.flags.slice()});S.flags=[];
+ const k=b?b.id:(f?f.liq:'diger');c.ic[k]=(c.ic[k]||0)+t.del;if(!c.liq)c.liq=f?f.liq:null;t.del=0;t.used=true;render()}
+function kdDegerlenir(){return !!KDG&&S.akt&&S.akt.length>0}
+function kdDegerlendir(){if(!kdDegerlenir())return null;const g=KDG,H=g.hedef,T=H.tupler,B=H.bilesen,A=S.akt,hata=id=>KDL.hata.find(x=>x.id===id);
+ const ad=id=>{const c=kdKap(id);return c?c.etiket:id},esit=(a,b)=>Math.abs(a-b)<1e-6,OK={},AY={};
+ B.forEach(b=>{const e=A.filter(a=>a.bil===b.id),yan=[];T.forEach(d=>{const s=e.filter(a=>a.to===d).reduce((x,a)=>x+a.set,0);if(s>0&&!esit(s,b.hacim))yan.push(ad(d)+': '+fmt(s)+' µL')});
+  OK['hacim:'+b.id]=e.length>0&&!yan.length;AY['hacim:'+b.id]=yan.length?yan.join(' · '):e.length?'':'hiç eklenmedi';
+  const pipler=[...new Set(e.map(a=>a.pip))];OK['pipet:'+b.id]=e.length>0&&pipler.every(p=>p===b.pip);AY['pipet:'+b.id]=pipler.length?'Kullanılan: '+pipler.join(', '):'';
+  const ters=e.filter(a=>a.mode==='ters').length,ileri=e.length-ters;
+  if(b.teknik==='ters'){OK['teknik:'+b.id]=e.length>0&&!ileri;AY['teknik:'+b.id]=ileri?ileri+' aktarım ileri pipetajla':''}
+  else if(b.teknik==='ileri'){OK['teknik:'+b.id]=true;AY['teknik:'+b.id]=ters?'Ters pipetaj hata sayılmaz; sulu çözeltide ileri pipetaj yeterlidir.':''}});
+ const eks=[];T.forEach(d=>{const yok=B.filter(b=>!A.some(a=>a.to===d&&a.bil===b.id)).map(b=>b.ad);if(yok.length)eks.push(ad(d)+': '+yok.join(', ')+' yok')});
+ OK.eksiksiz=!eks.length;AY.eksiksiz=eks.join(' · ');
+ const sYan=[];T.forEach(d=>{const ilk=[];A.filter(a=>a.to===d).forEach(a=>{if(ilk.indexOf(a.bil)<0)ilk.push(a.bil)});const beklenen=H.sira.filter(x=>ilk.indexOf(x)>=0);if(ilk.filter(x=>H.sira.indexOf(x)>=0).join()!==beklenen.join())sYan.push(ad(d))});
+ OK.sira=!sYan.length;AY.sira=sYan.length?'Sırası farklı: '+sYan.join(', '):'';
+ ['dogruTup','ucNumune','ucReaktif','cokelti','ucAtik'].forEach(id=>{const h=hata(id);OK[id]=!h;AY[id]=h?h.ayr.join(' · '):''});
+ const acik=T.filter(d=>{const c=kdKap(d);return c&&!c.kapali});OK.kapak=!acik.length;AY.kapak=acik.length?'Açık: '+acik.map(ad).join(', '):'';
+ const fl=[...new Set(A.reduce((x,a)=>x.concat(a.flags),[]))];OK.teknikGenel=!fl.length;AY.teknikGenel=fl.join(' · ');
+ const satir=g.kontroller.map(c=>({id:c.id,kaynak:c.kaynak,tur:c.tur,ok:!!OK[c.id],metin:OK[c.id]?c.iyi:c.kotu,ayrinti:AY[c.id]||'',ders:c.ders}));
+ if(hata('ucsuz'))satir.push({id:'ucsuz',kaynak:'ders',tur:'kritik',ok:false,metin:'Uç takılmadan sıvıya girildi! Pipet kontamine oldu.',ayrinti:hata('ucsuz').ayr.join(' · '),ders:'piptani'});
+ if(hata('aralik'))satir.push({id:'aralik',kaynak:'ders',tur:'kritik',ok:false,metin:'Hacim halkası pipetin aralığı dışına zorlandı. Pipet zarar görebilir.',ayrinti:hata('aralik').ayr.join(' · '),ders:'pipstok'});
+ const say=s=>({ok:satir.filter(x=>x.kaynak===s&&x.ok).length,top:satir.filter(x=>x.kaynak===s).length}),kritik=satir.some(x=>!x.ok&&x.tur==='kritik');
+ const KISA={eksiksiz:'bazı tüpleri eksik bıraktın',sira:'ekleme sırasını değiştirdin',dogruTup:'bir örneği yanlış tüpe aktardın',ucNumune:'örnekler arasında uç değiştirmedin',ucReaktif:'reaktif eklerken uç değiştirmedin',
+  cokelti:'ucu çökeltiye değdirdin',kapak:'kapakları açık bıraktın',ucAtik:'ucu atık kabının dışına attın',teknikGenel:'pipetleme tekniğinde hata yaptın',ucsuz:'uç takmadan sıvıya girdin',aralik:'pipetin aralığını zorladın'};
+ const kisa=x=>KISA[x.id]||(x.id.indexOf('hacim:')===0?'hacmi makaledeki gibi ayarlamadın':x.id.indexOf('pipet:')===0?'uygun pipeti seçmedin':x.id.indexOf('teknik:')===0?'uçucu çözücüde ters pipetaj yapmadın':'');
+ const SONUC={dogruTup:'Adli toksikolojide numune karışması en ciddi hatalardan biridir: sonuç yanlış kişiye ait olur ve analiz geçersiz sayılır.',ucNumune:'Gerçekte örnekler birbirine karışır; sonuçlar güvenilmez olur.',ucsuz:'Gerçekte pipetin içi kirlenir; temizlenip kalibre edilmeden kullanılamaz.',aralik:'Gerçekte pipetin mekanizması bozulur ve kalibrasyonu kayar.',eksiksiz:'Eksik hazırlanan örnek ölçülemez.'};
+ const m=say('makale'),d=say('ders'),yan=satir.filter(x=>!x.ok),dy=yan.filter(x=>x.kaynak==='ders'),my=yan.filter(x=>x.kaynak==='makale');
+ let oz=m.ok===m.top?'Makaledeki protokole tam uyum sağladın ('+m.ok+'/'+m.top+').':'Makaledeki adımların '+(m.top-m.ok)+' tanesine uymadın ('+m.ok+'/'+m.top+').';
+ if(!yan.length)oz+=' Pipetleme tekniğin ve laboratuvar uygulamaların da eksiksizdi. Tebrikler, bir araştırmacı gibi çalıştın!';
+ else{const ilk=(kritik?yan.filter(x=>x.tur==='kritik'):dy.length?dy:my)[0];oz+=(m.ok===m.top?' Ancak ':' Ayrıca ')+[...new Set((dy.length?dy:my).map(kisa).filter(Boolean))].join(', ')+'.'+(SONUC[ilk.id]?' '+SONUC[ilk.id]:'');
+  if(kritik)oz+=' Kritik hata olduğu için görev tamamlanmış sayılmadı; düzeltip tekrar dene.'}
+ /* sonuç görüntüsü: hedef tüpler, içerikleri katman katman, kapakları */
+ const CL={is:'#E6F1F6',plazma:'#E9C46A',acn:'#EEF5F8',naoh:'#D6ECF5',mtbe:'#F3F8FA',diger:'#C9D3D6'};
+ const svg=`<svg viewBox="0 0 ${Math.max(170,T.length*42+10)} 150" role="img" aria-label="Hedef tüpler">${T.map((id,i)=>{const c=kdKap(id),x=10+i*42,ic=c.ic||{};const V=Object.values(ic).reduce((a,b)=>a+b,0),kp=KTUR[c.tur].kap;
+  const H=104,y0=22;let h='',y=y0+H;const cok=c.cokelti?`<rect x="${x+2}" y="${y0+H-8}" width="20" height="8" rx="4" fill="#4A3320"/>`:'';
+  const sulu=Object.entries(ic).filter(([k])=>k!=='mtbe'),mt=ic.mtbe||0,sv=sulu.reduce((a,[,v])=>a+v,0),sc=sulu.length>1&&ic.plazma&&ic.acn?'#F1EEE6':sulu.length>1?'#E8CF84':(sulu[0]?(CL[sulu[0][0]]||LIQ[sulu[0][0]]&&LIQ[sulu[0][0]].c||'#ccc'):'#ccc');
+  const hs=Math.min(H-4,sv/kp*H*(c.tur==='tup15'?1:1.6)),hm=Math.min(H-4-hs,mt/kp*H*1.6);
+  if(hs>0){y-=hs;h+=`<rect x="${x+2}" y="${y}" width="20" height="${hs}" fill="${sc}" opacity=".95"/>`}if(hm>0){y-=hm;h+=`<rect x="${x+2}" y="${y}" width="20" height="${hm}" fill="#F7FBFC" opacity=".9" stroke="#C9D6DA" stroke-width=".5"/>`}
+  const cap=c.kapali?`<rect x="${x-1}" y="${y0-12}" width="26" height="12" rx="3" fill="${KTUR[c.tur].cap}"/>`:`<rect x="${x+26}" y="${y0+H-6}" width="12" height="6" rx="2" fill="${KTUR[c.tur].cap}"/><text x="${x+12}" y="${y0-3}" text-anchor="middle" font-size="9" fill="#C62828">açık</text>`;
+  return `<g><rect x="${x}" y="${y0}" width="24" height="${H}" rx="9" fill="rgba(255,255,255,.4)" stroke="#AEB9BE"/>${cok}${h}${cap}<text x="${x+12}" y="${y0+H+14}" text-anchor="middle" font-size="10" font-weight="700" fill="#1D2327">${c.etiket}</text>${ic.is?`<text x="${x+12}" y="${y0+H-14}" text-anchor="middle" font-size="9" font-weight="700" fill="#1F7A3A">IS ✓</text>`:''}</g>`}).join('')}</svg>`;
+ const hazir=T.filter(d=>B.every(b=>A.some(a=>a.to===d&&a.bil===b.id))).length;
+ const gor=hazir+' / '+T.length+' tüp eksiksiz hazırlandı'+(acik.length?'; '+acik.length+' tüpün kapağı açık.':'; kapaklar kapalı.')+(g.id==='TL-02-P'&&hazir?' Plazma ile asetonitril karışınca proteinler çökmeye başlar: tüpler beyaz bulanık.':g.id==='TL-03-P'&&hazir?' İki faz: altta plazma + NaOH, üstte MTBE (henüz vortekslenmedi).':'');
+ return {gorev:g.id,makale:m,ders:d,kritik,satir,ozet:oz,svg,gorunum:gor,sure:Math.round((Date.now()-KDL.t0)/60000)}}
+/* görev panelinde: pipetin altındaki kap ve kapak düğmesi */
+function kdTup(){const c=kdCur();return c?{id:c.id,n:(c.rol==='reaktif'?'Şişe ':c.rol==='hedef'?'Tüp ':'Numune ')+c.etiket,info:fmt(c.v)+' µL · '+KTUR[c.tur].ad,cap:c.kapali,baslik:'Pipetin altındaki kap',etiket:['🔒 Kapağı kapat','🔓 Kapağı aç']}:null}
+window.KD_CIHAZ={kur:kdKur,degerlenir:kdDegerlenir,degerlendir:kdDegerlendir,tup:kdTup,kapakSik:id=>{const c=kdKap(id);if(c&&!c.kapali)kdKapak(id)},kapakGevset:id=>{const c=kdKap(id);if(c&&c.kapali)kdKapak(id)},
+ bekleMetni:'Önce pipetleme işlemini yapın',
+ durum:()=>{if(!KDL)return '';const n=S.akt?S.akt.length:0,nt=KDL.not&&Date.now()-KDL.not.z<7000?`<br><b style="color:#FFC9A8">⚠ ${KDL.not.t}</b>`:'';return (n?`<b>${n}</b> aktarım kaydedildi.`:'Henüz aktarım yok.')+nt},
+ kosuSay:()=>S.akt?S.akt.length:0,git:kdGit,kapak:kdKapak};
+/* Kontroller panelinde: kaynak/hedef düğmeleri yerine raftaki kapların düğmeleri */
+function kdPanel(){if(!S.kap)return;{const lr=document.querySelector('.lread');if(lr)lr.style.display='none'}['#lS','#lD','#refill','#empty'].forEach(i=>{const e=$(i);if(e)e.style.display='none'});const tb=$('#refill');if(tb&&tb.parentElement){tb.parentElement.style.display='none';const sb=tb.parentElement.previousElementSibling;if(sb&&sb.classList.contains('sub'))sb.style.display='none'}
+ let r=$('#kdRaf');if(!r){const at=$('#lT').parentElement;r=document.createElement('div');r.id='kdRaf';r.className='acts kdRaf';at.parentElement.insertBefore(r,at.nextSibling);
+  r.innerHTML=S.kap.map(c=>`<button class="bt" data-kap="${c.id}" title="${c.etiket}">${c.rol==='reaktif'?'🧴 '+c.kisa:(c.rol==='hedef'?'Tüp ':'Numune ')+c.etiket}</button>`).join('');
+  r.querySelectorAll('[data-kap]').forEach(b=>b.onclick=()=>kdGit(b.dataset.kap))}
+ r.querySelectorAll('[data-kap]').forEach(b=>{b.classList.toggle('on',S.cur===b.dataset.kap&&(S.loc==='src'||S.loc==='dst'));b.disabled=S.mode!=='use'});
+ const ust=S.loc==='src'||S.loc==='dst';$('#iS').disabled=!ust||!!S.imm;$('#iD').disabled=!ust||!S.tip||!!S.imm}
+/* ---------- raf: 3B ---------- */
+function kdSahne(){if(!R3||!KDG||K.kd)return;K.kd={};const sc=R3.scene,RB=(w,h,d,r)=>new RoundedBoxGeometry(w,h,d,4,r);
+ [K.srcG,K.dstG,K.labSrc,K.labDst,K.srcCap].forEach(o=>{if(o)o.visible=false});
+ const etk=(txt,w)=>canvasTex(256,64,(c,W,H)=>{c.fillStyle='#FFFFFF';c.beginPath();c.roundRect(2,2,W-4,H-4,10);c.fill();c.strokeStyle='#24333B';c.lineWidth=3;c.stroke();c.fillStyle='#14222A';let fs=40;c.font='700 '+fs+'px "Source Sans 3",sans-serif';while(c.measureText(txt).width>W-16&&fs>18){fs-=2;c.font='700 '+fs+'px "Source Sans 3",sans-serif'}c.textAlign='center';c.textBaseline='middle';c.fillText(txt,W/2,H/2+2)});
+ S.kap.forEach(c=>{const D=KTUR[c.tur],g=new THREE.Group();g.position.set(c.x,0,LZ);sc.add(g);const o={g};
+  if(c.tur==='epp')add(RB(1.5,1.3,1.5,.12),M.white,0,.65,0,g);
+  if(c.buz){add(RB(3.2,.9,3.0,.2),new THREE.MeshPhysicalMaterial({color:'#E9F4F8',roughness:.2,transparent:true,opacity:.9}),0,.45,0,g)}
+  const y0=D.y0+(c.buz?.5:0);o.y0=y0;
+  add(new THREE.CylinderGeometry(D.r,D.r,D.h-(D.kon?.6:0),24,1,true),M.glass,0,y0+(D.kon?.6:0)+(D.h-(D.kon?.6:0))/2,0,g,false);
+  if(D.kon)add(new THREE.CylinderGeometry(D.r,.1,.6,24,1,true),M.glass,0,y0+.3,0,g,false);else add(new THREE.SphereGeometry(D.r,20,10,0,Math.PI*2,Math.PI/2,Math.PI/2),M.glass,0,y0+D.r,0,g,false);
+  if(c.cokelti)add(new THREE.CylinderGeometry(D.r*.6,.12,.5,20),new THREE.MeshStandardMaterial({color:'#4A3320',roughness:.8}),0,y0+.28,0,g,false);
+  o.liq=add(new THREE.CylinderGeometry(D.r-.07,D.r-.07,1,24),new THREE.MeshPhysicalMaterial({color:'#ccc',transparent:true,opacity:.82,roughness:.15,depthWrite:false}),0,y0+1,0,g,false);
+  o.ust=add(new THREE.CylinderGeometry(D.r-.08,D.r-.08,1,24),new THREE.MeshPhysicalMaterial({color:'#F7FBFC',transparent:true,opacity:.55,roughness:.1,depthWrite:false}),0,y0+1,0,g,false);o.ust.visible=false;
+  o.cap=add(new THREE.CylinderGeometry(D.r+.1,D.r+.1,c.tur==='sise'?.9:.6,24),new THREE.MeshStandardMaterial({color:D.cap,roughness:.4}),0,y0+D.h+.3,0,g);
+  const sp=S.kap.length>1?(S.kap[1].x-S.kap[0].x):3,lw=Math.min(2.7,sp*.92);
+  const lb=add(new THREE.PlaneGeometry(lw,lw*.3),new THREE.MeshBasicMaterial({map:etk(c.rol==='reaktif'?c.kisa:c.etiket),toneMapped:false}),0,y0+Math.min(D.h*.42,2.2)+(c.tur==='epp'?-.9:0),D.r+.25,g,false);
+  o.hb=hot(add(new THREE.CylinderGeometry(D.r+.3,D.r+.3,D.h+.6,12),new THREE.MeshBasicMaterial({visible:false}),0,y0+D.h/2,0,g,false),'kap:'+c.id);
+  o.hc=hot(add(new THREE.BoxGeometry(D.r*2+.8,1.1,D.r*2+.8),new THREE.MeshBasicMaterial({visible:false}),0,y0+D.h+.4,0,g,false),'kapak:'+c.id);
+  o.D=D;K.kd[c.id]=o})}
+function kdCiz(){if(!KDG||!S.kap)return;if(!K.kd)kdSahne();if(!K.kd)return;
+ S.kap.forEach(c=>{const o=K.kd[c.id];if(!o)return;const D=o.D,y0=o.y0,ic=c.ic||{},mt=ic.mtbe||0,sv=Math.max(0,c.v-mt),hIn=D.h-.25;
+  const hs=Math.min(hIn,sv/D.kap*hIn*(c.tur==='sise'?1.3:1)),hm=Math.min(hIn-hs,mt/D.kap*hIn);
+  o.liq.visible=hs>.02;if(o.liq.visible){o.liq.scale.y=hs;o.liq.position.y=y0+.12+hs/2;const sul=Object.keys(ic).filter(k=>k!=='mtbe');o.liq.material.color.set(ic.plazma&&ic.acn?'#F1EEE6':sul.length>1?'#E8CF84':LIQ[c.liq]?LIQ[c.liq].c:'#ccc')}
+  o.ust.visible=hm>.02;if(o.ust.visible){o.ust.scale.y=hm;o.ust.position.y=y0+.12+hs+hm/2}
+  const top=y0+D.h;if(c.kapali){o.cap.position.set(0,top+.3,0);o.cap.rotation.set(0,0,0)}else{o.cap.position.set(D.r+.7,.3,D.r+.4);o.cap.rotation.set(Math.PI/2,0,0)}
+  o.hc.position.set(c.kapali?0:D.r+.7,c.kapali?top+.4:.5,c.kapali?0:D.r+.4)})}
+/* pipetin bir kap üstündeki duruşu */
+function kdPoz(L){const c=kdCur(),o=c&&K.kd&&K.kd[c.id];if(!c||!o)return null;const D=o.D,y0=o.y0,ic=c.ic||{},hIn=D.h-.25,top=y0+D.h,liqTop=y0+.12+Math.min(hIn,c.v/D.kap*hIn*(c.tur==='sise'?1.3:1));
+ let tb;if(L==='src')tb=S.imm==='deep'?Math.max(y0+.25,liqTop-2.2):S.imm==='sh'?Math.max(y0+.3,liqTop-.35):top+1.3;
+ else tb=S.imm==='deep'?Math.max(y0+.25,liqTop-1.5):S.imm?Math.max(liqTop+.25,top-Math.min(1.8,hIn*.6)):top+1.3;
+ return {x:c.x+(L==='dst'&&S.imm?Math.min(.25,D.r*.4):0),y:tb+(S.tip?TL[S.pip]:0),z:LZ,rz:L==='dst'&&S.imm&&S.imm!=='deep'?-.12:0,ry:0}}
+/* sürükleyip bırakınca en yakın kap ve daldırma derinliği */
+function kdYakin(x){if(!KDG||!S.kap)return null;let b=null,bd=1.4;S.kap.forEach(c=>{const d=Math.abs(c.x-x);if(d<bd){bd=d;b=c}});return b}
+function kdBirak(c,tipY){kdGit(c.id);if(!S.tip||S.imm)return;const o=K.kd[c.id],D=o.D,hIn=D.h-.25,liqTop=o.y0+.12+Math.min(hIn,c.v/D.kap*hIn);
+ if(tipY<liqTop+.2)immerse(tipY<liqTop-1.4?'deep':'sh');else if(S.loc==='dst'&&tipY<o.y0+D.h-.3)immerse('sh')}
 /* ================= 3B SAHNE ================= */
 const box=$('#cv3');let R3=null;const K={models:{},hot:[]};const HOT=[];
 const stageEl=document.querySelector('.stage');const narrow=()=>stageEl.clientWidth<600;
@@ -456,7 +598,7 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
   add(new THREE.CylinderGeometry(1.35,1.35,6.6,32,1,true),M.glass,0,3.3,0,g,false);add(new THREE.CircleGeometry(1.35,32),M.glass,0,.05,0,g,false).rotation.x=-Math.PI/2;
   add(new THREE.TorusGeometry(1.36,.08,8,32),M.glass,0,6.6,0,g,false).rotation.x=Math.PI/2;
   K.srcLiq=add(new THREE.CylinderGeometry(1.25,1.25,1,32),new THREE.MeshPhysicalMaterial({color:'#9FD3E6',transparent:true,opacity:.85,roughness:.15,depthWrite:false}),0,.5,0,g,false);
-  add(new THREE.CylinderGeometry(1.5,1.5,1.0,32),new THREE.MeshStandardMaterial({color:'#4A92F0',roughness:.45}),2.6,.5,1.2,scene).position.set(LOCX.src+2.8,.5,LZ+1.4);
+  K.srcCap=add(new THREE.CylinderGeometry(1.5,1.5,1.0,32),new THREE.MeshStandardMaterial({color:'#4A92F0',roughness:.45}),2.6,.5,1.2,scene);K.srcCap.position.set(LOCX.src+2.8,.5,LZ+1.4);
   hot(add(new THREE.BoxGeometry(3.4,8,3.4),new THREE.MeshBasicMaterial({visible:false}),0,3.6,0,g,false),'loc:src')}
  /* hedef: terazi üstünde mikrotüp */
  {const g=new THREE.Group();g.position.set(LOCX.dst,0,LZ);scene.add(g);K.dstG=g;
@@ -477,7 +619,7 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
   hot(add(new THREE.BoxGeometry(5,6,5),new THREE.MeshBasicMaterial({visible:false}),0,2.6,0,g,false),'loc:waste')}
  /* zemin etiketleri */
  const lab=(txt,x)=>{const t=canvasTex(512,96,(c,w,h)=>{c.fillStyle='rgba(255,255,255,.88)';c.beginPath();c.roundRect(4,8,w-8,h-16,30);c.fill();c.fillStyle='#24333B';c.font='700 48px "Source Sans 3",sans-serif';c.textAlign='center';c.fillText(txt,w/2,64)});const m=add(new THREE.PlaneGeometry(6,1.15),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}),x,.05,LZ+4.6,scene,false);m.rotation.x=-Math.PI/2;return m};
- lab('Pipet standı',STAND.x);K.labTips=lab('Uçlar',LOCX.tips);K.labSrc=lab('Kaynak',LOCX.src);lab('Hedef · terazi',LOCX.dst);lab('Uç atığı',LOCX.waste);
+ lab('Pipet standı',STAND.x);K.labTips=lab('Uçlar',LOCX.tips);K.labSrc=lab('Kaynak',LOCX.src);K.labDst=lab('Hedef · terazi',LOCX.dst);lab('Uç atığı',LOCX.waste);
  /* dökülmeler */
  K.spillM=[];for(let i=0;i<8;i++){const m=add(new THREE.CircleGeometry(1,20),new THREE.MeshPhysicalMaterial({color:'#7FA8E0',transparent:true,opacity:.7,roughness:.05,clearcoat:1}),0,.03,LZ,scene,false);m.rotation.x=-Math.PI/2;m.visible=false;K.spillM.push(m)}
  /* pipetler */
@@ -494,6 +636,7 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
    const mv=ev=>{setPtr(ev);if(!ray.ray.intersectPlane(plane,hitP))return;if(Math.hypot(ev.clientX-S.drag.sx,ev.clientY-S.drag.sy)>6)S.drag.moved=true;S.drag.x=Math.max(-20,Math.min(25,hitP.x-S.drag.ox));S.drag.y=Math.max((S.tip?TL[S.pip]:0)+.2,Math.min(20,hitP.y-S.drag.oy))};
    const upf=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',upf);ctl.enabled=true;const d=S.drag;S.drag=null;down=null;if(!d.moved){render();return}
     const loc=nearLoc(d.x),tipY=d.y-(S.tip?TL[S.pip]:0);if(!loc){say('Pipeti bir kutunun, tüpün, atığın üstüne ya da <b>standa</b> bırak.');render();return}
+    if(loc.indexOf('c:')===0){kdBirak(kdKap(loc.slice(2)),tipY);render();return}
     if(S.loc!==loc||loc==='tips')go(loc);else render();
     if(S.tip&&loc==='src'&&tipY<srcTop()+.2)immerse(tipY<srcTop()-1.6?'deep':'sh');else if(S.tip&&loc==='dst'&&tipY<4.6)immerse('sh')};
    addEventListener('pointermove',mv);addEventListener('pointerup',upf);return}});
@@ -503,10 +646,11 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
  ctl.addEventListener('start',()=>{camAnim=null});
  animate()}
 const visibleDeep=o=>{while(o){if(o.visible===false)return false;o=o.parent}return true};
-function nearLoc(x){let best=null,bd=3.6;if(Math.abs(x-LOCX.rest)<5.5)return 'rest';for(const k of ['tips','src','dst','waste']){const d=Math.abs(LOCX[k]-x);if(d<bd){bd=d;best=k}}return best}
+function nearLoc(x){if(KDG){if(Math.abs(x-LOCX.rest)<5.5)return 'rest';const c=kdYakin(x);if(c)return 'c:'+c.id;for(const k of ['tips','waste'])if(Math.abs(LOCX[k]-x)<3.2)return k;return null}let best=null,bd=3.6;if(Math.abs(x-LOCX.rest)<5.5)return 'rest';for(const k of ['tips','src','dst','waste']){const d=Math.abs(LOCX[k]-x);if(d<bd){bd=d;best=k}}return best}
 /* rehberli derste yalnız o adımın gösterdiği parça çalışır (cihaz_ders.js karar verir) */
 function izin(h){if(!window.__izin||window.__izin(h))return true;if(window.__izinUyari)window.__izinUyari(h);return false}
 function onHot(h){if(!izin(h))return;const [a,b]=h.split(':');
+ if(a==='kap'){kdTik(b);return}if(a==='kapak'){kdKapak(b);return}
  if(a==='loc')tapLoc(b);else if(a==='ej')eject();else if(a==='ring')showVpop();else if(a==='stand'||(a==='body'&&(S.loc==='rest'||b!==S.pip)))standTap(b)}
 function standTap(n){if(!n&&S.mode==='use'&&S.loc!=='rest'){go('rest');return}if(!n||!PIP[n]){say(n&&DECOR[n]?`Bu <b>${DECOR[n].n}</b> pipeti; bu görevlerde kullanmıyoruz. Görevine uygun pipeti seç: P10, P200 ya da P1000.`:'Döner pipet standı: pipetler kullanılmadığında dik asılı durur; böylece uçta kalan sıvı pipetin içine akmaz.');return}choosePip(n)}
 /* poz */
@@ -515,6 +659,7 @@ function pose(){if(S.mode==='parts')return {x:LOCX.src-1,y:3.4,z:LZ+3,rz:0,ry:0}
  if(L==='rest')return null;
  if(L==='ready')return {x:LOCX.tips,y:9.5,z:LZ,rz:0,ry:0};
  if(L==='tips'){const y=S.anim==='attach'?3.4:6.4;return {x:LOCX.tips,y,z:LZ,rz:0,ry:0}}
+ if(KDG&&(L==='src'||L==='dst')){const q=kdPoz(L);if(q)return q}
  if(L==='src')tb=S.imm==='deep'?Math.max(.35,srcTop()-2.2):S.imm==='sh'?Math.max(.3,srcTop()-.35):7.6;
  if(L==='dst')tb=S.imm?2.3:6.4;
  if(L==='waste')tb=6.2;
@@ -523,7 +668,7 @@ function pose(){if(S.mode==='parts')return {x:LOCX.src-1,y:3.4,z:LZ+3,rz:0,ry:0}
 let camAnim=null;const camDir=new THREE.Vector3(.18,.42,1).normalize();
 function camGoal(){const nar=narrow();let c,rad,dir=camDir;
  if(S.mode==='parts'){c=new THREE.Vector3(LOCX.src-1+(nar?0:3),11.5,LZ+3);rad=nar?10.5:13.5;dir=new THREE.Vector3(.1,.12,1).normalize()}
- else if(nar){const x=S.loc==='rest'?STAND.x+2:LOCX[S.loc];c=new THREE.Vector3(x,10.5,LZ);rad=13}else{c=new THREE.Vector3(3+(document.body.classList.contains('panel')?7:0),12.5,0);rad=22}
+ else if(nar){const kc=KDG&&(S.loc==='src'||S.loc==='dst')?kdCur():null;const x=S.loc==='rest'?STAND.x+2:kc?kc.x:LOCX[S.loc];c=new THREE.Vector3(x,10.5,LZ);rad=13}else{c=new THREE.Vector3(3+(document.body.classList.contains('panel')?7:0),12.5,0);rad=22}
  const asp=box.clientWidth/Math.max(1,box.clientHeight),v=THREE.MathUtils.degToRad(30)/2,hf=Math.atan(Math.tan(v)*asp);const d=rad/Math.sin(Math.min(v,hf));return {t:c,p:c.clone().add(dir.clone().multiplyScalar(d))}}
 function fit(){if(!R3)return;const w=box.clientWidth,h=box.clientHeight;R3.renderer.setSize(w,h,false);R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix();const g=camGoal();R3.cam.position.copy(g.p);R3.ctl.target.copy(g.t);R3.ctl.update()}
 let camKey='';function goCam(){const g=camGoal();camAnim={p0:R3.cam.position.clone(),t0:R3.ctl.target.clone(),p:g.p,t:g.t,s:performance.now()}}
@@ -557,8 +702,9 @@ function sync(t){const now=performance.now(),dt=Math.min(.1,(now-lastF)/1000);la
    if(tp.kind)g.userData.liq.material.color.set(LIQ[tp.kind].c);g.userData.film.visible=!!tp.film;g.userData.bub.visible=!!tp.bub&&f>0;g.userData.bub.position.y=-L+.25+L*f*.45;g.userData.out.visible=!!tp.out;
    const dr=g.userData.drop;dr.visible=!!(tp.drip&&tp.liq>0);if(dr.visible){const ph=(now/700)%1;dr.position.set(0,-L+.1-ph*3,0);dr.material.opacity=1-ph}}else g.userData.drop.visible=false});
  /* kaynak, hedef, uç kutusu */
- if(S.src){const h=Math.max(.02,srcTop()-.15);K.srcLiq.scale.y=h;K.srcLiq.position.y=.1+h/2;K.srcLiq.material.color.set(LIQ[S.src.liq].c);K.srcLiq.visible=S.mode==='use'}else K.srcLiq.visible=false;
- const tv=S.mode==='use'?TUBE:0;K.dstLiq.visible=tv>0;if(tv>0){const h=Math.min(2.6,.15+tv/1500*2.6);K.dstLiq.scale.y=h;K.dstLiq.position.y=1.9+h/2;K.dstLiq.material.color.set(LIQ[T().liq||'su'].c)}
+ kdCiz();
+ if(S.src&&!KDG){const h=Math.max(.02,srcTop()-.15);K.srcLiq.scale.y=h;K.srcLiq.position.y=.1+h/2;K.srcLiq.material.color.set(LIQ[S.src.liq].c);K.srcLiq.visible=S.mode==='use'}else K.srcLiq.visible=false;
+ const tv=S.mode==='use'&&!KDG?TUBE:0;K.dstLiq.visible=tv>0;if(tv>0){const h=Math.min(2.6,.15+tv/1500*2.6);K.dstLiq.scale.y=h;K.dstLiq.position.y=1.9+h/2;K.dstLiq.material.color.set(LIQ[T().liq||'su'].c)}
  K.tipBoxM.color.set(PIP[S.pip].col[1]);K.tipRackM.color.set(TIPC[S.pip]);
  {const txt=fmt(S.dst,S.task==='stok'?2:1)+' µL';if(K.balTxt!==txt){K.balTxt=txt;const c=K.balC.getContext('2d');c.fillStyle='#1B2428';c.fillRect(0,0,512,128);c.fillStyle='#7CF2D8';c.font='700 72px "IBM Plex Mono",monospace';c.textAlign='right';c.fillText(txt,490,92);c.font='600 26px "IBM Plex Mono",monospace';c.textAlign='left';c.fillStyle='#9BB0B6';c.fillText('TARTI',16,40);K.balT.needsUpdate=true}}
  K.spillM.forEach((m,i)=>{const s=S.spills[i];m.visible=S.mode==='use'&&!!s;if(s){m.position.x=s.x;const r=Math.min(1.6,.4+s.v*.06);m.scale.set(r,r*.7,1)}});
@@ -584,7 +730,7 @@ function perfShouldRender(){const now=performance.now();if(!PERF.applied)perfApp
  return true}
 {const b=document.getElementById('mPerf');if(b)b.onclick=()=>{PERF.on=!PERF.on;try{localStorage.setItem('toksilab_perf',PERF.on?'1':'0')}catch(e){}perfApply();
  if(typeof say==='function')say(PERF.on?'<b>Performans modu açık</b>: gölgeler kapandı, çözünürlük ve kare hızı düşürüldü. Ayar laboratuvarda ve diğer cihaz sayfalarında da geçerli.':'Performans modu kapandı.')}}
-function animate(t){requestAnimationFrame(animate);if(!R3)return;const ck=S.mode+(narrow()?S.loc:'')+document.body.classList.contains('panel');if(ck!==camKey){if(camKey)goCam();camKey=ck}
+function animate(t){requestAnimationFrame(animate);if(!R3)return;const ck=S.mode+(narrow()?S.loc+(S.cur||''):'')+document.body.classList.contains('panel');if(ck!==camKey){if(camKey)goCam();camKey=ck}
  if(camAnim){const k=Math.min(1,(performance.now()-camAnim.s)/700),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;R3.cam.position.lerpVectors(camAnim.p0,camAnim.p,e);R3.ctl.target.lerpVectors(camAnim.t0,camAnim.t,e);if(k>=1)camAnim=null}
  PERF.mv=R3.ctl.update();sync(t||0);if(perfShouldRender())R3.renderer.render(R3.scene,R3.cam);placeVpop()}
 /* açıklama balonu */
@@ -609,7 +755,7 @@ $('#mTasks').onclick=$('#tOpen').onclick=()=>$('#tdlg').showModal();$('#tClose')
 function goLab(e){if(e&&e.preventDefault)e.preventDefault();const ret=new URLSearchParams(location.search).get('ret');location.href=(/github\.io$/.test(location.hostname)?'':'https://spemrt.github.io/toksilab/')+'lab_giris.html'+(ret?'#'+ret:'')}
 $('#mHome').onclick=goLab;{const a=document.getElementById('hLab');if(a)a.onclick=goLab}$('#mReset').onclick=()=>{VOL.src={su:1500,kan:1500,stok:1500,dcm:1500};VOL.tube={};S.done={};S.seen={};reset('parts');S.mode='parts';render()};
 $('#mParts').onclick=()=>{if(S.task!=='parts')reset('parts');S.mode='parts';render()};$('#mUse').onclick=()=>{if(S.task==='parts'){reset('su')}S.mode='use';render()};
-function setVol(v){const p=P();if(v>p.max+1e-9||v<p.min-1e-9){if(ot()){const m=S.pip+' hacim halkası aralığının ('+fmt(p.min,p.dp)+'–'+fmt(p.max)+' µL) dışına zorlandı';if(OT.tehlike.indexOf(m)<0)OT.tehlike.push(m)}say(`<b>Dur!</b> ${S.pip}’nin aralığı ${fmt(p.min,p.dp)}–${fmt(p.max)} µL. Halkayı aralığın dışına zorlamak pipetin mekanizmasını bozar ve kalibrasyonu kaydırır.`);v=Math.min(p.max,Math.max(p.min,v))}S.vol=Math.round(v/p.step)*p.step;checkSetup();if(S.ev.vol)say(`Hacim ${fmt(S.vol,p.dp)} µL. Göstergeyi karşıdan okuyarak kontrol ettin. Şimdi <b>uç kutusuna</b> git ve uç tak.`);render()}
+function setVol(v){const p=P();if(v>p.max+1e-9||v<p.min-1e-9){if(KDG){kdHata('aralik',S.pip+': '+fmt(v,p.dp)+' µL');kn(S.pip+' hacim halkası aralığın ('+fmt(p.min,p.dp)+'–'+fmt(p.max)+' µL) dışına zorlandı!')}if(ot()){const m=S.pip+' hacim halkası aralığının ('+fmt(p.min,p.dp)+'–'+fmt(p.max)+' µL) dışına zorlandı';if(OT.tehlike.indexOf(m)<0)OT.tehlike.push(m)}say(`<b>Dur!</b> ${S.pip}’nin aralığı ${fmt(p.min,p.dp)}–${fmt(p.max)} µL. Halkayı aralığın dışına zorlamak pipetin mekanizmasını bozar ve kalibrasyonu kaydırır.`);v=Math.min(p.max,Math.max(p.min,v))}S.vol=Math.round(v/p.step)*p.step;checkSetup();if(S.ev.vol)say(`Hacim ${fmt(S.vol,p.dp)} µL. Göstergeyi karşıdan okuyarak kontrol ettin. Şimdi <b>uç kutusuna</b> git ve uç tak.`);render()}
 $('#vM').onclick=()=>setVol(S.vol-P().step*(S.pip==='P10'?5:S.pip==='P200'?5:10));$('#vP').onclick=()=>setVol(S.vol+P().step*(S.pip==='P10'?5:S.pip==='P200'?5:10));
 $('#vI').onchange=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isNaN(v))setVol(v);else render()};
 $('#p1').onclick=()=>setDepth(1);$('#p2').onclick=()=>setDepth(1.2);$('#rS').onclick=slowRelease;$('#rF').onclick=()=>{clearInterval(relT);setDepth(0,true)};
@@ -630,7 +776,7 @@ if(innerWidth>900)$('#stepc').classList.remove('col');
 new MutationObserver(()=>{const m=document.querySelector('.mentor');m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}).observe($('#say'),{childList:true,characterData:true,subtree:true});
 {const rs=$('#res');new MutationObserver(()=>{if(rs.innerHTML&&!rs.querySelector('.resX')){const b=document.createElement('button');b.className='resX';b.textContent='✕';b.onclick=()=>{rs.hidden=true};rs.prepend(b);rs.hidden=false}}).observe(rs,{childList:true})}
 
-Object.assign(window,{serbestKur,serbestIs,reset,render,tapLoc,go,immerse,withdraw,eject,setDepth,slowRelease,setVol,choosePip,standTap,onHot,pose});Object.defineProperty(window,'S',{get:()=>S});window.scrOf=n=>{if(n.indexOf('hot:')===0){const id=n.slice(4),L=HOT.filter(o=>o.userData.hot===id&&visibleDeep(o));if(!L.length)throw 0;const pm=K.models[S.pip];const inP=o=>{for(let q=o;q;q=q.parent)if(q===pm)return true;return false};const o=L.find(inP)||L[0];const b=new THREE.Box3().setFromObject(o,true);const v=b.getCenter(new THREE.Vector3()).project(R3.cam);const rc=box.getBoundingClientRect();return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]}const o=K.models[n]||K[n];const v=o.getWorldPosition(new THREE.Vector3()).project(R3.cam);const rc=box.getBoundingClientRect();return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]};window.__pip=1;window.__pk=(x,y)=>{const r=R3.renderer.domElement.getBoundingClientRect();const ptr=new THREE.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);const rc=new THREE.Raycaster();rc.setFromCamera(ptr,R3.cam);const h=rc.intersectObjects(HOT.filter(o=>visibleDeep(o)),false)[0];return h?h.object.userData.hot:null};
+Object.assign(window,{kdGit,kdKapak,kdTik,serbestKur,serbestIs,reset,render,tapLoc,go,immerse,withdraw,eject,setDepth,slowRelease,setVol,choosePip,standTap,onHot,pose});Object.defineProperty(window,'S',{get:()=>S});window.scrOf=n=>{if(n.indexOf('hot:')===0){const id=n.slice(4),L=HOT.filter(o=>o.userData.hot===id&&visibleDeep(o));if(!L.length)throw 0;const pm=K.models[S.pip];const inP=o=>{for(let q=o;q;q=q.parent)if(q===pm)return true;return false};const o=L.find(inP)||L[0];const b=new THREE.Box3().setFromObject(o,true);const v=b.getCenter(new THREE.Vector3()).project(R3.cam);const rc=box.getBoundingClientRect();return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]}const o=K.models[n]||K[n];const v=o.getWorldPosition(new THREE.Vector3()).project(R3.cam);const rc=box.getBoundingClientRect();return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]};window.__pip=1;window.__pk=(x,y)=>{const r=R3.renderer.domElement.getBoundingClientRect();const ptr=new THREE.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);const rc=new THREE.Raycaster();rc.setFromCamera(ptr,R3.cam);const h=rc.intersectObjects(HOT.filter(o=>visibleDeep(o)),false)[0];return h?h.object.userData.hot:null};
 window.TL_GOREV=()=>S&&S.done; /* eğitim çubuğu için (salt okunur) */
 </script>
 

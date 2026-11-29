@@ -1215,13 +1215,13 @@ function kdKart(){if(!KDC)return '';var d=window.KD.durum(KDC);
   (d.yakinda?'Yakında: makale görevleri hazırlanıyor':d.acik?d.gBiten+'/'+d.gToplam+' makale tamamlandı':'Tüm dersleri tamamlayınca açılır ('+d.biten+'/'+d.toplam+')')+'</em></span></button>'}
 function kdSerbest(g){var c=KDC,ad=c.ad.toLocaleLowerCase('tr-TR'),K=window.KD_CIHAZ;
  return {yerlesim:'kontrol',sessiz:true,kur:function(){K.kur(g)},
-  ses:function(){return '<b>'+g.id+'</b> · '+g.ad+'<br>Makaledeki işaretli adımı uygula; bitince <b>✅ Değerlendir</b>.<br><span style="opacity:.8">'+K.durum()+'</span>'},
-  ek:'<button class="bt kdMakB" id="kdMakB">📄 Makaleyi göster</button><div class="kdTupK" id="kdTupK" hidden></div><button class="bt kdDegB" id="kdDegB" disabled title="Önce '+ad+' işlemini tamamlayın">✅ Değerlendir</button>',
+  ses:function(){return '<b>'+g.id+'</b> · '+g.ad+'<br>Makaledeki işaretli '+(g.cihaz==='pipet'?'adımları':'adımı')+' uygula; bitince <b>✅ Değerlendir</b>.<br><span style="opacity:.8">'+K.durum()+'</span>'},
+  ek:'<button class="bt kdMakB" id="kdMakB">📄 Makaleyi göster</button><div class="kdTupK" id="kdTupK" hidden></div><button class="bt kdDegB" id="kdDegB" disabled title="'+(K.bekleMetni||'Önce '+ad+' işlemini tamamlayın')+'">✅ Değerlendir</button>',
   ekBagla:function(d){d.querySelector('#kdMakB').onclick=function(){window.KD.makale(g.id,{gorevde:true})};
    d.querySelector('#kdDegB').onclick=function(){if(!K.degerlenir())return;window.KD.onay('Görevi bitirip değerlendirmek istiyor musun?','Evet, değerlendir',function(){window.KD.rapor(g.id,K.degerlendir())})}},
-  ekYenile:function(d){var b=d.querySelector('#kdDegB');if(b){var ok=K.degerlenir();b.disabled=!ok;b.title=ok?'Görevi bitir ve puan raporunu aç':'Önce '+ad+' işlemini tamamlayın'}
+  ekYenile:function(d){var b=d.querySelector('#kdDegB');if(b){var ok=K.degerlenir();b.disabled=!ok;b.title=ok?'Görevi bitir ve puan raporunu aç':(K.bekleMetni||'Önce '+ad+' işlemini tamamlayın')}
    var t=K.tup(),k=d.querySelector('#kdTupK');if(!k)return;var key=t?t.id+'|'+t.cap:'';if(k.dataset.k===key)return;k.dataset.k=key;k.hidden=!t;if(!t){k.innerHTML='';return}
-   k.innerHTML='<span>Elindeki tüp: <b>'+t.n+'</b> · '+t.info+'</span><div class="acts"><button class="bt" data-kp="sik">🔒 Kapağı sık</button><button class="bt" data-kp="gev">'+(t.vida?'🔩 Kapağı gevşet':'🔓 Kapağı aç')+'</button></div>';
+   k.innerHTML='<span>'+(t.baslik||'Elindeki tüp')+': <b>'+t.n+'</b> · '+t.info+'</span><div class="acts">'+(t.etiket?(t.cap?'<button class="bt" data-kp="gev">'+t.etiket[1]+'</button>':'<button class="bt" data-kp="sik">'+t.etiket[0]+'</button>'):'<button class="bt" data-kp="sik">🔒 Kapağı sık</button><button class="bt" data-kp="gev">'+(t.vida?'🔩 Kapağı gevşet':'🔓 Kapağı aç')+'</button>')+'</div>';
    k.querySelectorAll('[data-kp]').forEach(function(x){x.onclick=function(){var u=K.tup();if(!u)return;if(x.dataset.kp==='sik')K.kapakSik(u.id);else K.kapakGevset(u.id)}})},
   donus:['☰ Makale listesi',function(){window.KD.liste(c.id)}]}}
 function liste(){

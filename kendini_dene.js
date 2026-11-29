@@ -18,6 +18,8 @@ function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return
 function cihaz(id){return V.cihazlar.filter(function(c){return c.id===id})[0]||null}
 function sayfaCihaz(s){s=s||(location.pathname.split('/').pop()||'');return V.cihazlar.filter(function(c){return c.sayfa===s})[0]||null}
 function gorev(id){return V.gorevler[id]||null}
+/* görevin makalesi (makaleler iki cihazda ortak; eski veride makale görevin içinde olabilir) */
+function mak(x){return typeof x.makale==='string'?V.makaleler[x.makale]:x.makale}
 function dersBitti(id,o){if(id==='sistani'&&!(o.sistani&&o.sistani.bitti))return !!(o.hstani&&o.hstani.bitti&&o.gctani&&o.gctani.bitti);return !!(o[id]&&o[id].bitti)}
 function durum(c){var o=oku(LD),b=c.dersler.filter(function(d){return dersBitti(d,o)}).length,g=kd().g;
  return {yakinda:!c.gorevler.length,acik:b===c.dersler.length&&!!c.gorevler.length,biten:b,toplam:c.dersler.length,
@@ -132,7 +134,7 @@ function liste(cid,op){op=op||{};var c=cihaz(cid);if(!c)return;var d=durum(c);
   '<div class="kdBas"><span class="kk">KENDİNİ DENE · '+esc(c.ad.toLocaleUpperCase('tr-TR'))+'</span><h2>'+BASLIK+' · '+esc(c.ad)+'</h2><div class="alt">'+ALT+'</div></div>'+
   '<div class="kdTanit">'+maskot('dogru')+'<div><p>Bu bölümde gerçek bir <b>akademik çalışmanın</b> içindesin. Makaleyi oku; öğrendiğin cihazla ilgili, <b>fosforlu kalemle işaretli</b> adımı tezgâhta sen uygula.</p>'+
   '<p>Bu aşamada seni uyarmayacağım: her şey senin ellerinde, <b>numunenin kaderi de</b> 🙂 İşin bitince <b>✅ Değerlendir</b>’e bas; puan raporun açılsın.</p></div></div><div class="kdListe">';
- L.forEach(function(x){var k=g[x.id],m=x.makale;
+ L.forEach(function(x){var k=g[x.id],m=mak(x);
   h+='<button class="kdKart" data-gid="'+x.id+'"><span class="kod">'+x.id+'</span><span><b>'+esc(m.en.title)+'</b><small>'+esc(m.tr.title)+'</small><span class="et"><span>'+esc(m.alan)+'</span><span>'+esc(m.tur)+'</span>'+zorluk(x.zorluk)+'</span></span>'+
    '<span class="dr'+(k&&k.tamam?' ok':'')+'">'+(k&&k.tamam?'✓ Tamamlandı<br>'+enIyi(k.en):k?'Denendi<br>'+enIyi(k.en):'Başlanmadı')+'</span></button>'});
  var o=goster(h+'</div></div>',true);
@@ -140,12 +142,12 @@ function liste(cid,op){op=op||{};var c=cihaz(cid);if(!c)return;var d=durum(c);
  o.querySelectorAll('[data-gid]').forEach(function(b){b.onclick=function(){makale(b.dataset.gid,{geri:function(){liste(cid,op)}})}})}
 
 /* ---------- makale paneli ---------- */
-function makale(gid,op){op=op||{};var x=gorev(gid);if(!x)return;var c=cihaz(x.cihaz),m=x.makale,dil=op.dil||'en',t=m[dil];
- var met=t.method.map(function(p){return p.hl?'<mark>'+esc(p.text)+'</mark>':esc(p.text)}).join('');
+function makale(gid,op){op=op||{};var x=gorev(gid);if(!x)return;var c=cihaz(x.cihaz),m=mak(x),dil=op.dil||'en',t=m[dil];
+ var met=t.method.map(function(p){return (p.hl===true||p.hl===x.cihaz)?'<mark>'+esc(p.text)+'</mark>':esc(p.text)}).join('');
  var gorevde=!!op.gorevde;
  var h='<div class="kdK"><div class="kdUst">'+(op.geri?'<button class="kdGeri" data-g>‹ Makale listesi</button>':'')+'<span class="bos"></span><button class="kdGeri" data-x>'+(gorevde?'Tezgâha dön ›':'✕ Kapat')+'</button></div>'+
   '<div class="kdM" lang="'+dil+'"><header><div class="m-w m-bi"><div class="m-br">'+LOGO+'<div class="m-bn"><b>ToksiLab</b><span>TRAINING PAPERS</span></div></div><div class="m-bm"><span>'+esc(m.sayi)+'</span><span class="m-pill">Eğitim amaçlı kurgusal yayın</span></div></div></header>'+
-  '<main class="m-w"><div class="m-head"><span class="m-kicker">'+esc(m.ust)+' · '+x.id+'</span><h1>'+esc(t.title)+'</h1>'+
+  '<main class="m-w"><div class="m-head"><span class="m-kicker">'+esc(m.ust)+' · '+(typeof x.makale==='string'?x.makale:x.id)+'</span><h1>'+esc(t.title)+'</h1>'+
   '<div class="m-authors">'+V.yazarlar.map(function(a){return esc(a)+'<sup>a</sup>'}).join(', ')+'</div><div class="m-affil"><sup>a</sup> '+esc(V.kurum)+'</div>'+
   '<div class="m-dates">'+t.dates.map(function(d){return '<span>'+esc(d)+'</span>'}).join('')+'</div></div>'+
   '<div class="m-actions"><button type="button" class="m-btn m-primary" title="Görsel düğme (eğitim amaçlı)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>PDF indir</button>'+
@@ -156,7 +158,7 @@ function makale(gid,op){op=op||{};var x=gorev(gid);if(!x)return;var c=cihaz(x.ci
   '<div class="m-kw"><strong>'+esc(t.kwLabel)+'</strong>'+t.keywords.map(function(k){return '<span>'+esc(k)+'</span>'}).join('')+'</div>'+
   '<section><h2>'+esc(t.section)+'</h2><h3>'+esc(t.sub)+'</h3><p>'+met+'</p></section></article>'+
   '<aside><section class="m-card"><h2 class="m-label">MAKALE BİLGİSİ</h2><dl><dt>Kod</dt><dd>'+esc(m.kod)+'</dd><dt>Tür</dt><dd>'+esc(m.tur)+'</dd><dt>Alan</dt><dd>'+esc(m.alan)+'</dd><dt>Cihaz</dt><dd>'+esc(c.ad)+'</dd></dl></section>'+
-  '<section class="m-task"><h2 class="m-label">SİMÜLASYON GÖREVİ</h2><p>Makalede fosforlu kalemle işaretlenen '+esc(c.ad.toLocaleLowerCase('tr-TR'))+' adımını laboratuvar tezgâhında uygulayın. Örnekleriniz hazırlanmış durumda.</p>'+
+  '<section class="m-task"><h2 class="m-label">SİMÜLASYON GÖREVİ</h2><p>'+esc(c.gorevMetni||('Makalede fosforlu kalemle işaretlenen '+c.ad.toLocaleLowerCase('tr-TR')+' adımını laboratuvar tezgâhında uygulayın. Örnekleriniz hazırlanmış durumda.'))+'</p>'+
   '<button type="button" data-bas>'+(gorevde?'Tezgâha dön':'Görevi başlat')+'</button></section></aside></div>'+
   '<footer><span>'+NOT_EN+'</span><span>'+NOT_TR+'</span></footer></main></div></div>';
  var o=goster(h,true);
@@ -169,7 +171,7 @@ function kaydet(gid,r){var o=kd(),k=o.g[gid]||{},e=k.en,yeni={a:r.makale.ok,aT:r
  /* en iyi: önce kritik hatasız olan, sonra toplam doğru */
  var iyi=!e||(e.kritik&&!yeni.kritik)||(!!e.kritik===!!yeni.kritik&&yeni.a+yeni.l>e.a+e.l);
  o.g[gid]={tamam:!!(k.tamam||!r.kritik),en:iyi?yeni:e,son:yeni,t:Date.now(),deneme:(k.deneme||0)+1};yaz(LS,o)}
-function rapor(gid,r){var x=gorev(gid);if(!x||!r)return;kaydet(gid,r);var c=cihaz(x.cihaz),m=x.makale;
+function rapor(gid,r){var x=gorev(gid);if(!x||!r)return;kaydet(gid,r);var c=cihaz(x.cihaz),m=mak(x);
  var dk=function(s){var d=V.dersAd[s.ders];return s.ders&&d?'<a class="r-ders" href="'+adres(c,'ders='+s.ders)+'">↺ '+esc(d)+' dersini tekrarla</a>':''};
  var et=function(s){return '<span class="r-et '+(s.tur==='kritik'?'k':'c')+'">'+(s.tur==='kritik'?'KRİTİK':'KÜÇÜK')+'</span><span class="r-et s">'+(s.kaynak==='makale'?'📄 Makale':'🎓 Uygulama')+'</span>'};
  var iyi=r.satir.filter(function(s){return s.ok}),kot=r.satir.filter(function(s){return !s.ok});
@@ -177,8 +179,8 @@ function rapor(gid,r){var x=gorev(gid);if(!x||!r)return;kaydet(gid,r);var c=ciha
  var h='<div class="kdK"><div class="kdUst"><span class="bos"></span><button class="kdGeri" data-x>Tezgâha dön ›</button></div><div class="kdR">'+
   '<div><div class="r-rk">KULLANIM RAPORU · '+x.id+' · '+esc(m.kod)+'</div><h2>'+esc(m.en.title)+'</h2><div class="r-tr">'+esc(m.tr.title)+' · '+new Date().toLocaleString('tr-TR')+(r.sure!=null?' · süre '+r.sure+' dk':'')+'</div></div>'+
   '<div><span class="r-kr '+(r.kritik?'no':'ok')+'">'+(r.kritik?'✗ Kritik hata var: görev tamamlanmadı':'✓ Görev tamamlandı')+'</span>'+
-  '<div class="r-skor"><div class="r-sk"><span>📄 Makaleye uyum</span><b>'+r.makale.ok+'<small>/'+r.makale.top+'</small></b><span>rotor, hız, süre, sıcaklık</span></div>'+
-  '<div class="r-sk"><span>🎓 Laboratuvar uygulama bilgisi</span><b>'+r.ders.ok+'<small>/'+r.ders.top+'</small></b><span>dengeleme, ön soğutma, kapak…</span></div></div></div>'+
+  '<div class="r-skor"><div class="r-sk"><span>📄 Makaleye uyum</span><b>'+r.makale.ok+'<small>/'+r.makale.top+'</small></b><span>'+esc(c.makaleOlcut||'')+'</span></div>'+
+  '<div class="r-sk"><span>🎓 Laboratuvar uygulama bilgisi</span><b>'+r.ders.ok+'<small>/'+r.ders.top+'</small></b><span>'+esc(c.dersOlcut||'')+'</span></div></div></div>'+
   '<div class="r-oz">'+esc(r.ozet)+'</div>'+
   (kot.length?'<h3>Eksik ya da hatalı adımlar</h3><ul>'+kot.map(function(s){return '<li class="no"><i>✗</i><span>'+et(s)+esc(s.metin)+(s.ayrinti?'<span class="r-ay">'+esc(s.ayrinti)+'</span>':'')+dk(s)+'</span></li>'}).join('')+'</ul>':'')+
   (iyi.length?'<h3>Doğru yapılanlar</h3><ul>'+iyi.map(function(s){return '<li class="ok"><i>✓</i><span>'+esc(s.metin)+(s.ayrinti?'<span class="r-ay">'+esc(s.ayrinti)+'</span>':'')+'</span></li>'}).join('')+'</ul>':'')+
