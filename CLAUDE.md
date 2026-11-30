@@ -100,7 +100,12 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   amonyaklı metanol (`amo`, `amo3` şişeleri hazır), pH tablosu. Kullanıcı kararları: makale protokolü aynen (ders protokolü farklı:
   1×3 mL, 15 dk; görev makaleye göre), 3 örnek / 3 kartuş. Görevde: HLB ve MCX kutuları (`CB2`, `takeCart(tip)`), kartuş etiketi
   örnek adı + tür, görev şişeleri ve çeldiriciler (`SRC` içinde `kd:1`, `MLZ` `kd`; görev dışında yerleri `mlzYer` ile gizli),
-  dispenserde 1,5 mL seçeneği (yalnız görevde), ADJ 15 psi tuzağı (kartuş geçirgenliği `C=0.5`: 15 psi'de yükleme ≈ 3,5 mL/dk,
+  görevde dispenser yok: çözeltiler de örnekler gibi P5000 ile hep 3 mL çekilir (kullanıcı kararı), kartuşa boş yer kadar verilir
+  (taşma yok), artan şişesine/tüpüne geri bırakılır; bir adımda makaledeki toplamdan fazlası verilemez (kullanıcı kararı `kdSinir`:
+  örnekten önce şartlandırma, sonra yıkama, toplama rafındayken elüsyon hedefi); alttaki kartuş şeridinde "bu adımda MeOH 6 mL"
+  (`kdSonGrup`); aynı çözücüde aynı uç, farklı çözücüye geçerken uç değiştirmemek küçük hata (`kdUc`, kullanıcı kararı), aynı
+  uçla başka örneğe girmek örnek karışması (kritik). Görevde üst çubuktaki göstergeler (basınç, gaz, saat, atık) ve "Kartuşun içi"
+  düğmesi gizli (kullanıcı kararı; derslerde duruyor), marka satırı yalnız "SPE". ADJ 15 psi tuzağı (kartuş geçirgenliği `C=0.5`: 15 psi'de yükleme ≈ 3,5 mL/dk,
   5 psi'de ≈ 1,4). PROTO denetimi ve `log()` görevde kapalı; her ekleme `c.kdEk` (sıvı, hacim, taşan, raf, akan hacim/süre,
   atığa/toplamaya), kurutma `c.kdKuru[ekleme no]`. Gruplama: ardışık aynı sıvı bir adım; araya > 1 dk kurutma ya da raf değişimi
   girerse yeni adım. Örnekten öncekiler şartlandırma, son grup elüsyon, aradakiler yıkama. Rapor: kartuş başına SPE akış özeti,

@@ -274,7 +274,8 @@ window.KD_VERI={
     meoh, water, mix, fa, amo, amo3 = 3 gün önce hazırlanmış amonyaklı metanol, h3po4), adj (ADJ regülatörü başlangıcı, psi; tuzak:
     yüksek). hedef: kartus 'hlb'|'mcx', kosul ve yikama [{liq, ml, por (porsiyon sayısı)}], yukle {ml}, yasakYikama (yıkamada
     kullanılırsa kritik), kurutma {psi:[alt,üst], dk:[alt,üst]}, elu {liq, ml}. Akış sınırları (mL/dk): yükleme ve elüsyon 0,5–2,0 doğru,
-    > 3 kritik (analit kaçağı). Kartuş kapasitesi 3 mL: fazlası taşar (kritik). */
+    > 3 kritik (analit kaçağı). Görevde çözeltiler de P5000 ile (3 mL) alınır; kartuşa boş yer kadar verilir (taşma yok) ve bir
+    adımda makaledeki toplamdan fazlası verilemez (kullanıcı kararı; kosul/yikama/elu ml'si sınırdır). */
  'TL-01-S':{id:'TL-01-S',makale:'TL-01',cihaz:'spe',zorluk:2,ad:'HLB: atık suda yasa dışı maddeler',
   baslangic:{ornekler:[{etiket:'CUM',ml:10},{etiket:'CMT',ml:10},{etiket:'PAZ',ml:10}],siseler:['meoh','water','mix','fa','amo','h3po4'],adj:15},
   hedef:{kartus:'hlb',kosul:[{liq:'meoh',ml:9,por:3},{liq:'water',ml:9,por:3}],yukle:{ml:10},yikama:[{liq:'water',ml:9,por:3},{liq:'mix',ml:1.5}],
@@ -291,7 +292,7 @@ window.KD_VERI={
    {id:'toplama',kaynak:'ders',tur:'kritik',iyi:'Elüsyondan önce toplama rafına geçildi; tüplere yalnız elüat aktı',kotu:'Toplama rafı yanlış zamanda kullanıldı: elüat atığa aktı ya da toplama tüplerine başka sıvılar karıştı.',ders:'speelu'},
    {id:'elu',kaynak:'makale',tur:'kucuk',iyi:'Elüsyon: 3 mL metanol',kotu:'Elüsyon çözücüsü ya da hacmi makaledekinden farklı (3 mL düz metanol).',ders:'speelu'},
    {id:'eluAkis',kaynak:'makale',tur:'kucuk',iyi:'Elüsyon akışı 0,5–2,0 mL/dk',kotu:'Elüsyon akışı aralığın dışında; hızlı elüsyonda geri kazanım düşebilir.',ders:'speelu'},
-   {id:'tasma',kaynak:'ders',tur:'kritik',iyi:'Kartuşlar taşmadı (tek seferde en fazla 3 mL)',kotu:'Kartuş taştı! Örnek ya da reaktif kaybedildi.',ders:'speyuk'},
+   {id:'uc',kaynak:'ders',tur:'kucuk',iyi:'Farklı çözücülere ve örneklere geçerken pipet ucu değiştirildi',kotu:'Çözücüler arasında uç değiştirilmedi; şişeler ve kartuşlar kontamine olabilir. Aynı çözücüde aynı uç kullanılabilir.',ders:'speyuk'},
    {id:'karisma',kaynak:'ders',tur:'kritik',iyi:'Her örnek kendi kartuşuna yüklendi',kotu:'Örnek karışması! Analiz geçersiz.',ders:'speyuk'},
    {id:'tamam',kaynak:'makale',tur:'kritik',iyi:'Üç örneğin üçü de işlendi (yükleme ve elüsyon)',kotu:'Bir veya daha fazla örnek işlenmedi.',ders:'spesart'}]},
 

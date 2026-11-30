@@ -290,7 +290,7 @@ html.dersOn body::after{content:"";position:fixed;z-index:19;top:0;right:0;botto
   <section class="stage" id="stage">
     <canvas id="c" tabindex="0" aria-label="CEREX 48 ve laboratuvar tezgâhının etkileşimli 3D modeli"></canvas>
     <div class="hint">Sürükle: döndür · Kaydır: yakınlaş · Nesneye tıkla</div>
-    <div class="hand dvol" id="dvol" hidden><span id="dvolT"></span><button type="button" id="dv1" data-dv="1">1 mL</button><button type="button" id="dv15" data-dv="1.5" hidden>1,5 mL</button><button type="button" id="dv2" data-dv="2">2 mL</button><button type="button" id="dv3" data-dv="3">3 mL</button><button type="button" id="dvBirak">Bırak</button></div>
+    <div class="hand dvol" id="dvol" hidden><span id="dvolT"></span><button type="button" id="dv1" data-dv="1">1 mL</button><button type="button" id="dv2" data-dv="2">2 mL</button><button type="button" id="dv3" data-dv="3">3 mL</button><button type="button" id="dvBirak">Bırak</button></div>
     <div class="hand" id="hand" hidden><span id="handTxt"></span><button type="button" id="btnHPlace" hidden>Rafa yerleştir</button><button type="button" id="btnDrop">Bırak</button></div>
     <div class="views" role="group" aria-label="Kamera açısı">
       <button id="vIso" type="button">Tezgâh</button>
@@ -314,7 +314,7 @@ html.dersOn body::after{content:"";position:fixed;z-index:19;top:0;right:0;botto
       <h2 id="numBas">Numune tüpleri (N1–N5) · 3 mL çek</h2>
       <div class="stack">
         <div class="samples" id="samples"></div>
-        <p class="note">Çözücüler için şişelerin dispenserine tıkla. Numune için önce pipet standından pipeti al, uç kutusundan yeni uç tak. Dökülen sıvıya tıklayıp kurula.</p>
+        <p class="note" id="numNot">Çözücüler için şişelerin dispenserine tıkla. Numune için önce pipet standından pipeti al, uç kutusundan yeni uç tak. Dökülen sıvıya tıklayıp kurula.</p>
       </div>
     </section>
     <section>
@@ -1160,7 +1160,7 @@ function aspirate(id) {
   const s = srcById[id], h = S.hand;
   if (h && h.type === 'cart') return toast('Önce elindeki kartuşu yerine koy.');
   if (h && h.type === 'tissue') return toast('Önce peçeteyi bırak.');
-  if (s.liq !== 'sample') {
+  if (s.liq !== 'sample' && !KDG) {
     if (h && h.type === 'pip') return toast('Çözücüler şişe başı dispenserle verilir. Önce pipetin ucunu at ve pipeti standına koy.');
     if (!mlzVar(s.id)) return toast(`${s.title} tezgâhta değil: üstteki 🧰 Tezgâh düğmelerinden getir.`);
     if (h && h.type === 'disp' && h.src === s) { S.hand = null; return toast(`${s.title} dispenseri bırakıldı.`); }
@@ -1168,18 +1168,21 @@ function aspirate(id) {
     S.hand = { type: 'disp', src: s };
     return toast(`${s.title} dispenseri seçildi: kartuşa tıklayınca ${S.dispVol} mL verir (hacmi üstteki kutudan 1–3 mL ayarla).`, true);
   }
-  if (!h || h.type !== 'pip') return toast('Numune otomatik pipetle alınır: önce pipet standındaki P5000’i al.');
+  if (!h || h.type !== 'pip') return toast(KDG ? 'Önce pipet standındaki P5000’i al (3 mL çeker).' : 'Numune otomatik pipetle alınır: önce pipet standındaki P5000’i al.');
   if (!h.uc) return toast('Pipette uç yok: önce uç kutusundan yeni uç tak.');
   if (h.vol > 0.005) {
-    if (h.src === s) { s.vol += h.vol; h.vol = 0; return toast(`Pipetteki ${s.title} tüpüne geri bırakıldı.`); }
+    if (h.src === s) { s.vol += h.vol; h.vol = 0; return toast(`Pipetteki ${s.title} ${s.liq === 'sample' ? 'tüpüne' : 'şişesine'} geri bırakıldı.`); }
+    if (KDG) return toast(`Pipette ${h.vol.toFixed(1)} mL ${h.src.title} var. Önce kartuşa ver ya da kendi ${h.src.liq === 'sample' ? 'tüpüne' : 'şişesine'} geri bırak.`);
     if (h.src.j !== s.j) {
       if (S.ders) return uyar(`⛔ Dur! Pipette N${h.src.j + 1} var. ${s.title} tüpüne boşaltırsan o numune kontamine olur: bu ciddi bir hata, izin veremem. Pipetteki numuneyi kendi tüpüne (N${h.src.j + 1}) bırak ya da K${h.src.j + 1} kartuşuna ver.`);
       s.vol += h.vol; h.vol = 0; log(`K${s.j + 1}: N${s.j + 1} tüpüne N${h.src.j + 1} numunesi boşaltıldı (numune kontamine).`); return;
     }
     return toast(`Pipette ${h.vol.toFixed(1)} mL ${h.src.title} var. Önce kartuşa ver ya da kendi tüpüne geri bırak.`);
   }
-  if (!mlzVar('num')) return toast('Numune tüpleri tezgâhta değil: üstteki 🧰 Tezgâh düğmelerinden getir.');
-  if (h.uc.j != null && h.uc.j !== s.j) {
+  if (s.liq === 'sample' && !mlzVar('num')) return toast('Numune tüpleri tezgâhta değil: üstteki 🧰 Tezgâh düğmelerinden getir.');
+  if (s.liq !== 'sample' && !mlzVar(s.id)) return toast(`${s.title} tezgâhta değil.`);
+  if (KDG) kdUc(h.uc, s);
+  else if (h.uc.j != null && h.uc.j !== s.j) {
     if (S.ders) return uyar(`⛔ Dur! Bu uç N${h.uc.j + 1} numunesine girdi: N${s.j + 1} tüpüne girersen çapraz kontaminasyon olur. Bu ciddi bir hata, izin veremem. Ucu uç atık kutusuna at, yeni uç tak.`);
     log(`K${s.j + 1}: N${h.uc.j + 1} numunesinin ucuyla N${s.j + 1} tüpüne girildi (çapraz kontaminasyon).`);
   }
@@ -1221,7 +1224,9 @@ function dispense(k) {
   if (S.ders && !dsp && hh.src.liq === 'sample' && hh.src.j !== k) return uyar(`⛔ Dur! Pipette N${hh.src.j + 1} var, K${k + 1} ise N${k + 1} içindir. Yanlış numuneyi yanlış kartuşa eklersen sonuç başka bir kişiye yazılır: bu ciddi bir hata, izin veremem. Numuneyi K${hh.src.j + 1} kartuşuna ver.`);
   const room = CART_CAP - cartVol(c);
   if (room < 0.02) return toast(`K${k + 1} dolu (3 mL). Akmasını bekle.`);
-  const src = hh.src, ver = dsp ? Math.min(S.dispVol || 3, src.vol) : hh.vol, v = Math.min(room, ver), tas = dsp ? ver - v : 0, L = LIQ[src.liq];
+  const sin = KDG && !dsp ? kdSinir(c, hh.src) : Infinity;
+  if (sin <= 0.02) return toast(`${kdKAd(c)}: bu adımda ${LIQ[hh.src.liq].name} için makaledeki miktar tamamlandı. Pipetteki fazlayı şişesine geri bırak.`);
+  const src = hh.src, ver = dsp ? Math.min(S.dispVol || 3, src.vol) : hh.vol, v = Math.min(room, ver, sin), tas = dsp ? ver - v : 0, L = LIQ[src.liq];
   if (KDG) kdEkleme(c, src, v, tas, ver);
   let exp = KDG ? null : PROTO[c.step];
   if (KDG) { }
@@ -1889,7 +1894,8 @@ function updateUI() {
     else if (!exp) t = `Bitti · eluat ${c.eluate.toFixed(1)} mL`;
     else if (exp.dry) t = `Kurutma ${(c.dry / 60).toFixed(1)} / 15 dk`;
     else t = `${exp.short} ${Math.min(c.added, 99).toFixed(1)} / ${exp.ml} mL`;
-    if (sz && (c.where === 'rack' || c.where === 'stand')) t = v > 0.002 ? `İçinde ${v.toFixed(1)} mL ${LIQ[c.layers[c.layers.length - 1].liq].name}` : 'Boş' + (c.where === 'rack' && S.tubeVol[c.hole] > 0.005 ? ` · tüpte ${S.tubeVol[c.hole].toFixed(1)} mL` : '');
+    if (KDG && (c.where === 'rack' || c.where === 'stand')) { const gr = kdSonGrup(c); t = (v > 0.002 ? `İçinde ${v.toFixed(1)} mL` : 'Boş') + (gr ? ` · bu adımda ${gr.ad} ${kdF1(gr.tot)} mL` : ''); }
+    else if (sz && (c.where === 'rack' || c.where === 'stand')) t = v > 0.002 ? `İçinde ${v.toFixed(1)} mL ${LIQ[c.layers[c.layers.length - 1].liq].name}` : 'Boş' + (c.where === 'rack' && S.tubeVol[c.hole] > 0.005 ? ` · tüpte ${S.tubeVol[c.hole].toFixed(1)} mL` : '');
     $('#lsT' + c.k).textContent = t;
     $('#lsF' + c.k).innerHTML = c.where === 'rack' ? c.flow.toFixed(2) + '<small> mL/dk</small>' : '—';
     const bar = $('#lsB' + c.k); bar.style.width = (v / CART_CAP * 100).toFixed(0) + '%';
@@ -2220,6 +2226,32 @@ function kdEkleme(c, src, v, tas) {
   if (tas > 0.02) { kdHata('tasma', `${kdKAd(c)}: ${kdF1(tas)} mL ${LIQ[src.liq].name}`); kn('Kartuş taştı! Örnek/reaktif kaybedildi.'); }
   if (src.liq === 'sample' && src.j !== c.k) { kdHata('karisma', `${src.title} → ${kdKAd(c)}`); kn('Örnek karışması! Analiz geçersiz.'); }
 }
+/* pipet ucu: aynı çözücüde aynı uç kullanılabilir; farklı çözücüye ya da örneğe geçerken yeni uç (değilse hata) */
+function kdUc(u, s) {
+  const kim = s.liq === 'sample' ? 'n:' + s.j : 's:' + s.id, ad = k => k.startsWith('n:') ? (srcById['n' + (+k.slice(2) + 1)] || {}).title : (srcById[k.slice(2)] || {}).title;
+  if (u.kim && u.kim !== kim) {
+    if (u.kim.startsWith('n:') && kim.startsWith('n:')) { kdHata('karisma', `aynı uçla ${ad(u.kim)} → ${ad(kim)}`); kn('Örnek karışması! Aynı uçla başka örneğe girildi.'); }
+    else kdHata('uc', `${ad(u.kim)} → ${ad(kim)}`);
+  }
+  u.kim = kim;
+}
+/* kartuşun son adımı: ardışık aynı sıvı (araya kurutma ya da raf değişimi girmemiş) ve toplamı */
+function kdSonGrup(c) {
+  const E = c.kdEk; if (!E.length) return null;
+  const son = E[E.length - 1], raf = S.wasteT > 0.5 ? 'atik' : 'top', kd = c.kdKuru[E.length];
+  if ((kd && kd.t > 60) || son.raf !== raf) return null;
+  let tot = 0;
+  for (let i = E.length - 1; i >= 0; i--) { const e = E[i]; if (e.liq !== son.liq) break; tot += e.v; const k2 = c.kdKuru[i]; if ((k2 && k2.t > 60) || (i > 0 && E[i - 1].raf !== e.raf)) break; }
+  return { liq: son.liq, tot, ad: son.liq === 'sample' ? 'örnek' : LIQ[son.liq].name };
+}
+/* kullanıcı kararı: bir çözeltiden makaledeki toplamdan fazlası verilemez (aşama: örnekten önce şartlandırma, sonra yıkama,
+   toplama rafındayken elüsyon). Hedefte olmayan sıvı (ör. yıkamada metanol) sınırlanmaz; değerlendirmede hata olur. */
+function kdSinir(c, src) {
+  if (src.liq === 'sample') return Infinity;
+  const H = KDG.hedef, gr = kdSonGrup(c), tot = gr && gr.liq === src.liq ? gr.tot : 0, yuk = c.kdEk.some(e => e.liq === 'sample');
+  const asama = !yuk ? H.kosul : S.wasteT <= 0.5 ? [H.elu] : H.yikama, t = asama.find(x => x.liq === src.liq);
+  return t ? t.ml - tot : Infinity;
+}
 function kdKur(g) {
   KDG = null; KDL = { t0: Date.now(), hata: [], not: null };
   dersReset('free');
@@ -2239,8 +2271,16 @@ function kdKur(g) {
   document.querySelectorAll('#samples [data-src]').forEach(b => { const q = srcById[b.dataset.src]; b.hidden = !(q.j < n); b.querySelector('span').textContent = q.title; });
   document.querySelectorAll('.lane').forEach(el => { const k = +el.dataset.k, o = B.ornekler[k]; const id = el.querySelector('.id'); if (id && o) id.textContent = o.etiket; });
   setSpeed(10); setMode('off'); setReg('max', 0); setReg('adj', B.adj); S.adj0 = S.adj;
-  /* görevde dispenser 1,5 mL'ye de ayarlanabilir (makalede 1,5 mL porsiyonlar var) */
-  $('#dv15').hidden = false; $('#numBas').textContent = 'Numune tüpleri · 3 mL çek';
+  /* görevde dispenser yok: çözeltiler de örnekler gibi P5000 ile (3 mL) alınır */
+  $('#numBas').textContent = 'Numune tüpleri · 3 mL çek';
+  /* kullanıcı kararı: görevde üst çubuktaki göstergeler (basınç, gaz, saat, atık) ve "Kartuşun içi" düğmesi yok; basınç yalnız
+     cihazın manometrelerinden okunur. Marka satırı kartuş türünü ele vermesin diye yalnız "SPE" */
+  document.querySelectorAll('.top .ros, #btnAnim').forEach(e => { e.style.display = 'none'; });
+  { const b = document.querySelector('.top .brand > span:last-child'); if (b) b.textContent = 'SPE'; }
+  /* dispenserler görevde yok: şişe başlıkları gizli, yardım yazısı pipete göre; görevde olmayan şişelerin menü düğmesi gizli */
+  SRC.forEach(q => { if (q.disp) q.disp.visible = false; });
+  $('#numNot').textContent = 'Örnekler ve çözeltiler pipet standındaki P5000 ile (3 mL) alınır: pipeti al, uç tak, şişeye ya da tüpe tıkla, sonra kartuşa. Fazlası kendi kabına geri bırakılır.';
+  document.querySelectorAll('[data-mlz]').forEach(b => { if (srcById[b.dataset.mlz] && !B.siseler.includes(b.dataset.mlz)) b.hidden = true; });
   render();
 }
 /* bir kartuşun eklemeleri → gruplar (ardışık aynı sıvı) ve adımlar */
@@ -2260,7 +2300,7 @@ function kdAnaliz(c) {
   const kd = elu ? c.kdKuru[elu.ek[0]] : null, kuru = kd && kd.t > 1 ? { dk: kd.t / 60, psi: kd.pt / kd.t } : null;
   return { runs, iS, elu, kos, yik, yuk, yr: iS >= 0 ? runs[iS] : null, kuru };
 }
-const kdUyar = (L, H) => L.length === H.length && L.every((r, i) => r.liq === H[i].liq && Math.abs(r.v - H[i].ml) <= 0.3 && (!H[i].por || r.n === H[i].por));
+const kdUyar = (L, H) => L.length === H.length && L.every((r, i) => r.liq === H[i].liq && Math.abs(r.v - H[i].ml) <= 0.3 && (!H[i].por || r.n >= H[i].por));
 const kdHacimYaz = r => r.n > 1 && r.parca.every(x => Math.abs(x - r.parca[0]) < 0.05) ? `${r.n} × ${kdF1(r.parca[0])} mL` : r.n > 1 ? `${kdF1(r.v)} mL (${r.parca.map(kdF1).join(' + ')})` : `${kdF1(r.v)} mL`;
 const kdSivi = (r, c) => r.liq === 'sample' ? (KDG.baslangic.ornekler[c.k] || {}).etiket + ' (örnek)' : (srcById[r.id] && srcById[r.id].eski ? 'MeOH/NH₃ 95:5 (3 gün önce)' : LIQ[r.liq].name);
 function kdDegerlenir() { return !!KDG && carts.slice(0, S.nCart).some(c => c.kdEk.length > 0); }
@@ -2287,7 +2327,7 @@ function kdDegerlendir() {
   const ea = x => x.a.elu ? x.a.elu.akis : null;
   OK.eluAkis = A.every(x => ea(x) != null && ea(x) >= 0.5 && ea(x) <= 2); AY.eluAkis = ayr(x => `${ad(x.c)}: ${ea(x) != null ? kdF1(ea(x)) + ' mL/dk' : 'akmadı'}`);
   const eluKacak = A.filter(x => ea(x) != null && ea(x) > 3);
-  ['tasma', 'karisma'].forEach(id => { const h = hata(id); OK[id] = !h; AY[id] = h ? h.ayr.join(' · ') : ''; });
+  ['tasma', 'karisma', 'uc'].forEach(id => { const h = hata(id); OK[id] = !h; AY[id] = h ? h.ayr.join(' · ') : ''; });
   OK.tamam = A.every(x => x.a.iS >= 0 && x.a.elu); AY.tamam = ayr(x => x.a.iS >= 0 && x.a.elu ? '' : `${ad(x.c)}: ${x.a.iS < 0 ? 'örnek yüklenmedi' : 'elüsyon yapılmadı'}`);
   const satir = g.kontroller.map(k => ({ id: k.id, kaynak: k.kaynak, tur: k.tur, ok: !!OK[k.id], metin: OK[k.id] ? k.iyi : k.kotu, ayrinti: AY[k.id] || '', ders: k.ders }));
   if (kacak.length) satir.push({ id: 'kacak', kaynak: 'makale', tur: 'kritik', ok: false, metin: 'Analit kaçağı (breakthrough)! Analitler sorbente tutunmadan geçti (yükleme > 3 mL/dk).', ayrinti: kacak.map(x => ad(x.c) + ': ' + kdF1(ak(x)) + ' mL/dk').join(' · '), ders: 'speyuk' });
@@ -2295,7 +2335,7 @@ function kdDegerlendir() {
   const say = k => ({ ok: satir.filter(x => x.kaynak === k && x.ok).length, top: satir.filter(x => x.kaynak === k).length }), kritik = satir.some(x => !x.ok && x.tur === 'kritik');
   const KISA = { kartus: 'yanlış kartuş seçtin', kosul: 'şartlandırmayı makaledeki gibi yapmadın', yukHacim: 'örnek hacmini tutturamadın', yukAkis: 'yükleme akışını ~1 mL/dk’ya getirmedin', yikama: 'yıkamayı makaledeki gibi yapmadın',
     zayifYikama: 'yıkamada fazla güçlü çözücü kullandın', kurutma: 'kurutmayı 20 psi, 10 dk yapmadın', toplama: 'toplama rafını doğru zamanda kullanmadın', elu: 'elüsyonu makaledeki gibi yapmadın', eluAkis: 'elüsyon akışını ayarlamadın',
-    tasma: 'kartuşu taşırdın', karisma: 'örnekleri karıştırdın', tamam: 'bütün örnekleri işlemedin', kacak: 'yüklemeyi çok hızlı yaptın', eluKacak: 'elüsyonu çok hızlı yaptın' };
+    tasma: 'kartuşu taşırdın', karisma: 'örnekleri karıştırdın', uc: 'çözücüler arasında uç değiştirmedin', tamam: 'bütün örnekleri işlemedin', kacak: 'yüklemeyi çok hızlı yaptın', eluKacak: 'elüsyonu çok hızlı yaptın' };
   const SONUC = { karisma: 'Adli toksikolojide örnek karışması en ciddi hatalardan biridir: sonuç başka bir örneğe yazılır.', zayifYikama: 'Gerçekte analitler yıkama sıvısıyla atığa gider; geri kazanım sıfıra yakın olur.', toplama: 'Gerçekte elüat ya kaybolur ya da matriks ve yıkama sıvılarıyla kirlenir.', kacak: 'Gerçekte analitler tutunmadan atığa gider; sonuç olduğundan düşük çıkar.', kartus: 'Yanlış sorbent seçilince protokolün hiçbir adımı amacına uygun çalışmaz.' };
   const m = say('makale'), d = say('ders'), yan = satir.filter(x => !x.ok), dy = yan.filter(x => x.kaynak === 'ders'), my = yan.filter(x => x.kaynak === 'makale');
   let oz = m.ok === m.top ? `Makaledeki protokole tam uyum sağladın (${m.ok}/${m.top}).` : `Makaledeki adımların ${m.top - m.ok} tanesine uymadın (${m.ok}/${m.top}).`;
@@ -2308,11 +2348,11 @@ function kdDegerlendir() {
     const sat = [];
     a.runs.forEach((r, i) => {
       let adim, ok;
-      if (i < a.iS || a.iS < 0) { const h = H.kosul[i]; adim = `Şartlandırma ${i + 1}`; ok = !!h && r.liq === h.liq && Math.abs(r.v - h.ml) <= 0.3 && (!h.por || r.n === h.por); }
+      if (i < a.iS || a.iS < 0) { const h = H.kosul[i]; adim = `Şartlandırma ${i + 1}`; ok = !!h && r.liq === h.liq && Math.abs(r.v - h.ml) <= 0.3 && (!h.por || r.n >= h.por); }
       else if (i === a.iS) { adim = 'Yükleme'; ok = Math.abs(a.yuk - H.yukle.ml) <= 0.3 && r.akis != null && r.akis >= 0.5 && r.akis <= 2; }
       else if (r === a.elu) { if (a.kuru || true) sat.push(`<tr><td>Kurutma</td><td>–</td><td>${a.kuru ? kdF1(a.kuru.psi) + ' psi, ' + kdF1(a.kuru.dk) + ' dk' : 'yapılmadı'}</td><td>–</td><td>Atık</td>${durum(x.a.kuru && x.a.kuru.psi >= H.kurutma.psi[0] && x.a.kuru.psi <= H.kurutma.psi[1] && x.a.kuru.dk >= H.kurutma.dk[0] && x.a.kuru.dk <= H.kurutma.dk[1])}</tr>`);
         adim = 'Elüsyon'; ok = r.liq === H.elu.liq && Math.abs(r.v - H.elu.ml) <= 0.3 && r.akis != null && r.akis >= 0.5 && r.akis <= 2 && r.atk <= 0.1 && !(srcById[r.id] || {}).eski; }
-      else { const yi = i - a.iS - 1, h = H.yikama[yi]; adim = `Yıkama ${yi + 1}`; ok = !!h && r.liq === h.liq && Math.abs(r.v - h.ml) <= 0.3 && (!h.por || r.n === h.por) && !H.yasakYikama.includes(r.liq); }
+      else { const yi = i - a.iS - 1, h = H.yikama[yi]; adim = `Yıkama ${yi + 1}`; ok = !!h && r.liq === h.liq && Math.abs(r.v - h.ml) <= 0.3 && (!h.por || r.n >= h.por) && !H.yasakYikama.includes(r.liq); }
       const kon = r.top + r.atk < 0.01 ? (S.wasteT > 0.5 ? 'Atık' : 'Toplama') : r.top > r.atk ? 'Toplama' : 'Atık';
       sat.push(`<tr><td>${adim}</td><td>${kdSivi(r, c)}</td><td>${kdHacimYaz(r)}</td><td>${r.akis != null ? kdF1(r.akis) : '–'}</td><td>${kon}</td>${durum(ok)}</tr>`);
     });
