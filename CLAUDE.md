@@ -102,7 +102,9 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   önce), pH okuma (±1), pH hedefteyken yükleme, şerit atıldı mı, bazik elüsyon (kritik), taze. Raporda pH tablosu, MCX ve BLANK/QC
   bilgi kutuları. "🧪 pH ölç" penceresi (`phKur`, `phCiz`; her SPE görevinde açılır, HLB'de değerlendirilmez): kutudan şerit al →
   tüpe/şişeye daldır (~2 sn) → karşılaştır (ortak panel) → kaydet (geri bildirim yok) → at; okumalar `S.kdPh.kayit`; atılmadan
-  yeni şerit alınırsa eskisi tezgâhta kalır; pH dersi bitmediyse Molli notu. Ortak pH dosyası `ph_serit.js` (`PHS`: SKALA, YUZ,
+  yeni şerit alınırsa eskisi tezgâhta kalır; pH dersi bitmediyse Molli notu. Kullanıcı isteğiyle: listede yalnız örnek tüpleri;
+  şerit alınınca pencere küçülür (`.kucuk`) ve kamera örnek tüplerine yaklaşır (`phKamera`), elde 3B şerit (`phSerit3D`)
+  görünür; tezgâhta örnek tüpüne tıklamak (elde pipet yokken) şeridi o tüpe daldırır ve şerit tüpe iner; atınca kamera geri döner. Ortak pH dosyası `ph_serit.js` (`PHS`: SKALA, YUZ,
   karşılaştırma paneli `kur`/`ciz`, kimlikler `#cmpT-on`, `#cmpC-<pH>`, `#cmpKaydet`); pH dersi (`ph_pilot.html`) de bunu
   kullanır. Raporda başka sayfadaki derse kısayol: `KD_VERI.dersSayfa` (pH dersleri → ph_pilot.html).
   Elüsyon tüpleri (kullanıcı isteği, görevde): toplama rafındaki tüpler kendiliğinden gelmez; sağ panelde "🧫 Temiz elüsyon

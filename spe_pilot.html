@@ -1160,6 +1160,8 @@ function returnToRack(c) {
 /* çözücüler şişe başı dispenserle (seçilir, her kartuş tıklamasında 3 mL), numuneler otomatik pipetle ve her numuneye yeni uçla alınır */
 function aspirate(id) {
   const s = srcById[id], h = S.hand;
+  /* görevde elde pH şeridi varken (pipet yokken) örnek tüpüne tıklamak şeridi o tüpe daldırır */
+  if (KDG && S.kdPh && S.kdPh.serit && !h && s.liq === 'sample') return phDaldir(id);
   if (h && h.type === 'cart') return toast('Önce elindeki kartuşu yerine koy.');
   if (h && h.type === 'tissue') return toast('Önce peçeteyi bırak.');
   if (s.liq !== 'sample' && !KDG) {
@@ -1828,6 +1830,7 @@ function frame(now) {
     q.m.scale.setScalar(Math.max(0.01, 1 - q.wipe * 0.6)); q.m.material.opacity = 0.75 * Math.max(0, 1 - q.wipe);
     if (q.wipe >= 1) { bench.remove(q.m); q.m.geometry.dispose(); q.m.material.dispose(); puddles.splice(i, 1); }
   }
+  if (KDG) phSerit3D();
   /* drops */
   let k = 0;
   for (const d of dropS) {
@@ -2301,6 +2304,7 @@ function phKur() {
 #phW .phStrip{width:30px;height:150px;border-radius:3px;background:#FAFAF7;border:1px solid #CFCAB8;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:3px}
 #phW .phStrip i{display:block;height:20px;border-radius:1px;transition:background-color .8s ease}#phW .phStrip.yok{visibility:hidden}#phW .phSer small{font-size:12px;color:#3E4A4F;text-align:center;max-width:150px}
 #phW .phIs{flex:1;display:grid;gap:8px;min-width:260px}#phW .phRow{display:flex;gap:8px;flex-wrap:wrap}#phW .phKap{display:flex;gap:6px;flex-wrap:wrap}#phW .sub{font-size:12px;color:#55646A;font-weight:600}
+#phW.kucuk{top:auto;bottom:112px;width:min(430px,calc(100vw - 32px))}#phW.kucuk .phNot,#phW.kucuk #phCmp{display:none}#phW.kucuk .phStrip{height:96px}#phW.kucuk .phStrip i{height:12px}
 #kdPhB{width:100%;min-height:40px;border-radius:10px;border:0;background:#7A45D6;color:#fff;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:8px}`;
   document.head.appendChild(st);
   const w = document.createElement('div'); w.id = 'phW'; w.hidden = true; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'pH ölç');
@@ -2308,7 +2312,7 @@ function phKur() {
    <div class="phNot" id="phNot" hidden>🟣 <b>Molli:</b> pH ölçümünü <b>Temel beceriler › pH indikatör şeridi</b> eğitiminde öğrenebilirsin.</div>
    <div class="phU"><div class="phSer"><div class="phStrip yok" id="phStrip"><i></i><i></i><i></i><i></i></div><small id="phDurum"></small></div>
     <div class="phIs"><div class="phRow"><button id="phAl">Kutudan şerit al</button><button id="phAt">Şeridi atık kabına at</button></div>
-     <div class="sub">Şeridi daldır (~2 sn):</div><div class="phKap" id="phKap"></div></div></div><div id="phCmp"></div>`;
+     <div class="sub">Şeridi örneğe daldır (~2 sn) · ya da tezgâhta örnek tüpüne tıkla:</div><div class="phKap" id="phKap"></div></div></div><div id="phCmp"></div>`;
   document.body.appendChild(w);
   $('#phX').onclick = () => { S.kdPh.ac = false; render(); };
   $('#phAl').onclick = phSeritAl; $('#phAt').onclick = phAt;
@@ -2318,7 +2322,8 @@ function phKur() {
 }
 function phKaplar() {
   const B = KDG.baslangic;
-  $('#phKap').innerHTML = SRC.filter(q => (q.liq === 'sample' && !q.spare && q.j < S.nCart) || (!q.j && q.j !== 0 && B.siseler.includes(q.id)))
+  /* kullanıcı kararı: yalnız örnek tüpleri ölçülür */
+  $('#phKap').innerHTML = SRC.filter(q => q.liq === 'sample' && !q.spare && q.j < S.nCart)
     .map(q => `<button type="button" data-ph="${q.id}">${q.title}</button>`).join('');
   $('#phKap').querySelectorAll('[data-ph]').forEach(b => b.onclick = () => phDaldir(b.dataset.ph));
 }
@@ -2326,7 +2331,7 @@ function phSeritAl() {
   const P = S.kdPh; if (P.dip) return;
   if (P.serit && P.serit.st === 'yeni') return toast('Elinde zaten yeni bir şerit var.');
   if (P.serit) P.tezgah++;
-  P.serit = { st: 'yeni', ph: null, kap: null }; P.sec = null; toast('Kutudan yeni bir şerit aldın.', true); render();
+  P.serit = { st: 'yeni', ph: null, kap: null }; P.sec = null; toast('Kutudan yeni bir şerit aldın: örnek tüpüne tıklayıp daldır.', true); phKamera(true); render();
 }
 function phDaldir(id) {
   const P = S.kdPh, q = srcById[id]; if (P.dip) return;
@@ -2345,12 +2350,36 @@ function phKaydet() {
 function phAt() {
   const P = S.kdPh; if (P.dip) return;
   if (!P.serit) return toast('Elinde şerit yok.');
-  P.serit = null; P.sec = null; toast('Şerit atık kabına atıldı.', true); render();
+  P.serit = null; P.sec = null; toast('Şerit atık kabına atıldı.', true); phKamera(false); render();
+}
+/* kamera: şerit alınınca örnek tüplerine yaklaşır, şerit atılınca genel görünüme döner */
+function phKamera(yakin) {
+  if (!yakin) return view(...VIEW_ISO);
+  const t = STR.localToWorld(V3(0.1, 0.85, 0)); view([t.x + 0.3, t.y + 1.1, t.z + 2.9], [t.x, t.y - 0.15, t.z]);
+}
+/* 3B pH şeridi: beyaz çubuk, ucunda 4 ped (ped 1 üstte). Eldeyken örnek tüplerinin önünde durur; daldırırken tüpün içine iner. */
+let phS3 = null;
+function phSerit3D() {
+  const P = S.kdPh;
+  if (!phS3) { const g = new THREE.Group(); g.add(mesh(box(0.045, 1.25, 0.008), M.white, 0, 0.625, 0, 'pH şeridi')); const pads = [];
+    for (let j = 0; j < 4; j++) { const m = new THREE.MeshStandardMaterial({ color: 0xefe9d6, roughness: 0.8 }); const p = new THREE.Mesh(box(0.05, 0.045, 0.014), m); p.position.y = 0.03 + (3 - j) * 0.055; g.add(p); pads.push(m); }
+    g.userData.pads = pads; g.visible = false; bench.add(g); phS3 = g; }
+  phS3.visible = !!(P && P.serit);
+  if (!phS3.visible) return;
+  const renk = P.serit.st !== 'yeni' && !P.dip ? window.PHS.pedler(P.serit.ph) : window.PHS.pedler(null);
+  phS3.userData.pads.forEach((m, j) => m.color.set(renk[j]));
+  const tupYer = id => { const q = srcById[id]; return q && q.sprite ? bench.worldToLocal(q.sprite.parent.localToWorld(V3(0, 0, 0))) : null; };
+  if (P.dip) { const y0 = tupYer(P.dip.kap); if (y0) { const k = (Date.now() - P.dip.t0) / 2000, dn = k < 0.2 ? k / 0.2 : k < 0.8 ? 1 : Math.max(0, 1 - (k - 0.8) / 0.2);
+    phS3.position.set(y0.x, y0.y + 1.35 - dn * 1.15, y0.z); phS3.rotation.set(0, 0, 0); return; } }
+  const t = bench.worldToLocal(STR.localToWorld(V3(0.66, 0.42, 0.08)));
+  phS3.position.set(t.x, t.y + Math.sin(performance.now() / 500) * 0.02, t.z); phS3.rotation.set(0, 0, -0.25);
 }
 function phCiz() {
   const P = S.kdPh, w = $('#phW'); if (!P || !w) return;
   if (P.dip && Date.now() - P.dip.t0 >= 2000) { P.serit = { st: 'islak', ph: P.dip.ph, kap: P.dip.kap }; P.dip = null; P.sec = null; }
   w.hidden = !P.ac; $('#kdPhB').classList.toggle('on', P.ac); if (w.hidden) return;
+  /* şerit elde ve henüz okunmadıysa pencere küçülür: tezgâhta tüpe daldırma görünsün */
+  w.classList.toggle('kucuk', !!P.serit && (P.serit.st !== 'islak' || !!P.dip));
   $('#phNot').hidden = phDersBitti();
   if (!$('#phKap').children.length) phKaplar();
   const sr = P.serit, renk = sr && sr.st !== 'yeni' && !P.dip ? window.PHS.pedler(sr.ph) : window.PHS.pedler(null);
