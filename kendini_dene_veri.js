@@ -22,8 +22,8 @@ window.KD_VERI={
    makaleOlcut:'hacimler, ekleme sırası, bütün tüpler',dersOlcut:'pipet seçimi, teknik, uç, doğru tüp, kapak…',
    gorevMetni:'Makalede fosforlu kalemle işaretlenen pipetleme adımlarını laboratuvar tezgâhında uygulayın. Örnekleriniz ve reaktifleriniz tezgâhta hazır.'},
   {id:'gaz',ad:'Gaz tüp odası',ic:'🧯',sayfa:'gaz_pilot.html',dersler:['gaztani','gazoku','gazhe','gazar'],gorevler:[]},
-  {id:'spe',ad:'Katı faz ekstraksiyonu (SPE)',ic:'🧪',sayfa:'spe_pilot.html',dersler:['spetani','spesart','speyuk','speelu'],gorevler:['TL-01-S'],
-   makaleOlcut:'kartuş, hacim ve porsiyonlar, akış, kurutma',dersOlcut:'zayıf yıkama, toplama rafı, taşma, numune eşleşmesi…',
+  {id:'spe',ad:'Katı faz ekstraksiyonu (SPE)',ic:'🧪',sayfa:'spe_pilot.html',dersler:['spetani','spesart','speyuk','speelu'],gorevler:['TL-01-S','TL-04-S'],
+   makaleOlcut:'kartuş, hacim ve porsiyonlar, akış, kurutma',dersOlcut:'yıkama, toplama rafı, pipet ucu, örnek eşleşmesi, pH…',
    gorevMetni:'Makalede fosforlu kalemle işaretlenen katı faz ekstraksiyonu adımlarını pozitif basınçlı SPE cihazında uygulayın. Örnekleriniz ön işlemden geçmiş ve tezgâhta hazır.'},
   {id:'hsgcms',ad:'HS-GC-MS',ic:'📈',sayfa:'hsgcms_pilot.html',dersler:['sistani','hsyukle','hstus','gctus','pctani','pcsekans','hsbaslat','hsgctest'],gorevler:[]}],
 
@@ -277,7 +277,7 @@ window.KD_VERI={
     > 3 kritik (analit kaçağı). Görevde çözeltiler de P5000 ile (3 mL) alınır; kartuşa boş yer kadar verilir (taşma yok) ve bir
     adımda makaledeki toplamdan fazlası verilemez (kullanıcı kararı; kosul/yikama/elu ml'si sınırdır). */
  'TL-01-S':{id:'TL-01-S',makale:'TL-01',cihaz:'spe',zorluk:2,ad:'HLB: atık suda yasa dışı maddeler',
-  baslangic:{ornekler:[{etiket:'CUM',ml:10},{etiket:'CMT',ml:10},{etiket:'PAZ',ml:10}],siseler:['meoh','water','mix','fa','amo','h3po4'],adj:15},
+  baslangic:{ornekler:[{etiket:'CUM',ml:10,ph:7},{etiket:'CMT',ml:10,ph:7},{etiket:'PAZ',ml:10,ph:7}],siseler:['meoh','water','mix','fa','amo','h3po4'],adj:15},
   hedef:{kartus:'hlb',kosul:[{liq:'meoh',ml:9,por:3},{liq:'water',ml:9,por:3}],yukle:{ml:10},yikama:[{liq:'water',ml:9,por:3},{liq:'mix',ml:1.5}],
    yasakYikama:['meoh','amo'],kurutma:{psi:[15,30],dk:[8,15]},elu:{liq:'meoh',ml:3},
    bilgi:'<b>HLB neden atık su için?</b> HLB tek bir hidrofobik mekanizmayla asidik (THC-COOH), nötr ve bazik (amfetaminler, kokain, benzoilekgonin) analitleri birlikte tutar. Bu yüzden altı analit tek kartuşta, örnek pH’ı ayarlanmadan ekstrakte edilebilir. Karşılığında yıkama zayıf tutulmalıdır: su/metanol 4:1 (%20 metanol) girişimleri azaltırken analitleri kartuşta bırakır; saf metanol ise zaten elüsyon çözücüsüdür. <i>Not: HLB su ile ıslanabilen polimerik bir sorbenttir; şartlandırma eksikliği silika bazlı kartuşlardaki kadar kritik değildir.</i>'},
@@ -292,6 +292,38 @@ window.KD_VERI={
    {id:'toplama',kaynak:'ders',tur:'kritik',iyi:'Elüsyondan önce toplama rafına geçildi; tüplere yalnız elüat aktı',kotu:'Toplama rafı yanlış zamanda kullanıldı: elüat atığa aktı ya da toplama tüplerine başka sıvılar karıştı.',ders:'speelu'},
    {id:'elu',kaynak:'makale',tur:'kucuk',iyi:'Elüsyon: 3 mL metanol',kotu:'Elüsyon çözücüsü ya da hacmi makaledekinden farklı (3 mL düz metanol).',ders:'speelu'},
    {id:'eluAkis',kaynak:'makale',tur:'kucuk',iyi:'Elüsyon akışı 0,5–2,0 mL/dk',kotu:'Elüsyon akışı aralığın dışında; hızlı elüsyonda geri kazanım düşebilir.',ders:'speelu'},
+   {id:'uc',kaynak:'ders',tur:'kucuk',iyi:'Farklı çözücülere ve örneklere geçerken pipet ucu değiştirildi',kotu:'Çözücüler arasında uç değiştirilmedi; şişeler ve kartuşlar kontamine olabilir. Aynı çözücüde aynı uç kullanılabilir.',ders:'speyuk'},
+   {id:'karisma',kaynak:'ders',tur:'kritik',iyi:'Her örnek kendi kartuşuna yüklendi',kotu:'Örnek karışması! Analiz geçersiz.',ders:'speyuk'},
+   {id:'tamam',kaynak:'makale',tur:'kritik',iyi:'Üç örneğin üçü de işlendi (yükleme ve elüsyon)',kotu:'Bir veya daha fazla örnek işlenmedi.',ders:'spesart'}]},
+
+ /* TL-04-S: MCX. Örnekler hidrolize edilmiş ama asitlendirilmemiş (pH 5); asit örnek tüpüne pipetle eklenir (hedef.asit; tüp
+    başına makaledeki miktardan fazlası verilemez), pH ölç penceresiyle kontrol edilir (asitten sonra, yüklemeden önce).
+    Asit → pH: 0 mL 5, ~0,5 mL 3, ≥ 1 mL 2. Elüsyon 2 × 1,5 mL (porsiyon: bir seferde en fazla 1,5 mL verilir); 3 gün önce
+    hazırlanmış amonyaklı metanol (amo3) tuzak. */
+ 'TL-04-S':{id:'TL-04-S',makale:'TL-04',cihaz:'spe',zorluk:3,ad:'MCX: idrarda opioidler',
+  baslangic:{ornekler:[{etiket:'VAKA',ml:2,ph:5},{etiket:'BLANK',ml:2,ph:5},{etiket:'QC',ml:2,ph:5}],siseler:['meoh','water','fa','amo','amo3','mix','h3po4'],adj:15},
+  hedef:{kartus:'mcx',asit:{liq:'h3po4',ml:1},kosul:[{liq:'meoh',ml:3},{liq:'water',ml:3}],yukle:{ml:3},yikama:[{liq:'fa',ml:3},{liq:'meoh',ml:3}],
+   yasakYikama:['amo'],kurutma:{psi:[15,30],dk:[8,15]},elu:{liq:'amo',ml:3,por:2,porsiyon:1.5},
+   bilgi:'<b>MCX nasıl çalışır?</b> Örnek pH ≈ 2’ye asitlendirildiğinde opioidler gibi bazik analitler pozitif yüklenir ve sorbentin negatif yüklü sülfonik asit gruplarına iyonik olarak bağlanır. Bu güçlü bağ sayesinde önce asidik su, ardından %100 metanol ile yıkama yapılabilir: girişimler uzaklaşırken analitler yerinde kalır. Elüsyonda derişik amonyak (%32) ortamı bazikleştirir, analitler nötrleşir, iyonik bağ kopar ve metanol analitleri kartuştan alır. Amonyak buharlaşarak zamanla kaybolduğu için amonyaklı metanol taze hazırlanır. Sulu amonyak tek başına yeterli olmaz; analitleri sorbentten alacak organik çözücü (metanol) gerekir. HLB’de ise %100 metanol bir yıkama değil, elüsyon çözücüsüdür.',
+   bilgi2:'<b>Neden BLANK ve QC?</b> Gerçek bir olgu analizinde vaka örneği, kontaminasyonu dışlamak için boş örnek ve yöntemin doğru çalıştığını göstermek için kalite kontrol örneğiyle birlikte işlenir.'},
+  kontroller:[
+   {id:'asit',kaynak:'makale',tur:'kucuk',iyi:'Her örneğe yüklemeden önce 1 mL %4 fosforik asit eklendi',kotu:'Asitlendirme eksik ya da yüklemeden sonra yapıldı. Asetat tamponu (pH 5) nedeniyle opioidler büyük ölçüde protonlanmış olsa da pH’ın analitlerin pKa değerinin en az 2 birim altında olması tam ve tekrarlanabilir iyonik tutunma sağlar; makale protokolüne uyulmalı.',ders:'speyuk'},
+   {id:'phKontrol',kaynak:'makale',tur:'kucuk',iyi:'Her örnekte asitlendirmeden sonra, yüklemeden önce pH kontrol edildi',kotu:'pH kontrolü yapılmadı (asitlendirmeden sonra, yüklemeden önce her örnekte).',ders:'phuyg'},
+   {id:'phDogru',kaynak:'ders',tur:'kucuk',iyi:'pH şeridi doğru okundu (±1)',kotu:'pH yanlış okundu: dört pedi skalayla tek tek karşılaştır, önce doğru yüze bak.',ders:'pholc'},
+   {id:'phHedef',kaynak:'ders',tur:'kucuk',iyi:'Örnekler pH hedefteyken (≈ 2) yüklendi',kotu:'pH hedefte değildi; örnek yeterince asitlendirilmeden yüklendi.',ders:'phuyg'},
+   {id:'serit',kaynak:'ders',tur:'kucuk',iyi:'Kullanılan pH şeritleri atık kabına atıldı',kotu:'Kullanılmış pH şeritleri tezgâhta bırakıldı.',ders:'pholc'},
+   {id:'kartus',kaynak:'makale',tur:'kritik',iyi:'Oasis MCX kartuş kullanıldı',kotu:'Makalede MCX belirtilmiş. HLB’de %100 metanol yıkaması analitleri de uzaklaştırır; protokol HLB ile çalışmaz.',ders:'spetani'},
+   {id:'kosul',kaynak:'makale',tur:'kucuk',iyi:'Şartlandırma: 3 mL metanol, ardından 3 mL ultrasaf su',kotu:'Kartuş şartlandırılmadan ya da yanlış sırayla şartlandırıldı (3 mL metanol, sonra 3 mL su).',ders:'spesart'},
+   {id:'yukHacim',kaynak:'makale',tur:'kucuk',iyi:'Asitlendirilmiş örneğin tamamı (3 mL) yüklendi',kotu:'Yüklenen hacim makaledekinden farklı (asitlendirilmiş örnek, 3 mL).',ders:'speyuk'},
+   {id:'yukAkis',kaynak:'makale',tur:'kucuk',iyi:'Yükleme akışı ~1 mL/dk (0,5–2,0 mL/dk aralığında)',kotu:'Yükleme akışı makaledeki ~1 mL/dk’dan uzak.',ders:'speyuk'},
+   {id:'yikama',kaynak:'makale',tur:'kucuk',iyi:'Yıkama: 3 mL %2 formik asitli su, ardından 3 mL metanol',kotu:'Yıkama makaledekinden farklı (önce 3 mL %2 formik asit, sonra 3 mL %100 metanol). Su/MeOH 4:1 kullanıldıysa: yıkama MCX için zayıf kaldı; bu HLB protokolüdür.',ders:'speelu'},
+   {id:'zayifYikama',kaynak:'ders',tur:'kritik',iyi:'Yıkamada amonyaklı metanol kullanılmadı',kotu:'Analitler yıkama adımında elüe edildi ve atığa gitti (yıkamada amonyaklı metanol).',ders:'speelu'},
+   {id:'kurutma',kaynak:'makale',tur:'kucuk',iyi:'Kurutma: ~20 psi, ~10 dk',kotu:'Kurutma koşulları makaledekinden farklı (20 psi, 10 dk).',ders:'speelu'},
+   {id:'toplama',kaynak:'ders',tur:'kritik',iyi:'Elüsyondan önce toplama rafına geçildi; tüplere yalnız elüat aktı',kotu:'Toplama rafı yanlış zamanda kullanıldı: elüat atığa aktı ya da toplama tüplerine başka sıvılar karıştı.',ders:'speelu'},
+   {id:'eluBaz',kaynak:'makale',tur:'kritik',iyi:'Elüsyon bazikleştirilmiş metanolle (MeOH/NH₃ 95:5) yapıldı',kotu:'Analitler kartuştan elüe edilmedi. MCX’te iyonik bağı koparmak için bazikleştirilmiş metanol gerekir.',ders:'speelu'},
+   {id:'elu',kaynak:'makale',tur:'kucuk',iyi:'Elüsyon: 2 × 1,5 mL',kotu:'Elüsyon hacmi ya da porsiyonu makaledekinden farklı (2 × 1,5 mL).',ders:'speelu'},
+   {id:'taze',kaynak:'ders',tur:'kucuk',iyi:'Taze hazırlanmış amonyaklı metanol seçildi',kotu:'Amonyaklı metanol 3 gün önce hazırlanmış; amonyak kaybı elüsyon verimini düşürür.',ders:'speelu'},
+   {id:'eluAkis',kaynak:'makale',tur:'kucuk',iyi:'Elüsyon akışı 0,5–2,0 mL/dk',kotu:'Elüsyon akışı aralığın dışında; geri kazanım düşebilir.',ders:'speelu'},
    {id:'uc',kaynak:'ders',tur:'kucuk',iyi:'Farklı çözücülere ve örneklere geçerken pipet ucu değiştirildi',kotu:'Çözücüler arasında uç değiştirilmedi; şişeler ve kartuşlar kontamine olabilir. Aynı çözücüde aynı uç kullanılabilir.',ders:'speyuk'},
    {id:'karisma',kaynak:'ders',tur:'kritik',iyi:'Her örnek kendi kartuşuna yüklendi',kotu:'Örnek karışması! Analiz geçersiz.',ders:'speyuk'},
    {id:'tamam',kaynak:'makale',tur:'kritik',iyi:'Üç örneğin üçü de işlendi (yükleme ve elüsyon)',kotu:'Bir veya daha fazla örnek işlenmedi.',ders:'spesart'}]},
@@ -364,6 +396,8 @@ window.KD_VERI={
    {id:'sise',kaynak:'ders',tur:'kucuk',iyi:'Standart şişelerinin kapakları kapatıldı',kotu:'Standart şişesi açık bırakıldı.',ders:'ter10'}]}
  },
  /* ilgili derslerin adları (rapordaki kısayollar için) */
- dersAd:{spetani:'Cihazı tanıma (SPE)',spesart:'Kartuş takma ve şartlandırma',speyuk:'Numune yükleme',speelu:'Yıkama, kurutma ve elüsyon',terani:'Cihazı tanıma (terazi)',terkal:'Seviye ve iç kalibrasyon',ter10:'10,00 mg referans standart tartımı',piptani:'Cihazı tanıma (pipet)',pipsu:'İleri pipetaj: 150 µL su',pipkan:'Ters pipetaj: 200 µL kan',pipstok:'Küçük hacim: 5 µL ara stok (P10)',pipdcm:'Organik çözücü: 100 µL DCM, ön ıslatma',senkan:'Kan: plazma ayırma',senlle:'Sıvı-sıvı ekstraksiyon',senepp:'Eppendorf: protein çöktürme',sensic:'Sıcaklık, ön soğutma ve kapak kontrolü',sentani:'Cihazı tanıma'}
+ /* başka sayfadaki dersler (rapordaki kısayol o sayfayı açar) */
+ dersSayfa:{phtani:'ph_pilot.html',pholc:'ph_pilot.html',phuyg:'ph_pilot.html'},
+ dersAd:{pholc:'pH şeridi: ölçüm adımları',phuyg:'pH şeridi: üç çözelti',spetani:'Cihazı tanıma (SPE)',spesart:'Kartuş takma ve şartlandırma',speyuk:'Numune yükleme',speelu:'Yıkama, kurutma ve elüsyon',terani:'Cihazı tanıma (terazi)',terkal:'Seviye ve iç kalibrasyon',ter10:'10,00 mg referans standart tartımı',piptani:'Cihazı tanıma (pipet)',pipsu:'İleri pipetaj: 150 µL su',pipkan:'Ters pipetaj: 200 µL kan',pipstok:'Küçük hacim: 5 µL ara stok (P10)',pipdcm:'Organik çözücü: 100 µL DCM, ön ıslatma',senkan:'Kan: plazma ayırma',senlle:'Sıvı-sıvı ekstraksiyon',senepp:'Eppendorf: protein çöktürme',sensic:'Sıcaklık, ön soğutma ve kapak kontrolü',sentani:'Cihazı tanıma'}
 };
 })();

@@ -109,6 +109,7 @@ html.dersOn body::after{content:"";position:fixed;z-index:19;top:0;right:0;botto
 @media (max-width:900px){html.dersOn .stage{right:0;bottom:46dvh}html.dersOn #cv3{width:100vw!important;height:54dvh!important}html.dersOn body::after{top:auto;left:0;width:auto;height:46dvh;border-radius:16px 16px 0 0}}
 </style>
 <script>document.documentElement.classList.add('dersOn');setTimeout(function(){if(!document.body||!document.body.classList.contains('cders'))document.documentElement.classList.remove('dersOn')},12000)</script>
+<script src="ph_serit.js" charset="utf-8"></script>
 <script src="maskot.js" charset="utf-8"></script>
 </head>
 <body>
@@ -116,24 +117,6 @@ html.dersOn body::after{content:"";position:fixed;z-index:19;top:0;right:0;botto
 /* karşılaştırma paneli: kutu yüzündeki skala (her zaman açık zemin, gerçek baskı gibi) ve şerit yan yana */
 #cmp{position:absolute;z-index:8;left:50%;bottom:12px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:#F7F6F2;color:#1D2327;border-radius:14px;padding:12px 14px;box-shadow:0 18px 50px rgba(0,0,0,.45);display:grid;gap:10px;font-family:var(--f-body)}
 #cmp[hidden]{display:none}
-#cmp .ch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#cmp .ch b{font:700 18px var(--f-display);flex:1;min-width:200px}
-#cmp .ch button{min-height:40px;border-radius:8px;border:1px solid #B9C4C8;background:#fff;color:#1D2327;padding:0 12px;font-weight:600}
-#cmp .ch button.on{background:#0F5C70;border-color:#0F5C70;color:#fff}#cmp .ch .x{background:#E3EBEE}
-#cmp .gv{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
-#cmp .pair{display:flex;gap:6px;align-items:flex-end;padding:10px;background:#fff;border:1px solid #CFCAB8;border-radius:8px;flex:none}
-#cmp .pair .bs{display:flex;flex-direction:column;gap:4px;padding:4px;background:#FAFAF7;border:1px solid #CFCAB8;border-radius:3px}
-#cmp .pair .bc{display:flex;flex-direction:column;gap:4px;padding:4px}
-#cmp .pair i{display:block;width:44px;height:40px;border-radius:2px}
-#cmp .pair small{display:block;font-size:12px;text-align:center;color:#3E4A4F;margin-top:4px}
-#cmp .chart{flex:1 1 380px;min-width:0;background:#fff;border:1px solid #CFCAB8;border-radius:8px;padding:10px;overflow-x:auto}
-#cmp .chart .lb{font-size:12px;line-height:1.4;margin-bottom:8px;color:#3E4A4F}#cmp .chart .lb b{font-size:14px;color:#1D2327}
-#cmp .cols{display:grid;grid-template-columns:repeat(8,minmax(44px,1fr));gap:6px;min-width:400px}
-#cmp .col{display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:6px;border:2px solid transparent;background:transparent;color:#1D2327;cursor:pointer}
-#cmp .col:hover,#cmp .col:focus-visible{border-color:#1D2327;outline:none}#cmp .col.on{border-color:#0F5C70;background:#EEF4F5}
-#cmp .col .n{text-align:center;font-weight:700;font-size:15px}#cmp .col i{display:block;height:26px;border-radius:2px}
-#cmp .alt{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#cmp .kay{min-height:44px;border-radius:8px;border:0;background:#0F5C70;color:#fff;padding:0 18px;font-weight:700;font-size:15px}#cmp .kay:disabled{opacity:.45;cursor:not-allowed}
-#cmp .fb{font-weight:700;font-size:14.5px;min-height:20px}#cmp .fb.ok{color:#2E7D32}#cmp .fb.warn{color:#B26A00}#cmp .fb.bad{color:#C62828}
 .held{max-width:calc(100% - 200px)}
 </style>
 <div class="wrap">
@@ -143,12 +126,7 @@ html.dersOn body::after{content:"";position:fixed;z-index:19;top:0;right:0;botto
    <div class="stage" id="stg"><nav class="snav" aria-label="pH şeridi menüsü"><button id="mHome" title="Laboratuvara dön"><span>⌂</span>Laboratuvar</button><button id="mTasks"><span>☰</span>Görevler</button><button id="mParts" class="on"><span>◫</span>Parçalar</button><button id="mUse"><span>✋</span>Kullanım</button><button id="mPanel"><span>⚙</span>Kontroller</button><button id="mReset"><span>↺</span>Sıfırla</button><button id="mPerf" title="Zayıf ekran kartlarında akıcılık için: gölgeler kapanır, çözünürlük ve kare hızı düşer"><span>⚡</span>Performans</button></nav>
     <div id="cv3"><svg id="ov"></svg>
      <div class="tip" id="tip" hidden></div><div class="held" id="held" hidden></div><div class="rot">Sürükle: döndür · Tekerlek: yakınlaş</div><div class="nogl" id="nogl" hidden>3B görüntü için tarayıcının WebGL desteği gerekiyor. Lütfen güncel Chrome, Edge ya da Safari ile aç.</div>
-     <div id="cmp" hidden role="dialog" aria-label="Skalayla karşılaştır">
-      <div class="ch"><b>Karşılaştır: dört pedin de eşleştiği sütunu seç</b><button id="cmpT-on">Ön yüz (0–7)</button><button id="cmpT-arka">Arka yüz (7–14)</button><button class="x" id="cmpX">✕ Kapat</button></div>
-      <div class="gv"><div class="pair" aria-label="Şerit ve seçili sütun yan yana"><div><div class="bs" id="cmpS"></div><small>Şerit</small></div><div><div class="bc" id="cmpC"></div><small id="cmpCc">Sütun seç</small></div></div>
-       <div class="chart"><div class="lb"><b>Evrensel pH indikatör şeritleri · pH 0–14</b><br>Boya akıtmaz · 100 test · Şeridi ~2 sn daldır, çıkar, skalayla karşılaştır.</div><div class="cols" id="cmpCols"></div></div></div>
-      <div class="alt"><button class="kay" id="cmpKaydet" disabled>Bu değeri kaydet</button><div class="fb" id="cmpFb" aria-live="polite"></div></div>
-     </div></div></div>
+     <div id="cmp" hidden role="dialog" aria-label="Skalayla karşılaştır"></div></div></div>
    <div class="mentor"><img id="av" alt=""><div><div class="nm">UZM. MY</div><p id="say"></p></div></div>
    <div id="res"></div>
    <div class="card tband" id="tband"><div><span class="sub">AKTİF GÖREV</span><b id="tName"></b></div><button class="bt" id="tOpen">Görevler</button></div>
@@ -180,11 +158,8 @@ const MEDIA=/github\.io$/.test(location.hostname)?'':'https://spemrt.github.io/t
    her pH için 4 renkli sütun (ped 1 = üst, uca en uzak; ped 4 = uç). Örneğin pH'ı en yakın tam sayıya yuvarlanır, pedler o sütunun
    renklerini birebir alır (ara ton yok). Akış: şerit al → daldır (~2 sn) → renkler ~0,8 sn'de oturur → karşılaştır (doğru yüz, 4 ped)
    → kaydet → atığa at. Kullanılmış şerit tekrar daldırılamaz; metanol bazlı sıvıda ölçüm yapılmaz. Marka adı/logosu kullanılmaz. */
-const SKALA={0:["#F2B648","#EC9A4C","#F4CB35","#7B2D76"],1:["#F2B648","#EC9A4C","#F4CB35","#A8306E"],2:["#F2B648","#EC9A4C","#F4CB35","#C8304E"],3:["#F2B648","#EC9A4C","#F4CB35","#CC7238"],
- 4:["#F2B648","#EC9A4C","#F4CB35","#E4A453"],5:["#F2B648","#EC9A4C","#D9BE33","#F4CB35"],6:["#F2B648","#EC9A4C","#B4AE38","#F4CB35"],7:["#F2B648","#EC9A4C","#86983C","#F4CB35"],
- 8:["#F2B648","#EC9A4C","#4E8E4C","#F4CB35"],9:["#F2B648","#EC9A4C","#23786E","#F4CB35"],10:["#F2B648","#EC9A4C","#2A5FA6","#F4CB35"],11:["#EE9550","#EC9A4C","#1F3F7C","#F4CB35"],
- 12:["#E5674A","#E2505A","#1F3F7C","#F4CB35"],13:["#B07484","#C93A62","#1F3F7C","#F4CB35"],14:["#9068A8","#B23A7E","#1F3F7C","#F4CB35"]};
-const YUZ={on:[0,1,2,3,4,5,6,7],arka:[7,8,9,10,11,12,13,14]},YENI='#EFE9D6';
+/* renk skalası ve karşılaştırma paneli ortak dosyada (ph_serit.js; SPE pH ölç penceresi de kullanır) */
+const {SKALA,YUZ,YENI}=window.PHS;
 window.PH_SKALA=SKALA;window.PH_YENI=YENI;
 /* çözeltiler (ph null: metanol bazlı, şeritle ölçülmez). renk: beherdeki sıvının görünüşü */
 const SIVI={U:{etiket:'İdrar',alt:'hidrolize · asitlendirilmemiş',ph:5,renk:'#E9CF6A'},M:{etiket:'MeOH/NH₃',alt:'95:5',ph:null,renk:'#EEF5F8'},
@@ -401,12 +376,7 @@ function kapDugme(){const d=$('#aKaplar');d.innerHTML=S.kap.map(id=>`<button cla
 /* karşılaştırma paneli */
 function pads(el,cols){el.innerHTML=cols.map(c=>`<i style="background:${c}"></i>`).join('')}
 function cmpCiz(){const P=$('#cmp');P.hidden=!(S.cmp&&S.mode==='use');if(P.hidden)return;
- $('#cmpT-on').classList.toggle('on',S.cface==='on');$('#cmpT-arka').classList.toggle('on',S.cface==='arka');
- const cols=$('#cmpCols'),key=S.cface+'|'+S.sec;if(cols.dataset.k!==key){cols.dataset.k=key;cols.innerHTML=YUZ[S.cface].map(ph=>`<button class="col${S.sec===ph?' on':''}" id="cmpC-${ph}" data-ph="${ph}" aria-label="pH ${ph}" aria-pressed="${S.sec===ph}"><span class="n">${ph}</span>${SKALA[ph].map(c=>`<i style="background:${c}"></i>`).join('')}</button>`).join('');
-  cols.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>cmpSec(+b.dataset.ph))}
- pads($('#cmpS'),S.strip&&S.strip.ph!=null?SKALA[S.strip.ph]:[YENI,YENI,YENI,YENI]);
- if(S.sec==null){pads($('#cmpC'),['transparent','transparent','transparent','transparent']);$('#cmpCc').textContent='Sütun seç'}else{pads($('#cmpC'),SKALA[S.sec]);$('#cmpCc').textContent='pH '+S.sec}
- $('#cmpKaydet').disabled=S.sec==null||!S.strip||S.strip.st==='kul';const fb=$('#cmpFb');fb.className='fb'+(S.fb?' '+S.fb[0]:'');fb.textContent=S.fb?S.fb[1]:''}
+ PHS.ciz(P,{yuz:S.cface,sec:S.sec,ph:S.strip&&S.strip.ph!=null?S.strip.ph:null,kul:!S.strip||S.strip.st==='kul',fb:S.fb})}
 function panel(){const use=S.mode==='use';$('#mParts').classList.toggle('on',!use);$('#mUse').classList.toggle('on',use);$('#tName').textContent=T().t;
  $('#tasks').innerHTML=TASKS.map((x,i)=>`<button class="task${S.task===x.id?' on':''}${S.done[x.id]?' done':''}" data-t="${x.id}"><span>${S.done[x.id]?'✓':i+1}</span><div>${x.t}<small>${x.d}</small></div></button>`).join('');
  $('#tasks').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{$('#tdlg').close();reset(b.dataset.t);S.mode=b.dataset.t==='parts'?'parts':'use';render()});
@@ -423,7 +393,7 @@ $('#mTasks').onclick=$('#tOpen').onclick=()=>$('#tdlg').showModal();$('#tClose')
 $('#mParts').onclick=()=>{reset('parts');S.mode='parts';render()};$('#mUse').onclick=()=>{if(S.task==='parts')reset('olc');S.mode='use';render()};
 $('#mReset').onclick=()=>{S.done={};S.seen={};reset('parts');S.mode='parts';render()};
 $('#aAl').onclick=()=>kutuTik();$('#aAt').onclick=atikTik;$('#aCmp').onclick=cmpAc;$('#aCev').onclick=cevir;
-$('#cmpT-on').onclick=()=>cmpYuz('on');$('#cmpT-arka').onclick=()=>cmpYuz('arka');$('#cmpX').onclick=cmpKapat;$('#cmpKaydet').onclick=cmpKaydet;
+PHS.kur($('#cmp'),{yuz:cmpYuz,sec:cmpSec,kaydet:cmpKaydet,kapat:cmpKapat});
 reset('parts');
 try{build()}catch(err){console.error(err);$('#nogl').hidden=false}
 setInterval(tick,100);

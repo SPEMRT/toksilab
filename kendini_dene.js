@@ -181,7 +181,8 @@ function kaydet(gid,r){var o=kd(),k=o.g[gid]||{},e=k.en,yeni={a:r.makale.ok,aT:r
  var iyi=!e||(e.kritik&&!yeni.kritik)||(!!e.kritik===!!yeni.kritik&&yeni.a+yeni.l>e.a+e.l);
  o.g[gid]={tamam:!!(k.tamam||!r.kritik),en:iyi?yeni:e,son:yeni,t:Date.now(),deneme:(k.deneme||0)+1};yaz(LS,o)}
 function rapor(gid,r){var x=gorev(gid);if(!x||!r)return;kaydet(gid,r);var c=cihaz(x.cihaz),m=mak(x);
- var dk=function(s){var d=V.dersAd[s.ders];return s.ders&&d?'<a class="r-ders" href="'+adres(c,'ders='+s.ders)+'">↺ '+esc(d)+' dersini tekrarla</a>':''};
+ /* ders başka bir sayfadaysa (ör. SPE raporunda pH şeridi dersi) V.dersSayfa o sayfayı söyler */
+ var dk=function(s){var d=V.dersAd[s.ders],sf=(V.dersSayfa||{})[s.ders];return s.ders&&d?'<a class="r-ders" href="'+(sf?sf+'?ders='+s.ders:adres(c,'ders='+s.ders))+'">↺ '+esc(d)+' dersini tekrarla</a>':''};
  var et=function(s){return '<span class="r-et '+(s.tur==='kritik'?'k':'c')+'">'+(s.tur==='kritik'?'KRİTİK':'KÜÇÜK')+'</span><span class="r-et s">'+(s.kaynak==='makale'?'📄 Makale':'🎓 Uygulama')+'</span>'};
  var iyi=r.satir.filter(function(s){return s.ok}),kot=r.satir.filter(function(s){return !s.ok});
  var L=c.gorevler.map(gorev).filter(Boolean).sort(function(a,b){return a.zorluk-b.zorluk}),ix=L.map(function(a){return a.id}).indexOf(gid),sonraki=L[ix+1];

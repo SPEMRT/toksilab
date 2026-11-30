@@ -94,10 +94,17 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   balon jojeler (adı önündeki büyük etikette). Tezgâh etiketleri dik ve büyük. Görevde kamera daha geniş (`camGoal`, `KDG`).
   Terazinin ayaklarının önüne nesne konmaz: tıklama alanı ayağı örterse ayak çevrilemez (eski yerleşimde sağ ayak çalışmıyordu).
 - SPE Kendini Dene (`spe_pilot.html`, "KENDİNİ DENE" bölümü `kdKur`, `kdAnaliz`, `kdDegerlendir`): kullanıcı kararıyla iki aşama.
-  Aşama 1 (yapıldı): TL-01-S (HLB, atık su; makale TL-01'e eklenen 2.3 SPE alt bölümü, `son:[{sub,method}]` ana bölümün
-  arkasında gösterilir). Aşama 2 (sırada): TL-04-S (MCX, idrarda opioidler; TL-04 makalesi veride hazır, yalnız SPE'de) +
-  asitlendirme, "pH ölç" açılır penceresi (kullanıcı kararı: pH dersinin karşılaştırma paneli ortak dosyaya taşınacak), taze/eski
-  amonyaklı metanol (`amo`, `amo3` şişeleri hazır), pH tablosu. Kullanıcı kararları: makale protokolü aynen (ders protokolü farklı:
+  Aşama 1: TL-01-S (HLB, atık su; makale TL-01'e eklenen 2.3 SPE alt bölümü, `son:[{sub,method}]` ana bölümün arkasında
+  gösterilir). Aşama 2: TL-04-S (MCX, idrarda opioidler; TL-04 makalesi yalnız SPE'de): VAKA/BLANK/QC 2 mL (pH 5); asit örnek
+  tüpüne pipetle eklenir (`kdTupeEkle`, tüp başına makaledeki 1 mL'den fazlası verilemez; başka reaktif = yanlış reaktif, kritik);
+  gerçek pH `kdPhGercek` (asit 0 → 5, ~0,5 → 3, ≥ 1 → 2); elüsyon 2 × 1,5 mL (`hedef.elu.porsiyon`: bir seferde en fazla 1,5 mL);
+  `amo3` 3 gün önce hazırlanmış amonyaklı metanol (tuzak, küçük hata); denetimler: asit, pH kontrolü (asitten sonra, yüklemeden
+  önce), pH okuma (±1), pH hedefteyken yükleme, şerit atıldı mı, bazik elüsyon (kritik), taze. Raporda pH tablosu, MCX ve BLANK/QC
+  bilgi kutuları. "🧪 pH ölç" penceresi (`phKur`, `phCiz`; her SPE görevinde açılır, HLB'de değerlendirilmez): kutudan şerit al →
+  tüpe/şişeye daldır (~2 sn) → karşılaştır (ortak panel) → kaydet (geri bildirim yok) → at; okumalar `S.kdPh.kayit`; atılmadan
+  yeni şerit alınırsa eskisi tezgâhta kalır; pH dersi bitmediyse Molli notu. Ortak pH dosyası `ph_serit.js` (`PHS`: SKALA, YUZ,
+  karşılaştırma paneli `kur`/`ciz`, kimlikler `#cmpT-on`, `#cmpC-<pH>`, `#cmpKaydet`); pH dersi (`ph_pilot.html`) de bunu
+  kullanır. Raporda başka sayfadaki derse kısayol: `KD_VERI.dersSayfa` (pH dersleri → ph_pilot.html). Kullanıcı kararları: makale protokolü aynen (ders protokolü farklı:
   1×3 mL, 15 dk; görev makaleye göre), 3 örnek / 3 kartuş. Görevde: HLB ve MCX kutuları (`CB2`, `takeCart(tip)`), kartuş etiketi
   örnek adı + tür, görev şişeleri ve çeldiriciler (`SRC` içinde `kd:1`, `MLZ` `kd`; görev dışında yerleri `mlzYer` ile gizli),
   görevde dispenser yok: çözeltiler de örnekler gibi P5000 ile hep 3 mL çekilir (kullanıcı kararı), kartuşa boş yer kadar verilir
@@ -197,7 +204,7 @@ Testler `tests/` klasöründe; ayrıntı `tests/README.md`. İlk kullanımda bir
 | `lab_giris.html` veya `gaz_pilot.html` | `node tests/labtur.js` |
 | `cihaz_ders.js` ortak kısmı, `anamenu.js`, `egitim_cubugu.js` | `node tests/dersler.js` (hepsi, uzun sürer: arka planda çalıştır) |
 | Geri al (`geri_al.js`, ders dosyalarındaki geri al kısmı, bir sayfanın durumu) | `GERI=1 node tests/dersler.js <sayfa>` · HS-GC-MS: `node tests/hs_geri.js` |
-| Kendini Dene (`kendini_dene*.js`, santrifüj/pipet/terazi/SPE görev kısmı) | `node tests/kendini_dene.js [TL-02-T …]` (10 görev, doğru + hatalı yol; `YOL=dogru\|hatali`; SPE görevi ~3 dk) |
+| Kendini Dene (`kendini_dene*.js`, santrifüj/pipet/terazi/SPE görev kısmı) | `node tests/kendini_dene.js [TL-02-T …]` (11 görev, doğru + hatalı yol; `YOL=dogru\|hatali`; SPE görevi ~3 dk) |
 
 - Sonucu kullanıcıya bildir; başarısız test varsa nedenini incele (simülasyon hatası mı, test robotunun eksiği mi) ve açıkça söyle.
 - Yeni bir derste halkanın göstermediği, öğrencinin karar verdiği bir adım varsa robot takılabilir:

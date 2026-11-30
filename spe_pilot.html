@@ -245,6 +245,7 @@ html.dersOn body::after{content:"";position:fixed;z-index:19;top:0;right:0;botto
 @media (max-width:980px){html.dersOn .app{margin-right:0;padding-bottom:46dvh}html.dersOn body::after{top:auto;left:0;width:auto;height:46dvh;border-radius:16px 16px 0 0}}
 </style>
 <script>(function(){document.documentElement.classList.add('dersOn');setTimeout(function(){if(!document.body||!document.body.classList.contains('cders'))document.documentElement.classList.remove('dersOn')},12000)})()</script>
+<script src="ph_serit.js" charset="utf-8"></script>
 <script src="maskot.js" charset="utf-8"></script>
 </head>
 <body>
@@ -1173,6 +1174,7 @@ function aspirate(id) {
   if (!h.uc) return toast('Pipette uç yok: önce uç kutusundan yeni uç tak.');
   if (h.vol > 0.005) {
     if (h.src === s) { s.vol += h.vol; h.vol = 0; return toast(`Pipetteki ${s.title} ${s.liq === 'sample' ? 'tüpüne' : 'şişesine'} geri bırakıldı.`); }
+    if (KDG && s.liq === 'sample' && h.src.liq !== 'sample') return kdTupeEkle(h, s);
     if (KDG) return toast(`Pipette ${h.vol.toFixed(1)} mL ${h.src.title} var. Önce kartuşa ver ya da kendi ${h.src.liq === 'sample' ? 'tüpüne' : 'şişesine'} geri bırak.`);
     if (h.src.j !== s.j) {
       if (S.ders) return uyar(`⛔ Dur! Pipette N${h.src.j + 1} var. ${s.title} tüpüne boşaltırsan o numune kontamine olur: bu ciddi bir hata, izin veremem. Pipetteki numuneyi kendi tüpüne (N${h.src.j + 1}) bırak ya da K${h.src.j + 1} kartuşuna ver.`);
@@ -1868,6 +1870,7 @@ const STAGE_TXT = [
 ];
 
 function updateUI() {
+  if (KDG) phCiz();
   const pl = placed();
   el.P.innerHTML = S.p.toFixed(1) + '<small>psi</small>';
   el.F.innerHTML = S.flow.toFixed(1) + '<small>L/dk</small>';
@@ -2225,7 +2228,8 @@ const kdF1 = v => (Math.round(v * 10) / 10).toLocaleString('tr-TR', { maximumFra
 const kn = t => { if (KDL) KDL.not = { t, z: Date.now() }; };
 function kdHata(id, ayr) { if (!KDL) return; let h = KDL.hata.find(x => x.id === id); if (!h) { h = { id, ayr: [] }; KDL.hata.push(h); } if (ayr && h.ayr.indexOf(ayr) < 0) h.ayr.push(ayr); }
 function kdEkleme(c, src, v, tas) {
-  c.kdEk.push({ liq: src.liq, id: src.id, j: src.j ?? -1, v: +v.toFixed(3), tas: +tas.toFixed(3), t: S.time, fT: 0, fV: 0, atk: 0, top: 0, raf: S.wasteT > 0.5 ? 'atik' : 'top' });
+  c.kdEk.push({ liq: src.liq, id: src.id, j: src.j ?? -1, v: +v.toFixed(3), tas: +tas.toFixed(3), t: S.time, fT: 0, fV: 0, atk: 0, top: 0, raf: S.wasteT > 0.5 ? 'atik' : 'top',
+    asit: src.liq === 'sample' ? src.asit || 0 : undefined, ph: src.liq === 'sample' ? kdPhGercek(src) : undefined });
   if (tas > 0.02) { kdHata('tasma', `${kdKAd(c)}: ${kdF1(tas)} mL ${LIQ[src.liq].name}`); kn('Kartuş taştı! Örnek/reaktif kaybedildi.'); }
   if (src.liq === 'sample' && src.j !== c.k) { kdHata('karisma', `${src.title} → ${kdKAd(c)}`); kn('Örnek karışması! Analiz geçersiz.'); }
 }
@@ -2253,7 +2257,104 @@ function kdSinir(c, src) {
   if (src.liq === 'sample') return Infinity;
   const H = KDG.hedef, gr = kdSonGrup(c), tot = gr && gr.liq === src.liq ? gr.tot : 0, yuk = c.kdEk.some(e => e.liq === 'sample');
   const asama = !yuk ? H.kosul : S.wasteT <= 0.5 ? [H.elu] : H.yikama, t = asama.find(x => x.liq === src.liq);
-  return t ? t.ml - tot : Infinity;
+  return t ? Math.min(t.ml - tot, t.porsiyon || Infinity) : Infinity;
+}
+/* ---------- asitlendirme ve pH (TL-04-S; pH ölç penceresi her SPE görevinde açılabilir) ----------
+   Örnek tüpüne pipetle reaktif eklenir: hedefteki asit (tüp başına makaledeki miktara kadar) ya da yanlış reaktif (kritik).
+   Gerçek pH: örnekte asit miktarına göre (0 → başlangıç pH'ı, ~0,5 mL → 3, ≥ 1 mL → 2), şişelerde sabit; metanollü sıvılar ölçülmez. */
+const KD_PH = { water: 7, fa: 2, h3po4: 1, mix: 7 };
+function kdPhGercek(q) {
+  if (q.liq !== 'sample') return KD_PH[q.liq] ?? null;
+  const a = q.asit || 0; return a >= 0.95 ? 2 : a >= 0.45 ? 3 : a > 0.05 ? 4 : (q.ph0 || 7);
+}
+function kdTupeEkle(h, s) {
+  const H = KDG.hedef;
+  if (H.asit && h.src.liq === H.asit.liq) {
+    const v = Math.min(h.vol, H.asit.ml - (s.asit || 0));
+    if (v <= 0.02) return toast(`${s.title}: makaledeki asit miktarı tamamlandı. Pipetteki fazlayı şişesine geri bırak.`);
+    s.asit = (s.asit || 0) + v; s.vol += v; h.vol -= v; if (h.vol < 0.01) h.vol = 0;
+    return toast(`${s.title} tüpüne ${kdF1(v)} mL ${h.src.title} eklendi.`, true);
+  }
+  const v = Math.min(h.vol, 1); s.vol += v; h.vol -= v; if (h.vol < 0.01) h.vol = 0; s.yanlis = (s.yanlis || 0) + v;
+  kdHata('yanlisReaktif', `${h.src.title} → ${s.title}`); kn('Örneğe yanlış reaktif eklendi!');
+  toast(`${s.title} tüpüne ${kdF1(v)} mL ${h.src.title} eklendi.`);
+}
+/* pH ölç penceresi: pH dersindeki şerit modeli ve karşılaştırma paneli (ph_serit.js). Görevde doğru/yanlış geri bildirimi yok;
+   okumalar S.kdPh.kayit'e yazılır ve raporda gösterilir. Kullanılmış şerit tekrar daldırılamaz; atılmadan yeni şerit alınırsa
+   eskisi tezgâhta kalır (S.kdPh.tezgah). */
+const phDersBitti = () => { try { const o = JSON.parse(localStorage.getItem('toksilab_ders_v1') || '{}'); return ['phtani', 'pholc', 'phuyg'].every(d => o[d] && o[d].bitti); } catch (e) { return false; } };
+function phKur() {
+  S.kdPh = { ac: false, serit: null, dip: null, yuz: 'on', sec: null, kayit: [], tezgah: 0 };
+  if ($('#phW')) return;
+  const st = document.createElement('style'); st.textContent = `
+#phW{position:fixed;z-index:60;left:16px;top:120px;width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 140px);overflow:auto;background:#F7F6F2;color:#1D2327;border-radius:14px;padding:12px 14px;box-shadow:0 18px 50px rgba(0,0,0,.5);display:grid;gap:10px;font-family:Inter,system-ui,sans-serif}
+#phW[hidden]{display:none}#phW .phH{display:flex;align-items:center;gap:10px}#phW .phH b{flex:1;font-size:17px}
+/* yalnız pencerenin kendi düğmeleri: karşılaştırma panelinin (ph_serit.js) düğme renkleri ezilmesin */
+#phW .phH button,#phW .phRow button,#phW .phKap button{min-height:38px;border-radius:8px;border:1px solid #B9C4C8;background:#fff;color:#1D2327;padding:0 12px;font-weight:600;cursor:pointer}
+#phW .phRow button:disabled{opacity:.45;cursor:not-allowed}#phW .phsCmp button{cursor:pointer}#phW .phNot{background:#F1E9FF;border:1px solid #CDB8F5;border-radius:10px;padding:8px 10px;font-size:13.5px}#phW .phNot[hidden]{display:none}
+#phW .phU{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}#phW .phSer{display:grid;justify-items:center;gap:6px;min-width:110px}
+#phW .phStrip{width:30px;height:150px;border-radius:3px;background:#FAFAF7;border:1px solid #CFCAB8;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:3px}
+#phW .phStrip i{display:block;height:20px;border-radius:1px;transition:background-color .8s ease}#phW .phStrip.yok{visibility:hidden}#phW .phSer small{font-size:12px;color:#3E4A4F;text-align:center;max-width:150px}
+#phW .phIs{flex:1;display:grid;gap:8px;min-width:260px}#phW .phRow{display:flex;gap:8px;flex-wrap:wrap}#phW .phKap{display:flex;gap:6px;flex-wrap:wrap}#phW .sub{font-size:12px;color:#55646A;font-weight:600}
+#kdPhB{width:100%;min-height:40px;border-radius:10px;border:0;background:#7A45D6;color:#fff;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:8px}`;
+  document.head.appendChild(st);
+  const w = document.createElement('div'); w.id = 'phW'; w.hidden = true; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'pH ölç');
+  w.innerHTML = `<div class="phH"><b>🧪 pH ölç · indikatör şeridi</b><button id="phX">✕ Kapat</button></div>
+   <div class="phNot" id="phNot" hidden>🟣 <b>Molli:</b> pH ölçümünü <b>Temel beceriler › pH indikatör şeridi</b> eğitiminde öğrenebilirsin.</div>
+   <div class="phU"><div class="phSer"><div class="phStrip yok" id="phStrip"><i></i><i></i><i></i><i></i></div><small id="phDurum"></small></div>
+    <div class="phIs"><div class="phRow"><button id="phAl">Kutudan şerit al</button><button id="phAt">Şeridi atık kabına at</button></div>
+     <div class="sub">Şeridi daldır (~2 sn):</div><div class="phKap" id="phKap"></div></div></div><div id="phCmp"></div>`;
+  document.body.appendChild(w);
+  $('#phX').onclick = () => { S.kdPh.ac = false; render(); };
+  $('#phAl').onclick = phSeritAl; $('#phAt').onclick = phAt;
+  window.PHS.kur($('#phCmp'), { yuz: f => { S.kdPh.yuz = f; render(); }, sec: p => { S.kdPh.sec = p; render(); }, kaydet: phKaydet, kapat: () => { } }, { kapat: false });
+  const b = document.createElement('button'); b.id = 'kdPhB'; b.type = 'button'; b.textContent = '🧪 pH ölç'; b.onclick = () => { S.kdPh.ac = !S.kdPh.ac; render(); };
+  const side = $('#side'); side.insertBefore(b, side.firstChild);
+}
+function phKaplar() {
+  const B = KDG.baslangic;
+  $('#phKap').innerHTML = SRC.filter(q => (q.liq === 'sample' && !q.spare && q.j < S.nCart) || (!q.j && q.j !== 0 && B.siseler.includes(q.id)))
+    .map(q => `<button type="button" data-ph="${q.id}">${q.title}</button>`).join('');
+  $('#phKap').querySelectorAll('[data-ph]').forEach(b => b.onclick = () => phDaldir(b.dataset.ph));
+}
+function phSeritAl() {
+  const P = S.kdPh; if (P.dip) return;
+  if (P.serit && P.serit.st === 'yeni') return toast('Elinde zaten yeni bir şerit var.');
+  if (P.serit) P.tezgah++;
+  P.serit = { st: 'yeni', ph: null, kap: null }; P.sec = null; toast('Kutudan yeni bir şerit aldın.', true); render();
+}
+function phDaldir(id) {
+  const P = S.kdPh, q = srcById[id]; if (P.dip) return;
+  if (!P.serit) return toast('Önce kutudan bir şerit al.');
+  if (P.serit.st !== 'yeni') return toast('Bu şerit kullanıldı. Her ölçüm için yeni bir şerit al.');
+  const ph = kdPhGercek(q);
+  if (ph == null) return toast('pH şeridi sulu çözeltiler için kullanılır; metanol bazlı karışımlarda güvenilir sonuç vermez.');
+  P.dip = { kap: id, ph, t0: Date.now() }; render();
+}
+function phKaydet() {
+  const P = S.kdPh; if (!P.serit || P.serit.st !== 'islak' || P.sec == null) return;
+  const q = srcById[P.serit.kap], yuk = q.liq === 'sample' && carts.some(c => c.kdEk.some(e => e.liq === 'sample' && e.j === q.j));
+  P.kayit.push({ kap: q.id, ad: q.title, j: q.liq === 'sample' ? q.j : -1, okunan: P.sec, gercek: P.serit.ph, asit: q.asit || 0, yuk, yuz: P.yuz, t: S.time });
+  P.serit.st = 'kul'; toast(`Kaydedildi: ${q.title} → pH ${P.sec}.`, true); P.sec = null; render();
+}
+function phAt() {
+  const P = S.kdPh; if (P.dip) return;
+  if (!P.serit) return toast('Elinde şerit yok.');
+  P.serit = null; P.sec = null; toast('Şerit atık kabına atıldı.', true); render();
+}
+function phCiz() {
+  const P = S.kdPh, w = $('#phW'); if (!P || !w) return;
+  if (P.dip && Date.now() - P.dip.t0 >= 2000) { P.serit = { st: 'islak', ph: P.dip.ph, kap: P.dip.kap }; P.dip = null; P.sec = null; }
+  w.hidden = !P.ac; $('#kdPhB').classList.toggle('on', P.ac); if (w.hidden) return;
+  $('#phNot').hidden = phDersBitti();
+  if (!$('#phKap').children.length) phKaplar();
+  const sr = P.serit, renk = sr && sr.st !== 'yeni' && !P.dip ? window.PHS.pedler(sr.ph) : window.PHS.pedler(null);
+  const el = $('#phStrip'); el.classList.toggle('yok', !sr); [...el.children].forEach((i, k) => { if (i.style.backgroundColor !== renk[k]) i.style.backgroundColor = renk[k]; });
+  const ad = id => (srcById[id] || {}).title;
+  $('#phDurum').textContent = !sr ? 'Elinde şerit yok' : P.dip ? `${ad(P.dip.kap)} içinde (~2 sn)…` : sr.st === 'yeni' ? 'Yeni şerit (kullanılmadı)' : sr.st === 'islak' ? `Islak: ${ad(sr.kap)} · skalayla karşılaştır` : `Kullanıldı (${ad(sr.kap)}) · atık kabına at`;
+  $('#phAl').disabled = !!P.dip; $('#phAt').disabled = !sr || !!P.dip;
+  const cmp = $('#phCmp'); cmp.hidden = !(sr && sr.st === 'islak' && !P.dip);
+  if (!cmp.hidden) window.PHS.ciz(cmp, { yuz: P.yuz, sec: P.sec, ph: sr.ph, kul: false, fb: null });
 }
 function kdKur(g) {
   KDG = null; KDL = { t0: Date.now(), hata: [], not: null };
@@ -2269,13 +2370,14 @@ function kdKur(g) {
   SRC.filter(q => q.liq === 'sample').forEach(q => {
     const o = !q.spare && B.ornekler[q.j];
     q.sprite.parent.visible = !!o; q.vol = o ? o.ml : 0; q._shown = -1;
-    if (o) { q.title = o.etiket; q.dirt = 0.05; }
+    if (o) { q.title = o.etiket; q.dirt = 0.05; q.asit = 0; q.ph0 = o.ph || 7; q.yanlis = 0; }
   });
   document.querySelectorAll('#samples [data-src]').forEach(b => { const q = srcById[b.dataset.src]; b.hidden = !(q.j < n); b.querySelector('span').textContent = q.title; });
   document.querySelectorAll('.lane').forEach(el => { const k = +el.dataset.k, o = B.ornekler[k]; const id = el.querySelector('.id'); if (id && o) id.textContent = o.etiket; });
   setSpeed(10); setMode('off'); setReg('max', 0); setReg('adj', B.adj); S.adj0 = S.adj;
   /* görevde dispenser yok: çözeltiler de örnekler gibi P5000 ile (3 mL) alınır */
   $('#numBas').textContent = 'Numune tüpleri · 3 mL çek';
+  phKur(); phKaplar();
   /* kullanıcı kararı: görevde üst çubuktaki göstergeler (basınç, gaz, saat, atık) ve "Kartuşun içi" düğmesi yok; basınç yalnız
      cihazın manometrelerinden okunur. Marka satırı kartuş türünü ele vermesin diye yalnız "SPE" */
   document.querySelectorAll('.top .ros, #btnAnim').forEach(e => { e.style.display = 'none'; });
@@ -2325,21 +2427,41 @@ function kdDegerlendir() {
   const kirli = x => x.a.runs.filter(r => r !== x.a.elu).reduce((a, r) => a + r.top, 0), atiga = x => x.a.elu && x.a.elu.atk > 0.1;
   OK.toplama = A.every(x => x.a.elu && !atiga(x) && x.a.elu.top > 0.05 && kirli(x) < 0.05);
   AY.toplama = ayr(x => !x.a.elu ? '' : atiga(x) ? `${ad(x.c)}: elüat atığa aktı (${kdF1(x.a.elu.atk)} mL)` : kirli(x) >= 0.05 ? `${ad(x.c)}: toplama tüpüne ${kdF1(kirli(x))} mL başka sıvı aktı` : x.a.elu.top <= 0.05 ? `${ad(x.c)}: elüat henüz akmadı` : '');
-  OK.elu = A.every(x => x.a.elu && x.a.elu.liq === H.elu.liq && Math.abs(x.a.elu.v - H.elu.ml) <= 0.3 && !(srcById[x.a.elu.id] || {}).eski);
+  /* porsiyonlu elüsyonda (MCX: 2 × 1,5 mL) reaktif ve tazelik ayrı denetlenir (eluBaz, taze); burada yalnız hacim ve porsiyon */
+  const eskiVar = x => x.a.elu && x.a.elu.ek.some(i => (srcById[x.c.kdEk[i].id] || {}).eski);
+  OK.elu = A.every(x => x.a.elu && Math.abs(x.a.elu.v - H.elu.ml) <= 0.3 && (H.elu.por ? x.a.elu.n >= H.elu.por : x.a.elu.liq === H.elu.liq && !eskiVar(x)));
+  OK.eluBaz = A.every(x => x.a.elu && x.a.elu.liq === H.elu.liq); AY.eluBaz = ayr(x => x.a.elu && x.a.elu.liq !== H.elu.liq ? `${ad(x.c)}: ${kdSivi(x.a.elu, x.c)}` : '');
+  OK.taze = A.every(x => x.a.elu && !eskiVar(x)); AY.taze = ayr(x => eskiVar(x) ? `${ad(x.c)}: 3 gün önce hazırlanmış şişe` : '');
   AY.elu = ayr(x => x.a.elu ? `${ad(x.c)}: ${kdSivi(x.a.elu, x.c)} ${kdHacimYaz(x.a.elu)}` : `${ad(x.c)}: elüsyon yok`);
   const ea = x => x.a.elu ? x.a.elu.akis : null;
   OK.eluAkis = A.every(x => ea(x) != null && ea(x) >= 0.5 && ea(x) <= 2); AY.eluAkis = ayr(x => `${ad(x.c)}: ${ea(x) != null ? kdF1(ea(x)) + ' mL/dk' : 'akmadı'}`);
   const eluKacak = A.filter(x => ea(x) != null && ea(x) > 3);
   ['tasma', 'karisma', 'uc'].forEach(id => { const h = hata(id); OK[id] = !h; AY[id] = h ? h.ayr.join(' · ') : ''; });
+  /* asitlendirme ve pH (TL-04-S): okumalar S.kdPh.kayit; yük = okuma o örnek kartuşa yüklenmeye başladıktan sonra mı */
+  const orn = SRC.filter(q => q.liq === 'sample' && !q.spare && q.j < S.nCart), PHK = (S.kdPh && S.kdPh.kayit) || [];
+  const ilkYuk = j => { let r = null; carts.forEach(c => c.kdEk.forEach(e => { if (e.liq === 'sample' && e.j === j && (!r || e.t < r.t)) r = e; })); return r; };
+  if (H.asit) {
+    const am = H.asit.ml - 0.05;
+    OK.asit = orn.every(q => { const e = ilkYuk(q.j); return e && e.asit >= am && (q.asit || 0) <= H.asit.ml + 0.05; });
+    AY.asit = orn.map(q => { const e = ilkYuk(q.j); return `${q.title}: ${kdF1(q.asit || 0)} mL${e && e.asit < am && (q.asit || 0) >= am ? ' (yüklemeden sonra)' : ''}`; }).join(' · ');
+    const kontrol = q => PHK.some(k => k.j === q.j && k.asit >= am && !k.yuk);
+    OK.phKontrol = orn.every(kontrol); AY.phKontrol = orn.filter(q => !kontrol(q)).map(q => q.title + ': kontrol edilmedi').join(' · ');
+    OK.phDogru = PHK.length > 0 && PHK.every(k => Math.abs(k.okunan - k.gercek) <= 1); AY.phDogru = PHK.filter(k => Math.abs(k.okunan - k.gercek) > 1).map(k => `${k.ad}: okunan ${k.okunan}, gerçek ${k.gercek}`).join(' · ') || (PHK.length ? '' : 'pH ölçümü yok');
+    const hedefte = q => { const once = PHK.filter(k => k.j === q.j && !k.yuk); return !once.length || !ilkYuk(q.j) || once[once.length - 1].okunan <= 3; };
+    OK.phHedef = orn.every(hedefte); AY.phHedef = orn.filter(q => !hedefte(q)).map(q => `${q.title}: okunan pH ${PHK.filter(k => k.j === q.j && !k.yuk).pop().okunan} iken yüklendi`).join(' · ');
+    const kalan = (S.kdPh.tezgah || 0) + (S.kdPh.serit && S.kdPh.serit.st !== 'yeni' ? 1 : 0);
+    OK.serit = kalan === 0; AY.serit = kalan ? `${kalan} şerit` : '';
+  }
   OK.tamam = A.every(x => x.a.iS >= 0 && x.a.elu); AY.tamam = ayr(x => x.a.iS >= 0 && x.a.elu ? '' : `${ad(x.c)}: ${x.a.iS < 0 ? 'örnek yüklenmedi' : 'elüsyon yapılmadı'}`);
   const satir = g.kontroller.map(k => ({ id: k.id, kaynak: k.kaynak, tur: k.tur, ok: !!OK[k.id], metin: OK[k.id] ? k.iyi : k.kotu, ayrinti: AY[k.id] || '', ders: k.ders }));
+  if (hata('yanlisReaktif')) satir.push({ id: 'yanlisReaktif', kaynak: 'makale', tur: 'kritik', ok: false, metin: 'Örneğe yanlış reaktif eklendi! Örnek geçersiz.', ayrinti: hata('yanlisReaktif').ayr.join(' · '), ders: 'speyuk' });
   if (kacak.length) satir.push({ id: 'kacak', kaynak: 'makale', tur: 'kritik', ok: false, metin: 'Analit kaçağı (breakthrough)! Analitler sorbente tutunmadan geçti (yükleme > 3 mL/dk).', ayrinti: kacak.map(x => ad(x.c) + ': ' + kdF1(ak(x)) + ' mL/dk').join(' · '), ders: 'speyuk' });
   if (eluKacak.length) satir.push({ id: 'eluKacak', kaynak: 'makale', tur: 'kritik', ok: false, metin: 'Elüsyon çok hızlı (> 3 mL/dk): analitler sorbentten tam alınamadı.', ayrinti: eluKacak.map(x => ad(x.c) + ': ' + kdF1(ea(x)) + ' mL/dk').join(' · '), ders: 'speelu' });
   const say = k => ({ ok: satir.filter(x => x.kaynak === k && x.ok).length, top: satir.filter(x => x.kaynak === k).length }), kritik = satir.some(x => !x.ok && x.tur === 'kritik');
   const KISA = { kartus: 'yanlış kartuş seçtin', kosul: 'şartlandırmayı makaledeki gibi yapmadın', yukHacim: 'örnek hacmini tutturamadın', yukAkis: 'yükleme akışını ~1 mL/dk’ya getirmedin', yikama: 'yıkamayı makaledeki gibi yapmadın',
     zayifYikama: 'yıkamada fazla güçlü çözücü kullandın', kurutma: 'kurutmayı 20 psi, 10 dk yapmadın', toplama: 'toplama rafını doğru zamanda kullanmadın', elu: 'elüsyonu makaledeki gibi yapmadın', eluAkis: 'elüsyon akışını ayarlamadın',
-    tasma: 'kartuşu taşırdın', karisma: 'örnekleri karıştırdın', uc: 'çözücüler arasında uç değiştirmedin', tamam: 'bütün örnekleri işlemedin', kacak: 'yüklemeyi çok hızlı yaptın', eluKacak: 'elüsyonu çok hızlı yaptın' };
-  const SONUC = { karisma: 'Adli toksikolojide örnek karışması en ciddi hatalardan biridir: sonuç başka bir örneğe yazılır.', zayifYikama: 'Gerçekte analitler yıkama sıvısıyla atığa gider; geri kazanım sıfıra yakın olur.', toplama: 'Gerçekte elüat ya kaybolur ya da matriks ve yıkama sıvılarıyla kirlenir.', kacak: 'Gerçekte analitler tutunmadan atığa gider; sonuç olduğundan düşük çıkar.', kartus: 'Yanlış sorbent seçilince protokolün hiçbir adımı amacına uygun çalışmaz.' };
+    tasma: 'kartuşu taşırdın', karisma: 'örnekleri karıştırdın', asit: 'örnekleri makaledeki gibi asitlendirmedin', phKontrol: 'asitlendirmeden sonra pH’ı kontrol etmedin', phDogru: 'pH şeridini yanlış okudun', phHedef: 'pH hedefte değilken yükledin', serit: 'kullanılmış şeritleri tezgâhta bıraktın', eluBaz: 'elüsyonda bazikleştirilmiş metanol kullanmadın', taze: 'eski amonyaklı metanolü seçtin', yanlisReaktif: 'örneğe yanlış reaktif ekledin', uc: 'çözücüler arasında uç değiştirmedin', tamam: 'bütün örnekleri işlemedin', kacak: 'yüklemeyi çok hızlı yaptın', eluKacak: 'elüsyonu çok hızlı yaptın' };
+  const SONUC = { eluBaz: 'Gerçekte analitler iyonik bağla kartuşta kalır; elüatta analit olmaz (geri kazanım ~%0).', yanlisReaktif: 'Gerçekte örnek bozulur; analiz tekrarlanamaz.', karisma: 'Adli toksikolojide örnek karışması en ciddi hatalardan biridir: sonuç başka bir örneğe yazılır.', zayifYikama: 'Gerçekte analitler yıkama sıvısıyla atığa gider; geri kazanım sıfıra yakın olur.', toplama: 'Gerçekte elüat ya kaybolur ya da matriks ve yıkama sıvılarıyla kirlenir.', kacak: 'Gerçekte analitler tutunmadan atığa gider; sonuç olduğundan düşük çıkar.', kartus: 'Yanlış sorbent seçilince protokolün hiçbir adımı amacına uygun çalışmaz.' };
   const m = say('makale'), d = say('ders'), yan = satir.filter(x => !x.ok), dy = yan.filter(x => x.kaynak === 'ders'), my = yan.filter(x => x.kaynak === 'makale');
   let oz = m.ok === m.top ? `Makaledeki protokole tam uyum sağladın (${m.ok}/${m.top}).` : `Makaledeki adımların ${m.top - m.ok} tanesine uymadın (${m.ok}/${m.top}).`;
   if (!yan.length) oz += ' SPE uygulaman da eksiksizdi. Tebrikler, bir araştırmacı gibi çalıştın!';
@@ -2361,7 +2483,16 @@ function kdDegerlendir() {
     });
     return `<h3>${ad(c)} · ${(c.tip || '?').toUpperCase()} kartuşu</h3><div class="r-def"><table><thead><tr><th>Adım</th><th>Reaktif</th><th>Hacim</th><th>Ort. akış (mL/dk)</th><th>Konum</th><th>Durum</th></tr></thead><tbody>${sat.join('')}</tbody></table></div>`;
   }).join('');
-  const ek = `<h3>SPE akış özeti</h3>${tablo}${H.bilgi ? `<div class="r-bilgi">${H.bilgi}</div>` : ''}<div class="r-def"><table><caption>HLB ile MCX arasındaki fark</caption><thead><tr><th></th><th>Oasis HLB</th><th>Oasis MCX</th></tr></thead><tbody>
+  /* pH tablosu (TL-04-S) ya da HLB görevinde ölçüm yapıldıysa bilgi notu */
+  let phH = '';
+  if (H.asit) {
+    const am = H.asit.ml - 0.05;
+    phH = `<h3>pH kontrolü</h3><div class="r-def"><table><thead><tr><th>Örnek</th><th>Asit öncesi okunan pH</th><th>Asit sonrası okunan pH</th><th>Gerçek pH</th><th>Durum</th></tr></thead><tbody>${orn.map(q => {
+      const once = PHK.filter(k => k.j === q.j && k.asit < am).pop(), sonra = PHK.filter(k => k.j === q.j && k.asit >= am && !k.yuk).pop(), g2 = kdPhGercek(q);
+      const ok = sonra && Math.abs(sonra.okunan - sonra.gercek) <= 1 && g2 === 2;
+      return `<tr><td>${q.title}</td><td>${once ? once.okunan : '–'}</td><td>${sonra ? sonra.okunan : '–'}</td><td>${g2}</td><td class="${ok ? 'ok' : 'no'}">${ok ? '✓' : !sonra ? '✗ pH kontrolü yapılmadı' : g2 !== 2 ? '✗ asit eksik' : '✗ yanlış okundu'}</td></tr>`; }).join('')}</tbody></table></div>`;
+  } else if (PHK.length) phH = '<div class="r-bilgi"><b>pH ölçümü:</b> HLB’de örnek pH’ının ayarlanması gerekmez; atık su yaklaşık nötr (pH 7) hâliyle yüklenir. Bu görevde pH ölçümü değerlendirilmez.</div>';
+  const ek = `${phH}<h3>SPE akış özeti</h3>${tablo}${H.bilgi ? `<div class="r-bilgi">${H.bilgi}</div>` : ''}${H.bilgi2 ? `<div class="r-bilgi">${H.bilgi2}</div>` : ''}<div class="r-def"><table><caption>HLB ile MCX arasındaki fark</caption><thead><tr><th></th><th>Oasis HLB</th><th>Oasis MCX</th></tr></thead><tbody>
    <tr><td>Sorbent</td><td>Polimerik ters faz</td><td>Polimerik ters faz + güçlü katyon değiştirici</td></tr>
    <tr><td>Tutunma</td><td>Yalnız hidrofobik etkileşim</td><td>Hidrofobik etkileşim + iyonik bağ</td></tr>
    <tr><td>Tutulan analitler</td><td>Asidik, nötr ve bazik birlikte</td><td>Esas olarak bazik analitler</td></tr>
@@ -2381,7 +2512,7 @@ window.KD_CIHAZ = { kur: kdKur, degerlenir: kdDegerlenir, degerlendir: kdDegerle
   bekleMetni: 'Önce kartuşlara ekleme yapın',
   durum: () => { if (!KDL || !KDG) return ''; const n = carts.slice(0, S.nCart).reduce((a, c) => a + c.kdEk.length, 0), nt = KDL.not && Date.now() - KDL.not.z < 7000 ? `<br><b style="color:#FFC9A8">⚠ ${KDL.not.t}</b>` : ''; return `<b>${n}</b> ekleme kaydedildi.` + nt; },
   kosuSay: () => carts.reduce((a, c) => a + c.kdEk.length, 0) };
-window.__speKD = { kdAnaliz, carts, srcById, takeCart, placeNext, swapRacks, togglePull, setReg, setMode };
+window.__speKD = { kdAnaliz, carts, srcById, takeCart, placeNext, swapRacks, togglePull, setReg, setMode, phSeritAl, phDaldir, phKaydet, phAt, kdPhGercek };
 window.__spe = 1;
 })();
 </script>
