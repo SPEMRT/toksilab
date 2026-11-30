@@ -136,7 +136,7 @@ const YOL = {
   'TL-01-S': {
     spe: true,
     dogru: `await __kartus('hlb'); T.setReg('adj', 5); await __tur('meoh', 3, 3); await __tur('water', 3, 3); await __yukle();
-      await __tur('water', 3, 3); await __tur('mix', 1.5, 1); await __kurut(20, 10); await K.swapRacks(); T.setReg('adj', 3); await __tur('meoh', 3, 1);`,
+      await __tur('water', 3, 3); await __tur('mix', 1.5, 1); await __kurut(20, 10); for (let k = 0; k < S.nCart; k++) K.kdTupKoy(k, k); await K.swapRacks(); T.setReg('adj', 3); await __tur('meoh', 3, 1);`,
     // ADJ 15 psi'de kalır (yükleme > 3 mL/dk), yıkamada 4:1 yerine metanol, toplama rafına geçilmez
     hatali: `await __kartus('hlb'); await __tur('meoh', 3, 3); await __tur('water', 3, 3); await __yukle();
       await __tur('water', 3, 3); await __tur('meoh', 1.5, 1); await __kurut(20, 10); await __tur('meoh', 3, 1);`,
@@ -145,10 +145,10 @@ const YOL = {
   'TL-04-S': {
     spe: true,
     dogru: `await __kartus('mcx'); T.setReg('adj', 5); await __asit(); await __ph(); await __tur('meoh', 3, 1); await __tur('water', 3, 1); await __yukle(undefined, 1);
-      await __tur('fa', 3, 1); await __tur('meoh', 3, 1); await __kurut(20, 10); await K.swapRacks(); T.setReg('adj', 3); await __tur('amo', 1.5, 2);`,
+      await __tur('fa', 3, 1); await __tur('meoh', 3, 1); await __kurut(20, 10); for (let k = 0; k < S.nCart; k++) K.kdTupKoy(k, k); await K.swapRacks(); T.setReg('adj', 3); await __tur('amo', 1.5, 2);`,
     // asit ve pH kontrolü yok, ikinci yıkamada (eski) amonyaklı metanol, elüsyonda 3 gün önce hazırlanmış şişe
     hatali: `await __kartus('mcx'); T.setReg('adj', 5); await __tur('meoh', 3, 1); await __tur('water', 3, 1); await __yukle(undefined, 1);
-      await __tur('fa', 3, 1); await __tur('amo3', 3, 1); await __kurut(20, 10); await K.swapRacks(); T.setReg('adj', 3); await __tur('amo3', 1.5, 2);`,
+      await __tur('fa', 3, 1); await __tur('amo3', 3, 1); await __kurut(20, 10); for (let k = 0; k < S.nCart; k++) K.kdTupKoy(k, k); await K.swapRacks(); T.setReg('adj', 3); await __tur('amo3', 1.5, 2);`,
     beklenen: ['asit', 'phKontrol', 'zayifYikama', 'taze'],
   },
   /* ---- terazi ---- */
