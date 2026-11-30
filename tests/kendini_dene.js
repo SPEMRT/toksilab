@@ -49,12 +49,15 @@ window.__one = async on => { if (S.pulled !== on) { await __bekle(() => !S.busy 
 /* kafayı indir, verilen modda geçir, kartuşlar boşalınca gazı kapat ve kafayı kaldır */
 window.__gecir = async (mod = 'adj') => { await __one(false); if (!S.headDown) ikiAnahtar(); await __bekle(() => S.headT >= 1); setMode(mod);
   await __bekle(() => K.carts.slice(0, S.nCart).every(c => c.where !== 'rack' || cartVol(c) < 0.002)); setMode('off'); ikiAnahtar(); await __bekle(() => S.headT <= 0.001); await __one(true) };
-/* şişeden dispenserle her kartuşa v mL */
-window.__ver = async (id, v) => { await __one(true); if (!(S.hand && S.hand.type === 'disp' && S.hand.src.id === id)) { S.hand = null; T.aspirate(id) } S.dispVol = v; for (let k = 0; k < S.nCart; k++) T.dispense(k) };
-window.__tur = async (id, v, n, mod) => { for (let i = 0; i < n; i++) { await __ver(id, v); await __gecir(mod) } S.hand = null };
+/* görevde çözeltiler de P5000 ile (3 mL): aynı çözücüde aynı uç, farklısında yeni uç; kartuşa boş yer ve makaledeki kalan
+   miktar kadar verilir, pipette kalan şişesine geri bırakılır (v yalnız okunurluk için: sınırı sayfa uygular) */
+window.__ver = async (id, v) => { await __one(true); if (!(S.hand && S.hand.type === 'pip')) { S.hand = null; T.pipetAl() }
+  if (!S.hand.uc) T.ucTak(); else if (S.hand.uc.kim && S.hand.uc.kim !== 's:' + id) { T.ucAt(); T.ucTak() }
+  for (let k = 0; k < S.nCart; k++) { if (S.hand.vol < 0.01) T.aspirate(id); T.dispense(k) } if (S.hand.vol > 0.005) T.aspirate(id) };
+window.__tur = async (id, v, n, mod) => { for (let i = 0; i < n; i++) { await __ver(id, v); await __gecir(mod) } };
 /* örneği pipetle kendi kartuşuna (her örnekte yeni uç), 3 + 3 + 3 + 1 mL */
-window.__yukle = async (mod) => { S.hand = null; T.pipetAl(); for (let p = 0; p < 4; p++) { await __one(true); for (let k = 0; k < S.nCart; k++) { if (S.hand.uc) T.ucAt(); T.ucTak(); T.aspirate('n' + (k + 1)); T.dispense(k) } await __gecir(mod) } if (S.hand.uc) T.ucAt(); T.pipetAl() };
-window.__kurut = async (psi, dk) => { await __one(false); ikiAnahtar(); await __bekle(() => S.headT >= 1); T.setReg('max', psi); setMode('max'); const t0 = S.time; await __bekle(() => S.time - t0 >= dk * 60); setMode('off'); ikiAnahtar(); await __bekle(() => S.headT <= 0.001); await __one(true) };
+window.__yukle = async (mod) => { if (S.hand && S.hand.type === 'pip') { if (S.hand.uc) T.ucAt() } else { S.hand = null; T.pipetAl() } for (let p = 0; p < 4; p++) { await __one(true); for (let k = 0; k < S.nCart; k++) { if (S.hand.uc) T.ucAt(); T.ucTak(); T.aspirate('n' + (k + 1)); T.dispense(k) } await __gecir(mod) } if (S.hand.uc) T.ucAt(); T.pipetAl() };
+window.__kurut = async (psi, dk) => { if (S.hand && S.hand.type === 'pip' && S.hand.uc) T.ucAt(); await __one(false); ikiAnahtar(); await __bekle(() => S.headT >= 1); T.setReg('max', psi); setMode('max'); const t0 = S.time; await __bekle(() => S.time - t0 >= dk * 60); setMode('off'); ikiAnahtar(); await __bekle(() => S.headT <= 0.001); await __one(true) };
 window.__kartus = async tip => { setSpeed(60); await __one(true); for (let k = 0; k < S.nCart; k++) { K.takeCart(tip); K.placeNext() } };`;
 
 /* her görev için doğru ve hatalı yapılış (sayfa işlevleriyle) */
