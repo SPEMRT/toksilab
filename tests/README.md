@@ -62,4 +62,7 @@ aynı spatula, balon jojeler karışık; TL-01-T plastik kayık, kokain ampulün
 Terazide kararlı değer için gerçek süre (2,2 sn) beklendiğinden her terazi görevi birkaç dakika sürebilir.
 SPE (TL-01-S) doğru yolda makaledeki protokolü uygular; hatalı yolda ADJ 15 psi'de bırakılır (analit kaçağı), yıkamada
 metanol kullanılır ve toplama rafına geçilmez. Her yol yaklaşık 3 dakika sürer.
+TL-04-S (MCX) doğru yolda örnekleri 1 mL H₃PO₄ ile asitlendirir, pH ölç penceresiyle her örneği okur, 2 × 1,5 mL taze
+amonyaklı metanolle elüe eder; hatalı yolda asit ve pH kontrolü yoktur, yıkamada ve elüsyonda 3 gün önce hazırlanmış amonyaklı
+metanol kullanılır.
 `YOL=dogru` ya da `YOL=hatali` ile yalnız bir yol çalışır.

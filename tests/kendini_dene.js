@@ -56,8 +56,13 @@ window.__ver = async (id, v) => { await __one(true); if (!(S.hand && S.hand.type
   for (let k = 0; k < S.nCart; k++) { if (S.hand.vol < 0.01) T.aspirate(id); T.dispense(k) } if (S.hand.vol > 0.005) T.aspirate(id) };
 window.__tur = async (id, v, n, mod) => { for (let i = 0; i < n; i++) { await __ver(id, v); await __gecir(mod) } };
 /* örneği pipetle kendi kartuşuna (her örnekte yeni uç), 3 + 3 + 3 + 1 mL */
-window.__yukle = async (mod) => { if (S.hand && S.hand.type === 'pip') { if (S.hand.uc) T.ucAt() } else { S.hand = null; T.pipetAl() } for (let p = 0; p < 4; p++) { await __one(true); for (let k = 0; k < S.nCart; k++) { if (S.hand.uc) T.ucAt(); T.ucTak(); T.aspirate('n' + (k + 1)); T.dispense(k) } await __gecir(mod) } if (S.hand.uc) T.ucAt(); T.pipetAl() };
+window.__yukle = async (mod, n) => { if (S.hand && S.hand.type === 'pip') { if (S.hand.uc) T.ucAt() } else { S.hand = null; T.pipetAl() } for (let p = 0; p < (n || 4); p++) { await __one(true); for (let k = 0; k < S.nCart; k++) { if (S.hand.uc) T.ucAt(); T.ucTak(); T.aspirate('n' + (k + 1)); T.dispense(k) } await __gecir(mod) } if (S.hand.uc) T.ucAt(); T.pipetAl() };
 window.__kurut = async (psi, dk) => { if (S.hand && S.hand.type === 'pip' && S.hand.uc) T.ucAt(); await __one(false); ikiAnahtar(); await __bekle(() => S.headT >= 1); T.setReg('max', psi); setMode('max'); const t0 = S.time; await __bekle(() => S.time - t0 >= dk * 60); setMode('off'); ikiAnahtar(); await __bekle(() => S.headT <= 0.001); await __one(true) };
+/* MCX: her örnek tüpüne 1 mL %4 H₃PO₄ (pipetle; tüp başına sınır sayfada), sonra pH ölç penceresiyle her örneği oku ve şeridi at */
+window.__asit = async () => { await __one(true); if (!(S.hand && S.hand.type === 'pip')) { S.hand = null; T.pipetAl() } if (S.hand.uc) T.ucAt(); T.ucTak();
+  for (let k = 0; k < S.nCart; k++) { if (S.hand.vol < 0.01) T.aspirate('h3po4'); T.aspirate('n' + (k + 1)) } if (S.hand.vol > 0.005) T.aspirate('h3po4'); T.ucAt() };
+window.__ph = async () => { for (let k = 0; k < S.nCart; k++) { K.phSeritAl(); K.phDaldir('n' + (k + 1)); await __bekle(() => S.kdPh.serit && S.kdPh.serit.st === 'islak');
+  S.kdPh.yuz = S.kdPh.serit.ph <= 7 ? 'on' : 'arka'; S.kdPh.sec = S.kdPh.serit.ph; K.phKaydet(); K.phAt() } };
 window.__kartus = async tip => { setSpeed(60); await __one(true); for (let k = 0; k < S.nCart; k++) { K.takeCart(tip); K.placeNext() } };`;
 
 /* her görev için doğru ve hatalı yapılış (sayfa işlevleriyle) */
@@ -136,6 +141,15 @@ const YOL = {
     hatali: `await __kartus('hlb'); await __tur('meoh', 3, 3); await __tur('water', 3, 3); await __yukle();
       await __tur('water', 3, 3); await __tur('meoh', 1.5, 1); await __kurut(20, 10); await __tur('meoh', 3, 1);`,
     beklenen: ['kacak', 'yukAkis', 'zayifYikama', 'toplama', 'yikama'],
+  },
+  'TL-04-S': {
+    spe: true,
+    dogru: `await __kartus('mcx'); T.setReg('adj', 5); await __asit(); await __ph(); await __tur('meoh', 3, 1); await __tur('water', 3, 1); await __yukle(undefined, 1);
+      await __tur('fa', 3, 1); await __tur('meoh', 3, 1); await __kurut(20, 10); await K.swapRacks(); T.setReg('adj', 3); await __tur('amo', 1.5, 2);`,
+    // asit ve pH kontrolü yok, ikinci yıkamada (eski) amonyaklı metanol, elüsyonda 3 gün önce hazırlanmış şişe
+    hatali: `await __kartus('mcx'); T.setReg('adj', 5); await __tur('meoh', 3, 1); await __tur('water', 3, 1); await __yukle(undefined, 1);
+      await __tur('fa', 3, 1); await __tur('amo3', 3, 1); await __kurut(20, 10); await K.swapRacks(); T.setReg('adj', 3); await __tur('amo3', 1.5, 2);`,
+    beklenen: ['asit', 'phKontrol', 'zayifYikama', 'taze'],
   },
   /* ---- terazi ---- */
   'TL-02-T': {
