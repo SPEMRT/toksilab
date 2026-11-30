@@ -104,7 +104,11 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   tüpe/şişeye daldır (~2 sn) → karşılaştır (ortak panel) → kaydet (geri bildirim yok) → at; okumalar `S.kdPh.kayit`; atılmadan
   yeni şerit alınırsa eskisi tezgâhta kalır; pH dersi bitmediyse Molli notu. Ortak pH dosyası `ph_serit.js` (`PHS`: SKALA, YUZ,
   karşılaştırma paneli `kur`/`ciz`, kimlikler `#cmpT-on`, `#cmpC-<pH>`, `#cmpKaydet`); pH dersi (`ph_pilot.html`) de bunu
-  kullanır. Raporda başka sayfadaki derse kısayol: `KD_VERI.dersSayfa` (pH dersleri → ph_pilot.html). Kullanıcı kararları: makale protokolü aynen (ders protokolü farklı:
+  kullanır. Raporda başka sayfadaki derse kısayol: `KD_VERI.dersSayfa` (pH dersleri → ph_pilot.html).
+  Elüsyon tüpleri (kullanıcı isteği, görevde): toplama rafındaki tüpler kendiliğinden gelmez; sağ panelde "🧫 Temiz elüsyon
+  tüpleri" bölümünden her kartuşun altına etiketli tüp konur (`kdTupKoy`, `S.kdTup[delik] = örnek no`; kafa yukarıdayken).
+  Tüpler kartuştan bağımsız görünür (etiketli). Tüp yoksa toplama rafındaki akış rafa gider (`e.kayip`), başka örneğin tüpüyse
+  `e.yanlisTup`; ikisi de "toplama" kritik hatası. Kartuş şeritlerinde kurutma süresi ve ortalama basınç ("kuruyor 04:30 · 19,8 psi"). Kullanıcı kararları: makale protokolü aynen (ders protokolü farklı:
   1×3 mL, 15 dk; görev makaleye göre), 3 örnek / 3 kartuş. Görevde: HLB ve MCX kutuları (`CB2`, `takeCart(tip)`), kartuş etiketi
   örnek adı + tür, görev şişeleri ve çeldiriciler (`SRC` içinde `kd:1`, `MLZ` `kd`; görev dışında yerleri `mlzYer` ile gizli),
   görevde dispenser yok: çözeltiler de örnekler gibi P5000 ile hep 3 mL çekilir (kullanıcı kararı), kartuşa boş yer kadar verilir

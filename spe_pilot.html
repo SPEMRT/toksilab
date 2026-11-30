@@ -1722,7 +1722,8 @@ function frame(now) {
     if ((layer.liq === 'sample' || layer.liq === 'elu') && c.flow > 3) log(`K${c.k + 1}: ${layer.liq === 'sample' ? 'numune' : 'elüsyon MeOH’u'} çok hızlı akıyor (3 mL/dk’nın üstünde; istenen 1–2 mL/dk). Analitler sorbente tutunamayabilir: basıncı düşür.`);
     const dv = Math.min(layer.v, c.flow / 60 * sdt);
     if (dv <= 0) continue;
-    if (KDG && layer.ei != null) { const e = c.kdEk[layer.ei]; if (e) { e.fT += sdt; e.fV += dv; if (toWaste) e.atk += dv; else e.top += dv; } }
+    if (KDG && layer.ei != null) { const e = c.kdEk[layer.ei]; if (e) { e.fT += sdt; e.fV += dv; const tp = S.kdTup[c.hole];
+      if (toWaste) e.atk += dv; else if (tp == null) e.kayip = (e.kayip || 0) + dv; else { e.top += dv; if (tp !== c.k) e.yanlisTup = (e.yanlisTup || 0) + dv; } } }
     layer.v -= dv; if (layer.v < 1e-4) c.layers.shift();
     if (layer.liq === 'sample') { const s = SRC.find(q => q.j === layer.j && q.liq === 'sample'); c.clog += s.dirt * dv; c.sorb = Math.min(1, c.sorb + dv / 10); }
     if (layer.liq === 'elu') c.sorb = Math.max(0, c.sorb - dv / 3 * 0.85);
@@ -1730,7 +1731,7 @@ function frame(now) {
       S.waste += dv; tubLiqMat.color.lerp(tmpC.setHex(L.color), Math.min(1, dv / Math.max(1, S.waste) * 3));
       if (layer.liq === 'elu') log(`K${c.k + 1}: elüsyon MeOH atık teknesine aktı. Eluat kayboldu.`);
     } else {
-      S.tubeVol[c.hole] += dv;
+      if (!KDG || S.kdTup[c.hole] != null) S.tubeVol[c.hole] += dv;
       if (layer.liq === 'elu') c.eluate += dv;
       else log(`K${c.k + 1}: ${L.name} toplama tüpüne aktı. Eluat kontamine olabilir.`);
     }
@@ -1796,7 +1797,8 @@ function frame(now) {
     if (c.overDryTotal > 30) c.sorbMat.color.lerp(tmpC.setHex(0xfbf7e6), 0.5);
   }
   tubes.forEach((t, i) => {
-    t.g.visible = holes.has(i);
+    t.g.visible = KDG ? S.kdTup[i] != null : holes.has(i);
+    if (KDG && t.g.visible) kdTupEtiket(t, (KDG.baslangic.ornekler[S.kdTup[i]] || {}).etiket || '');
     t.l.visible = S.tubeVol[i] > 0.005;
     t.l.scale.y = Math.max(0.001, Math.min(1, S.tubeVol[i] / TUBE_CAP) * 0.6);
   });
@@ -1870,7 +1872,7 @@ const STAGE_TXT = [
 ];
 
 function updateUI() {
-  if (KDG) phCiz();
+  if (KDG) { phCiz(); kdTupCiz(); }
   const pl = placed();
   el.P.innerHTML = S.p.toFixed(1) + '<small>psi</small>';
   el.F.innerHTML = S.flow.toFixed(1) + '<small>L/dk</small>';
@@ -1900,7 +1902,10 @@ function updateUI() {
     else if (!exp) t = `Bitti · eluat ${c.eluate.toFixed(1)} mL`;
     else if (exp.dry) t = `Kurutma ${(c.dry / 60).toFixed(1)} / 15 dk`;
     else t = `${exp.short} ${Math.min(c.added, 99).toFixed(1)} / ${exp.ml} mL`;
-    if (KDG && (c.where === 'rack' || c.where === 'stand')) { const gr = kdSonGrup(c); t = (v > 0.002 ? `İçinde ${v.toFixed(1)} mL` : 'Boş') + (gr ? ` · bu adımda ${gr.ad} ${kdF1(gr.tot)} mL` : ''); }
+    if (KDG && (c.where === 'rack' || c.where === 'stand')) { const gr = kdSonGrup(c), kd = c.kdKuru[c.kdEk.length];
+      /* kurutma (boş kartuştan gaz): geçen süre ve ortalama basınç; gaz kesilince toplam kalır (kullanıcı isteği) */
+      const kuru = v <= 0.002 && kd && kd.t > 1 ? ` · ${flowOn && c.where === 'rack' ? 'kuruyor' : 'kurutuldu'} ${fmtT(kd.t)} · ${kdF1(kd.pt / kd.t)} psi` : '';
+      t = (v > 0.002 ? `İçinde ${v.toFixed(1)} mL` : 'Boş') + (kuru || (gr ? ` · bu adımda ${gr.ad} ${kdF1(gr.tot)} mL` : '')); }
     else if (sz && (c.where === 'rack' || c.where === 'stand')) t = v > 0.002 ? `İçinde ${v.toFixed(1)} mL ${LIQ[c.layers[c.layers.length - 1].liq].name}` : 'Boş' + (c.where === 'rack' && S.tubeVol[c.hole] > 0.005 ? ` · tüpte ${S.tubeVol[c.hole].toFixed(1)} mL` : '');
     $('#lsT' + c.k).textContent = t;
     $('#lsF' + c.k).innerHTML = c.where === 'rack' ? c.flow.toFixed(2) + '<small> mL/dk</small>' : '—';
@@ -2356,10 +2361,45 @@ function phCiz() {
   const cmp = $('#phCmp'); cmp.hidden = !(sr && sr.st === 'islak' && !P.dip);
   if (!cmp.hidden) window.PHS.ciz(cmp, { yuz: P.yuz, sec: P.sec, ph: sr.ph, kul: false, fb: null });
 }
+/* ---------- elüsyon tüpleri (kullanıcı isteği): toplama rafına etiketli temiz tüpleri kullanıcı yerleştirir ----------
+   S.kdTup[delik] = örnek no. Tüp yoksa toplama rafındaki akış rafa gider (elüat kaybı); tüp başka örneğinse yanlış tüp. */
+function kdTupEtiket(t, txt) {
+  if (!t.sp) { const c = document.createElement('canvas'); c.width = 128; c.height = 48; t.tx = new THREE.CanvasTexture(c); t.cv = c;
+    t.sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t.tx, transparent: true, depthWrite: false })); t.sp.scale.set(0.17, 0.064, 1); t.sp.position.set(0, 0.8, 0.07); t.sp.renderOrder = 8; t.g.add(t.sp); }
+  if (t.txt === txt) return; t.txt = txt; const g = t.cv.getContext('2d'); g.clearRect(0, 0, 128, 48);
+  rrect(g, 3, 3, 122, 42, 8); g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#2b3440'; g.stroke();
+  g.fillStyle = '#15191e'; g.font = 'bold 26px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 64, 25); t.tx.needsUpdate = true;
+}
+function kdTupKoy(k, j) {
+  const c = carts[k], B = KDG.baslangic;
+  if (c.where !== 'rack' || c.hole < 0) return toast(`Önce ${kdKAd(c)} kartuşunu rafa tak.`);
+  if (S.headT > 0.001 || S.busy) return toast('Tüp koymak için önce basınç kafasını kaldır.');
+  if (S.tubeVol[c.hole] > 0.05) return toast('Bu tüpte sıvı var; değiştirilemez.');
+  if (j == null) { delete S.kdTup[c.hole]; toast(`${kdKAd(c)} kartuşunun altındaki tüp kaldırıldı.`, true); }
+  else { S.kdTup[c.hole] = j; toast(`${B.ornekler[j].etiket} etiketli temiz tüp ${kdKAd(c)} kartuşunun altına (toplama rafı) kondu.`, true); }
+  render();
+}
+function kdTupKur() {
+  if (!$('#kdTupK')) {
+    const d = document.createElement('div'); d.id = 'kdTupK'; d.className = 'kdTupK';
+    d.innerHTML = '<div class="kdTupB">🧫 Temiz elüsyon tüpleri (toplama rafı)</div><div id="kdTupL"></div>';
+    const st = document.createElement('style'); st.textContent = '.kdTupK{background:#14202a;border:1px solid #2b3b42;border-radius:10px;padding:8px;margin-bottom:8px;display:grid;gap:6px}.kdTupB{font-weight:700;font-size:13px;color:#e8eef0}.kdTupR{display:grid;gap:4px}.kdTupR span{font-size:12px;color:#a9bcc2}.kdTupR div{display:flex;gap:4px;flex-wrap:wrap}.kdTupR button{min-height:30px;border-radius:7px;border:1px solid #46525a;background:#1b2529;color:#e8eef0;padding:0 9px;font-weight:600;font-size:12px;cursor:pointer}.kdTupR button.on{background:#2f7de1;border-color:#2f7de1}.kdTupR button:disabled{opacity:.4;cursor:not-allowed}';
+    document.head.appendChild(st);
+    const side = $('#side'), pb = $('#kdPhB'); side.insertBefore(d, pb ? pb.nextSibling : side.firstChild);
+  }
+  const B = KDG.baslangic;
+  $('#kdTupL').innerHTML = B.ornekler.map((o, k) => `<div class="kdTupR"><span>${o.etiket} kartuşunun altı:</span><div>${B.ornekler.map((p, j) => `<button type="button" data-tk="${k}" data-tj="${j}">${p.etiket}</button>`).join('')}<button type="button" data-tk="${k}" data-tj="">Boş</button></div></div>`).join('');
+  $('#kdTupL').querySelectorAll('[data-tk]').forEach(b => b.onclick = () => kdTupKoy(+b.dataset.tk, b.dataset.tj === '' ? null : +b.dataset.tj));
+}
+function kdTupCiz() {
+  const L = $('#kdTupL'); if (!L) return;
+  L.querySelectorAll('[data-tk]').forEach(b => { const c = carts[+b.dataset.tk], j = b.dataset.tj === '' ? null : +b.dataset.tj, cur = c.where === 'rack' && c.hole >= 0 ? S.kdTup[c.hole] : undefined;
+    b.disabled = c.where !== 'rack'; b.classList.toggle('on', c.where === 'rack' && (j == null ? cur == null : cur === j)); });
+}
 function kdKur(g) {
   KDG = null; KDL = { t0: Date.now(), hata: [], not: null };
   dersReset('free');
-  KDG = g; const B = g.baslangic, n = B.ornekler.length;
+  KDG = g; const B = g.baslangic, n = B.ornekler.length; S.kdTup = {};
   S.mode = 'use'; S.nCart = n;
   /* görev kartuşları aynı geçirgenlikte: 15 psi'de örnek ortalama > 3 mL/dk (tuzak), 5 psi'de ~1,5 mL/dk */
   carts.forEach(c => { freshCart(c, false); c.gen = 0; c.Pth0 = 0.8; c.C = 0.5; });
@@ -2377,7 +2417,7 @@ function kdKur(g) {
   setSpeed(10); setMode('off'); setReg('max', 0); setReg('adj', B.adj); S.adj0 = S.adj;
   /* görevde dispenser yok: çözeltiler de örnekler gibi P5000 ile (3 mL) alınır */
   $('#numBas').textContent = 'Numune tüpleri · 3 mL çek';
-  phKur(); phKaplar();
+  phKur(); phKaplar(); kdTupKur();
   /* kullanıcı kararı: görevde üst çubuktaki göstergeler (basınç, gaz, saat, atık) ve "Kartuşun içi" düğmesi yok; basınç yalnız
      cihazın manometrelerinden okunur. Marka satırı kartuş türünü ele vermesin diye yalnız "SPE" */
   document.querySelectorAll('.top .ros, #btnAnim').forEach(e => { e.style.display = 'none'; });
@@ -2395,7 +2435,7 @@ function kdAnaliz(c) {
   E.forEach((e, i) => { const r = runs[runs.length - 1], kd = c.kdKuru[i], ayir = (kd && kd.t > 60) || (i > 0 && E[i - 1].raf !== e.raf);
     if (r && r.liq === e.liq && !ayir) r.ek.push(i); else runs.push({ liq: e.liq, ek: [i] }); });
   runs.forEach(r => { const L = r.ek.map(i => E[i]); r.v = L.reduce((a, e) => a + e.v, 0); r.n = L.length; r.parca = L.map(e => e.v);
-    r.fV = L.reduce((a, e) => a + e.fV, 0); r.fT = L.reduce((a, e) => a + e.fT, 0); r.atk = L.reduce((a, e) => a + e.atk, 0); r.top = L.reduce((a, e) => a + e.top, 0);
+    r.fV = L.reduce((a, e) => a + e.fV, 0); r.fT = L.reduce((a, e) => a + e.fT, 0); r.atk = L.reduce((a, e) => a + e.atk, 0); r.kayip = L.reduce((a, e) => a + (e.kayip || 0), 0); r.yanlisTup = L.reduce((a, e) => a + (e.yanlisTup || 0), 0); r.top = L.reduce((a, e) => a + e.top, 0);
     r.akis = r.fT > 1 ? r.fV / r.fT * 60 : null; r.id = E[r.ek[0]].id; });
   const iS = runs.findIndex(r => r.liq === 'sample'), son = runs.length - 1;
   const elu = iS >= 0 && son > iS ? runs[son] : null;
@@ -2425,8 +2465,9 @@ function kdDegerlendir() {
   const kr = x => x.a.kuru, kOk = x => kr(x) && kr(x).psi >= H.kurutma.psi[0] && kr(x).psi <= H.kurutma.psi[1] && kr(x).dk >= H.kurutma.dk[0] && kr(x).dk <= H.kurutma.dk[1];
   OK.kurutma = A.every(kOk); AY.kurutma = ayr(x => `${ad(x.c)}: ${kr(x) ? kdF1(kr(x).psi) + ' psi, ' + kdF1(kr(x).dk) + ' dk' : 'kurutma yok'}`);
   const kirli = x => x.a.runs.filter(r => r !== x.a.elu).reduce((a, r) => a + r.top, 0), atiga = x => x.a.elu && x.a.elu.atk > 0.1;
-  OK.toplama = A.every(x => x.a.elu && !atiga(x) && x.a.elu.top > 0.05 && kirli(x) < 0.05);
-  AY.toplama = ayr(x => !x.a.elu ? '' : atiga(x) ? `${ad(x.c)}: elüat atığa aktı (${kdF1(x.a.elu.atk)} mL)` : kirli(x) >= 0.05 ? `${ad(x.c)}: toplama tüpüne ${kdF1(kirli(x))} mL başka sıvı aktı` : x.a.elu.top <= 0.05 ? `${ad(x.c)}: elüat henüz akmadı` : '');
+  const rafa = x => x.a.elu && x.a.elu.kayip > 0.1, yanlisTup = x => x.a.elu && x.a.elu.yanlisTup > 0.05;
+  OK.toplama = A.every(x => x.a.elu && !atiga(x) && !rafa(x) && !yanlisTup(x) && x.a.elu.top > 0.05 && kirli(x) < 0.05);
+  AY.toplama = ayr(x => !x.a.elu ? '' : rafa(x) ? `${ad(x.c)}: altında elüsyon tüpü yoktu, elüat rafa aktı (${kdF1(x.a.elu.kayip)} mL)` : yanlisTup(x) ? `${ad(x.c)}: elüat başka örneğin tüpüne toplandı` : atiga(x) ? `${ad(x.c)}: elüat atığa aktı (${kdF1(x.a.elu.atk)} mL)` : kirli(x) >= 0.05 ? `${ad(x.c)}: toplama tüpüne ${kdF1(kirli(x))} mL başka sıvı aktı` : x.a.elu.top <= 0.05 ? `${ad(x.c)}: elüat henüz akmadı` : '');
   /* porsiyonlu elüsyonda (MCX: 2 × 1,5 mL) reaktif ve tazelik ayrı denetlenir (eluBaz, taze); burada yalnız hacim ve porsiyon */
   const eskiVar = x => x.a.elu && x.a.elu.ek.some(i => (srcById[x.c.kdEk[i].id] || {}).eski);
   OK.elu = A.every(x => x.a.elu && Math.abs(x.a.elu.v - H.elu.ml) <= 0.3 && (H.elu.por ? x.a.elu.n >= H.elu.por : x.a.elu.liq === H.elu.liq && !eskiVar(x)));
@@ -2502,8 +2543,8 @@ function kdDegerlendir() {
    <tr><td>Kilit fikir</td><td>%100 MeOH = elüsyon</td><td>%100 MeOH = yıkama</td></tr></tbody></table></div>`;
   /* sonuç görüntüsü: toplama tüpleri ve elüat */
   const W = Math.max(180, A.length * 64 + 20);
-  const svg = `<svg viewBox="0 0 ${W} 150" role="img" aria-label="Toplama tüpleri">${A.map((x, i) => { const c = x.c, X = 30 + i * 64, v = c.hole >= 0 ? S.tubeVol[c.hole] : 0, kir = kirli(x) >= 0.05, h = Math.min(96, v / 5 * 96);
-    return `<g><rect x="${X}" y="20" width="22" height="100" rx="10" fill="rgba(255,255,255,.45)" stroke="#AEB9BE"/>${h > 0 ? `<rect x="${X + 2}" y="${118 - h}" width="18" height="${h}" rx="8" fill="${kir ? '#C9A97A' : '#DCD0FF'}"/>` : ''}<text x="${X + 11}" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="#1D2327">${ad(c)}</text><text x="${X + 11}" y="13" text-anchor="middle" font-size="9" fill="${v > 0.05 ? (kir ? '#C62828' : '#1F7A3A') : '#8A969B'}">${v > 0.05 ? kdF1(v) + ' mL' : 'boş'}</text></g>`; }).join('')}</svg>`;
+  const svg = `<svg viewBox="0 0 ${W} 150" role="img" aria-label="Toplama tüpleri">${A.map((x, i) => { const c = x.c, X = 30 + i * 64, hl = Object.keys(S.kdTup).filter(h => S.kdTup[h] === c.k), v = hl.reduce((a, h) => a + S.tubeVol[h], 0), kir = kirli(x) >= 0.05 || yanlisTup(x), h = Math.min(96, v / 5 * 96);
+    return `<g><rect x="${X}" y="20" width="22" height="100" rx="10" fill="rgba(255,255,255,.45)" stroke="#AEB9BE"/>${h > 0 ? `<rect x="${X + 2}" y="${118 - h}" width="18" height="${h}" rx="8" fill="${kir ? '#C9A97A' : '#DCD0FF'}"/>` : ''}<text x="${X + 11}" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="#1D2327">${ad(c)}</text><text x="${X + 11}" y="13" text-anchor="middle" font-size="9" fill="${v > 0.05 ? (kir ? '#C62828' : '#1F7A3A') : '#8A969B'}">${!hl.length ? 'tüp yok' : v > 0.05 ? kdF1(v) + ' mL' : 'boş'}</text></g>`; }).join('')}</svg>`;
   const top = A.filter(x => x.a.elu && x.a.elu.top > 0.05).length;
   const gor = `${top} / ${A.length} toplama tüpünde elüat var.` + (A.some(x => kirli(x) >= 0.05) ? ' Bazı tüplerde elüata başka sıvılar karışmış (bulanık).' : '') + ' Sıradaki iş (bu görevde yok): elüatları azot altında uçurup mobil fazda çözmek.';
   return { gorev: g.id, makale: m, ders: d, kritik, satir, ozet: oz, svg, gorunum: gor, ekHtml: ek, sure: Math.round((Date.now() - KDL.t0) / 60000) };
@@ -2512,7 +2553,7 @@ window.KD_CIHAZ = { kur: kdKur, degerlenir: kdDegerlenir, degerlendir: kdDegerle
   bekleMetni: 'Önce kartuşlara ekleme yapın',
   durum: () => { if (!KDL || !KDG) return ''; const n = carts.slice(0, S.nCart).reduce((a, c) => a + c.kdEk.length, 0), nt = KDL.not && Date.now() - KDL.not.z < 7000 ? `<br><b style="color:#FFC9A8">⚠ ${KDL.not.t}</b>` : ''; return `<b>${n}</b> ekleme kaydedildi.` + nt; },
   kosuSay: () => carts.reduce((a, c) => a + c.kdEk.length, 0) };
-window.__speKD = { kdAnaliz, carts, srcById, takeCart, placeNext, swapRacks, togglePull, setReg, setMode, phSeritAl, phDaldir, phKaydet, phAt, kdPhGercek };
+window.__speKD = { kdAnaliz, carts, srcById, takeCart, placeNext, swapRacks, togglePull, setReg, setMode, phSeritAl, phDaldir, phKaydet, phAt, kdPhGercek, kdTupKoy };
 window.__spe = 1;
 })();
 </script>
