@@ -104,7 +104,9 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   (taşma yok), artan şişesine/tüpüne geri bırakılır; bir adımda makaledeki toplamdan fazlası verilemez (kullanıcı kararı `kdSinir`:
   örnekten önce şartlandırma, sonra yıkama, toplama rafındayken elüsyon hedefi); alttaki kartuş şeridinde "bu adımda MeOH 6 mL"
   (`kdSonGrup`); aynı çözücüde aynı uç, farklı çözücüye geçerken uç değiştirmemek küçük hata (`kdUc`, kullanıcı kararı), aynı
-  uçla başka örneğe girmek örnek karışması (kritik). Görevde üst çubuktaki göstergeler (basınç, gaz, saat, atık) ve "Kartuşun içi"
+  uçla başka örneğe girmek örnek karışması (kritik). Görevde uç, içinde sıvı varken de uyarısız atılır (kullanıcı kararı;
+  örnekte uçta kalan kaybolur, eksik yükleme raporda görünür; derslerde uyarı sürer). Pipet ucundaki sıvı her yerde belirgin
+  (koyu ton, ucun önünde çizilir). Görevde üst çubuktaki göstergeler (basınç, gaz, saat, atık) ve "Kartuşun içi"
   düğmesi gizli (kullanıcı kararı; derslerde duruyor), marka satırı yalnız "SPE". ADJ 15 psi tuzağı (kartuş geçirgenliği `C=0.5`: 15 psi'de yükleme ≈ 3,5 mL/dk,
   5 psi'de ≈ 1,4). PROTO denetimi ve `log()` görevde kapalı; her ekleme `c.kdEk` (sıvı, hacim, taşan, raf, akan hacim/süre,
   atığa/toplamaya), kurutma `c.kdKuru[ekleme no]`. Gruplama: ardışık aynı sıvı bir adım; araya > 1 dk kurutma ya da raf değişimi

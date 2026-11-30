@@ -868,8 +868,9 @@ const tissue = mesh(new THREE.IcosahedronGeometry(0.09, 1), M.white, 0, 0.05, 0)
 const pip = new THREE.Group(); handObj.add(pip);
 const pipBody = p5Model(); pipBody.position.y = 0.16; pip.add(pipBody);
 const pipTip = new THREE.Mesh(tipGeoP, P5.tipMat); pipTip.position.y = 0.14; pipTip.renderOrder = 6; pip.add(pipTip);
-const pipLiqMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, transparent: true, opacity: 0.9 });
-const pipLiq = mesh(cyl(0.02, 0.006, 1, 12).translate(0, 0.5, 0), pipLiqMat, 0, -0.02, 0); pipLiq.renderOrder = 2; pip.add(pipLiq);
+/* uçtaki sıvı belirgin olsun (kullanıcı isteği): ucu dolduracak genişlikte, sıvının renginden koyu ve doygun tonda, saydam ucun önünde çizilir */
+const pipLiqMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.15, transparent: true, opacity: 0.97, emissive: 0x000000 });
+const pipLiq = mesh(cyl(0.027, 0.0075, 1, 14).translate(0, 0.5, 0), pipLiqMat, 0, -0.02, 0); pipLiq.renderOrder = 7; pip.add(pipLiq);
 handObj.children.forEach(o => o.traverse(m => { if (m.isMesh) m.castShadow = false; }));
 const handTarget = V3(0, 3, 2), handPos = V3(0, 3, 2);
 
@@ -1209,8 +1210,10 @@ function ucTak() {
 function ucAt() {
   const h = S.hand;
   if (!h || h.type !== 'pip' || !h.uc) return toast('Atılacak uç yok.');
-  if (h.vol > 0.005) return toast('Uçta numune var: önce kartuşa ver.');
-  h.uc = null; h.src = null; toast('Uç atıldı.', true);
+  /* görevde uçta sıvı varken de atılabilir (kullanıcı kararı): çözeltide sorun yok; örnekte uçta kalan kaybolur, yüklenen hacim eksik
+     kalır ve raporda görünür. Uyarı verilmez, dikkat kullanıcıdadır. Derslerde uyarı sürer. */
+  if (h.vol > 0.005 && !KDG) return toast('Uçta numune var: önce kartuşa ver.');
+  h.uc = null; h.src = null; h.vol = 0; toast('Uç atıldı.', true);
 }
 function dispense(k) {
   const c = carts[k];
@@ -1810,7 +1813,7 @@ function frame(now) {
   if (S.hand) {
     if (!handObj.visible) handPos.copy(handTarget);
     handPos.lerp(handTarget, Math.min(1, dt * 14)); handObj.position.copy(handPos);
-    if (pip.visible) { pipLiq.visible = S.hand.vol > 0.01; pipLiq.scale.y = Math.max(0.001, S.hand.vol / 3 * 0.24); }
+    if (pip.visible) { pipLiq.visible = S.hand.vol > 0.01; pipLiq.scale.y = Math.max(0.001, S.hand.vol / 3 * 0.28); if (pipLiq.visible && S.hand.src) { pipLiqMat.color.setHex(LIQ[S.hand.src.liq].color).offsetHSL(0, 0.35, -0.24); pipLiqMat.emissive.copy(pipLiqMat.color).multiplyScalar(0.25); } }
   }
   handObj.visible = !!S.hand;
 
