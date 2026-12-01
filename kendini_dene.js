@@ -23,7 +23,13 @@ function gorev(id){return V.gorevler[id]||null}
 /* görevin makalesi (makaleler iki cihazda ortak; eski veride makale görevin içinde olabilir) */
 function mak(x){return typeof x.makale==='string'?V.makaleler[x.makale]:x.makale}
 function dersBitti(id,o){if(id==='sistani'&&!(o.sistani&&o.sistani.bitti))return !!(o.hstani&&o.hstani.bitti&&o.gctani&&o.gctani.bitti);return !!(o[id]&&o[id].bitti)}
+/* V.tekGizli (kullanıcı kararı): tek cihaz görevleri gizli; Kendini Dene yalnız zincirlerden (tam protokol) oluşur. Cihaz,
+   içinde geçtiği zincir açılınca (zincirdeki bütün cihazların dersleri bitince) "açık" sayılır. Tek görevler ?tek=1 ile açılır (testler). */
+function cihazZ(cid){return Object.keys(V.zincirler||{}).filter(function(z){return V.zincirler[z].adimlar.some(function(a){return a.cihaz===cid})})}
 function durum(c){var o=oku(LD),b=c.dersler.filter(function(d){return dersBitti(d,o)}).length,g=kd().g;
+ if(V.tekGizli){var zs=cihazZ(c.id),zd=zs.map(zincirDurum),en=zk().en;
+  return {zincir:zs,yakinda:!zs.length,acik:zd.some(function(d){return d.acik}),biten:b,toplam:c.dersler.length,
+   gBiten:zs.filter(function(z){return en[z]&&!en[z].kritik}).length,gToplam:zs.length}}
  return {yakinda:!c.gorevler.length,acik:b===c.dersler.length&&!!c.gorevler.length,biten:b,toplam:c.dersler.length,
   gBiten:c.gorevler.filter(function(x){return g[x]&&g[x].tamam}).length,gToplam:c.gorevler.length}}
 /* sayfalar arası adres: GitHub Pages'te göreli, yerelde de göreli */
@@ -123,6 +129,10 @@ function enIyi(e){return e?'📄 '+e.a+'/'+e.aT+' · 🎓 '+e.l+'/'+e.lT:''}
 
 /* ---------- cihaz seçimi (ana sayfa) ---------- */
 function cihazlar(){
+ if(V.tekGizli){var hz='<div class="kdK"><div class="kdUst"><button class="kdGeri" data-x>✕ Kapat</button></div>'+
+   '<div class="kdBas"><span class="kk">ÖĞREN → UYGULA</span><h2>'+BASLIK+'</h2><div class="alt">'+ALT+'</div></div>'+
+   '<div class="kdTanit">'+maskot('bekle')+'<div><p>Derslerini bitirdiysen sıra sende: bir toksikoloji makalesindeki <b>örnek hazırlama protokolünü</b> baştan sona, aynı örneklerle, <b>bir araştırmacı gibi</b> tezgâhta uygula.</p></div></div>'+zincirBolum()+'</div>';
+  var oz=goster(hz,true);oz.querySelector('[data-x]').onclick=kapat;zincirBolumBagla(oz,cihazlar);return}
  var h='<div class="kdK"><div class="kdUst"><button class="kdGeri" data-x>✕ Kapat</button></div>'+
   '<div class="kdBas"><span class="kk">ÖĞREN → UYGULA</span><h2>'+BASLIK+'</h2><div class="alt">'+ALT+'</div></div>'+
   '<div class="kdTanit">'+maskot('bekle')+'<div><p>Bir cihazın derslerini bitirdiysen sıra sende: toksikoloji makalelerindeki örnek hazırlama adımlarını tezgâhta <b>bir araştırmacı gibi</b> kendin uygula. Önce bir cihaz seç.</p></div></div><div class="kdCihazlar">';
@@ -136,6 +146,7 @@ function cihazlar(){
 
 /* ---------- makale listesi ---------- */
 function liste(cid,op){op=op||{};var c=cihaz(cid);if(!c)return;var d=durum(c);
+ if(V.tekGizli){if(d.zincir.length)zincir(d.zincir[0],op);else kilitMesaj(cid);return}
  if(!d.acik){kilitMesaj(cid);return}
  var g=kd().g,L=c.gorevler.map(gorev).filter(Boolean).sort(function(a,b){return a.zorluk-b.zorluk});
  var h='<div class="kdK"><div class="kdUst">'+(op.geri?'<button class="kdGeri" data-g>‹ Cihazlar</button>':'')+'<span class="bos"></span><button class="kdGeri" data-x>✕ Kapat</button></div>'+
@@ -210,18 +221,20 @@ function onay(soru,evet,fn,acik){var h='<div class="kdT">'+maskot('bak')+'<h2>'+
  var o=goster(h,true);o.querySelector('[data-h]').onclick=kapat;o.querySelector('[data-e]').onclick=function(){kapat();fn()}}
 
 /* ---------- tebrik (son ders bitince bir kez) ---------- */
-function tebrikGerek(cid){var c=cihaz(cid);if(!c)return false;var d=durum(c);return d.acik&&!kd().tebrik[cid]}
-function tebrik(cid){var c=cihaz(cid);if(!c)return;var o0=kd();o0.tebrik[cid]=1;yaz(LS,o0);
+function tebrikAnah(cid){var d=V.tekGizli?durum(cihaz(cid)):null;return d&&d.zincir.length?'z:'+d.zincir[0]:cid}
+function tebrikGerek(cid){var c=cihaz(cid);if(!c)return false;var d=durum(c);return d.acik&&!kd().tebrik[tebrikAnah(cid)]}
+function tebrik(cid){var c=cihaz(cid);if(!c)return;var o0=kd();o0.tebrik[tebrikAnah(cid)]=1;yaz(LS,o0);
  var renk=['#F2C230','#2BD9C0','#FF6B7A','#5B9BFF','#7EE2A0'],k='';for(var i=0;i<36;i++)k+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+renk[i%5]+';animation-delay:'+(Math.random()*.9).toFixed(2)+'s"></i>';
  var h='<div class="kdT"><div class="kdKonf">'+k+'</div>'+maskot('dogru')+'<h2>Tebrikler! 🎉</h2><p><b>'+esc(c.ad)+'</b> eğitimini başarıyla tamamladın! Şimdi <b>kendini deneme</b> zamanı. Bakalım ne kadar öğrenmişsin?</p>'+
-  '<p>Senin için toksikoloji makalelerinden örnek hazırlama adımları seçtim. Bu sefer ipucu yok: makaleyi oku ve bir araştırmacı gibi uygula.</p>'+
+  '<p>'+(V.tekGizli?'Seni bir makalenin <b>tam protokolü</b> bekliyor: santrifüjden SPE’ye bütün örnek hazırlama adımları, aynı örneklerle.':'Senin için toksikoloji makalelerinden örnek hazırlama adımları seçtim.')+' Bu sefer ipucu yok: makaleyi oku ve bir araştırmacı gibi uygula.</p>'+
   '<div class="r-bt"><button data-h>Daha sonra</button><button class="y" data-e>Kendini Dene’ye git ›</button></div></div>';
  var o=goster(h,true);o.querySelector('[data-h]').onclick=kapat;o.querySelector('[data-e]').onclick=function(){liste(cid)}}
 
 /* ---------- kilitli / yakında mesajı ---------- */
 function kilitMesaj(cid,el){var c=cihaz(cid);if(!c)return;var d=durum(c);stil();var b=document.getElementById('kdBalon');
  if(!b){b=document.createElement('div');b.id='kdBalon';b.hidden=true;b.setAttribute('role','status');document.body.appendChild(b);b.onclick=function(){b.hidden=true}}
- b.innerHTML=maskot(d.yakinda?'bak':'bekle')+'<div>'+(d.yakinda?'<b>'+esc(c.ad)+'</b> için makale görevleri hazırlanıyor. <b>Yakında</b> burada olacak!':'Bu bölüm, eğitimi tamamlayınca açılacak. <b>Az kaldı!</b> ('+d.biten+'/'+d.toplam+' ders)')+'</div>';
+ var zk0=V.tekGizli&&d.zincir&&d.zincir.length?zincirDurum(d.zincir[0]):null;
+ b.innerHTML=maskot(d.yakinda?'bak':'bekle')+'<div>'+(d.yakinda?'<b>'+esc(c.ad)+'</b> için makale görevleri hazırlanıyor. <b>Yakında</b> burada olacak!':zk0?'Tam protokol, '+zk0.eksik.map(function(a){var x=cihaz(a.cihaz),dd=durum(x);return '<b>'+esc(x.ad)+'</b> ('+dd.biten+'/'+dd.toplam+')'}).join(', ')+' derslerini bitirince açılacak. <b>Az kaldı!</b>':'Bu bölüm, eğitimi tamamlayınca açılacak. <b>Az kaldı!</b> ('+d.biten+'/'+d.toplam+' ders)')+'</div>';
  b.hidden=false;var r=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;
  if(r&&r.width){b.style.left=Math.min(innerWidth-310,r.right+10)+'px';b.style.top=Math.max(8,Math.min(innerHeight-120,r.top))+'px';b.style.right='auto';b.style.bottom='auto'}
  else{b.style.left='50%';b.style.top='auto';b.style.bottom='24px';b.style.transform='translateX(-50%)'}
@@ -237,8 +250,9 @@ function kilitMesaj(cid,el){var c=cihaz(cid);if(!c)return;var d=durum(c);stil();
 var LZ='toksilab_zincir_v1';
 function zk(){var o=oku(LZ);o.z=o.z||{};o.en=o.en||{};return o}
 function zincirVeri(zid){return (V.zincirler||{})[zid]||null}
-function zincirDurum(zid){var Z=zincirVeri(zid);if(!Z)return null;var g=kd().g,k=zk().z[zid]||null;
- var eksik=Z.adimlar.filter(function(a){return !(g[a.gorev]&&g[a.gorev].tamam)});
+function zincirDurum(zid){var Z=zincirVeri(zid);if(!Z)return null;var g=kd().g,k=zk().z[zid]||null,od=oku(LD);
+ /* tekGizli: zincirdeki cihazların bütün dersleri bitmeli; değilse tek cihaz görevlerinin tamamlanmış olması */
+ var eksik=Z.adimlar.filter(function(a){if(V.tekGizli){var c=cihaz(a.cihaz);return !c.dersler.every(function(x){return dersBitti(x,od)})}return !(g[a.gorev]&&g[a.gorev].tamam)});
  return {Z:Z,acik:!eksik.length,eksik:eksik,kayit:k,adim:k&&!k.bitti?k.adim:-1,en:zk().en[zid]||null}}
 function zincirAdres(Z,i){var a=Z.adimlar[i];return adres(cihaz(a.cihaz),'kd='+encodeURIComponent(a.gorev)+'&zincir='+encodeURIComponent(Z.id))}
 function zincirSiradaki(zid){var d=zincirDurum(zid);return d&&d.adim>=0?d.Z.adimlar[d.adim].gorev:null}
@@ -249,7 +263,7 @@ function zincirSerit(zid,gid){stil();var Z=zincirVeri(zid),k=zk().z[zid],i0=k?(k
 function zincirBolum(){var L=Object.keys(V.zincirler||{});if(!L.length)return '';
  var h='<div class="kdZ"><h3>🔗 Tam protokol <small>Bir makalenin bütün örnek hazırlama adımları, aynı örneklerle, sırayla</small></h3>';
  L.forEach(function(zid){var d=zincirDurum(zid),Z=d.Z,m=V.makaleler[Z.makale];
-  var dr=!d.acik?'🔒 '+(Z.adimlar.length-d.eksik.length)+'/'+Z.adimlar.length+' görev tamamlandı':d.adim>=0?'Devam: adım '+(d.adim+1)+'/'+Z.adimlar.length:d.en?(d.en.kritik?'Denendi':'✓ Tamamlandı')+'<br>Uygulama '+d.en.u+'/'+d.en.uT+' · Sonuç '+d.en.s+'/'+d.en.sT:'Başlanmadı';
+  var dr=!d.acik?'🔒 '+(Z.adimlar.length-d.eksik.length)+'/'+Z.adimlar.length+(V.tekGizli?' cihazın dersleri bitti':' görev tamamlandı'):d.adim>=0?'Devam: adım '+(d.adim+1)+'/'+Z.adimlar.length:d.en?(d.en.kritik?'Denendi':'✓ Tamamlandı')+'<br>Uygulama '+d.en.u+'/'+d.en.uT+' · Sonuç '+d.en.s+'/'+d.en.sT:'Başlanmadı';
   h+='<button class="kdKart zK" data-z="'+zid+'"><span class="kod">'+zid+'</span><span><b>'+esc(Z.ad)+'</b><small>'+esc(m.tr.title)+'</small><span class="et">'+Z.adimlar.map(function(a){return '<span>'+esc(a.ad)+'</span>'}).join('')+'</span></span><span class="dr'+(d.en&&!d.en.kritik?' ok':'')+'">'+dr+'</span></button>'});
  return h+'</div>'}
 function zincirBolumBagla(o,geri){o.querySelectorAll('[data-z]').forEach(function(b){b.onclick=function(){zincir(b.dataset.z,{geri:geri})}})}
@@ -260,13 +274,16 @@ function zincir(zid,op){op=op||{};var d=zincirDurum(zid);if(!d)return;var Z=d.Z,
   '<div class="kdTanit">'+maskot(d.acik?'dogru':'bekle')+'<div><p>Bu bir <b>final sınavı</b>: makaledeki bütün adımları <b>aynı örneklerle</b> ('+Z.ornekler.join(', ')+') sırayla yaparsın. Örneklerin bir tezgâhtan ötekine <b>nasıl bıraktıysan öyle</b> gider; bir adımdaki hata sonraki adımları da etkiler.</p>'+
   '<p>Adımlar arasında puan görmezsin. Hepsi bitince tek raporda <b>uygulama puanını</b> ve örneklerinin <b>sonucunu</b> görürsün. Bir adımı bitirince ara verebilirsin; kaldığın adımdan devam edersin.</p></div></div>'+
   zincirSerit(zid,null);
- if(!d.acik){h+='<div class="kdZk"><b>🔒 Önce bu makalenin tek cihaz görevlerini tamamla:</b><div class="kdListe">'+Z.adimlar.map(function(a){var x=gorev(a.gorev),c=cihaz(a.cihaz),ok=g[a.gorev]&&g[a.gorev].tamam;
+ if(!d.acik&&V.tekGizli){h+='<div class="kdZk"><b>🔒 Önce bu cihazların derslerini bitir:</b><div class="kdListe">'+Z.adimlar.map(function(a){var c=cihaz(a.cihaz),dd=durum(c),ok=dd.biten===dd.toplam;
+   return '<button class="kdKart" data-ders="'+c.id+'"'+(ok?' disabled':'')+'><span class="kod">'+c.ic+'</span><span><b>'+esc(c.ad)+'</b><small>'+dd.biten+'/'+dd.toplam+' ders</small></span><span class="dr'+(ok?' ok':'')+'">'+(ok?'✓ Bitti':'Derse git ›')+'</span></button>'}).join('')+'</div></div>'}
+ else if(!d.acik){h+='<div class="kdZk"><b>🔒 Önce bu makalenin tek cihaz görevlerini tamamla:</b><div class="kdListe">'+Z.adimlar.map(function(a){var x=gorev(a.gorev),c=cihaz(a.cihaz),ok=g[a.gorev]&&g[a.gorev].tamam;
    return '<button class="kdKart" data-gid="'+a.gorev+'"'+(ok?' disabled':'')+'><span class="kod">'+a.gorev+'</span><span><b>'+esc(c.ad)+' · '+esc(x.ad)+'</b></span><span class="dr'+(ok?' ok':'')+'">'+(ok?'✓ Tamamlandı':'Görevi aç ›')+'</span></button>'}).join('')+'</div></div>'}
  else h+='<div class="r-bt kdZb">'+(d.adim>=0?'<button class="y" data-dv>Devam et: adım '+(d.adim+1)+' · '+esc(Z.adimlar[d.adim].ad)+' ›</button><button data-mk>Makaleyi oku</button><button data-bs>↺ Baştan başla</button>':'<button class="y" data-mk>Makaleyi oku ve başla ›</button>')+(d.kayit&&d.kayit.bitti?'<button data-rp>Son raporu gör</button>':'')+'</div>';
  var o=goster(h+'</div>',true);
  o.querySelector('[data-x]').onclick=kapat;var gb=o.querySelector('[data-g]');if(gb)gb.onclick=op.geri;
  var geri=function(){zincir(zid,op)};
  o.querySelectorAll('[data-gid]').forEach(function(b){b.onclick=function(){makale(b.dataset.gid,{geri:geri})}});
+ o.querySelectorAll('[data-ders]').forEach(function(b){b.onclick=function(){location.href=adres(cihaz(b.dataset.ders),'')}});
  var b;if(b=o.querySelector('[data-dv]'))b.onclick=function(){location.href=zincirAdres(Z,d.adim)};
  if(b=o.querySelector('[data-mk]'))b.onclick=function(){makale(Z.adimlar[0].gorev,{zincir:zid,geri:geri})};
  if(b=o.querySelector('[data-bs]'))b.onclick=function(){onay('Zinciri baştan başlatmak istiyor musun?','Evet, baştan başla',function(){zincirBasla(zid)},'Bitirdiğin adımlar silinir; örnekler yeniden hazırlanır.')};

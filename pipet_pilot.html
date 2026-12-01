@@ -476,8 +476,7 @@ function kdPanel(){if(!S.kap)return;{const lr=document.querySelector('.lread');i
   r.innerHTML=S.kap.map(c=>`<button class="bt" data-kap="${c.id}" title="${c.etiket}">${c.rol==='reaktif'?'🧴 '+c.kisa:(c.rol==='hedef'?'Tüp ':'Numune ')+c.etiket}</button>`).join('');
   r.querySelectorAll('[data-kap]').forEach(b=>b.onclick=()=>kdGit(b.dataset.kap))}
  r.querySelectorAll('[data-kap]').forEach(b=>{b.classList.toggle('on',S.cur===b.dataset.kap&&(S.loc==='src'||S.loc==='dst'));b.disabled=S.mode!=='use'});
- let tz=$('#kdTzg');if(!tz){tz=document.createElement('button');tz.id='kdTzg';tz.className='bt full kdTzg';r.parentElement.insertBefore(tz,r.nextSibling);tz.onclick=()=>{S.loc==='tezgah'?kdAl():kdTezgah()}}
- tz.textContent=S.loc==='tezgah'?'🖐 Pipeti tezgâhtan al':'✋ Pipeti tezgâha bırak';tz.disabled=S.mode!=='use'||S.loc==='rest';
+/* kullanıcı kararı: pipeti tezgâha bırakma kaldırıldı (düğme yok; boş yere sürüklenince pipet olduğu yerde kalır). kdTezgah/kdAl kullanılmıyor. */
  const ust=S.loc==='src'||S.loc==='dst';$('#iS').disabled=!ust||!!S.imm;$('#iD').disabled=!ust||!S.tip||!!S.imm}
 /* ---------- raf: 3B ---------- */
 function kdSahne(){if(!R3||!KDG||K.kd)return;K.kd={};const sc=R3.scene,RB=(w,h,d,r)=>new RoundedBoxGeometry(w,h,d,4,r);
@@ -655,7 +654,7 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
   if(h&&h.startsWith('body:')&&h.slice(5)===S.pip&&S.loc!=='rest'&&S.loc!=='tezgah'){if(!izin('drag'))return;setPtr(e);if(!ray.ray.intersectPlane(plane,hitP))return;ctl.enabled=false;const q=pose();if(S.imm)S.imm=null;S.drag={x:q.x,y:q.y,ox:hitP.x-q.x,oy:hitP.y-q.y,moved:false,sx:e.clientX,sy:e.clientY};
    const mv=ev=>{setPtr(ev);if(!ray.ray.intersectPlane(plane,hitP))return;if(Math.hypot(ev.clientX-S.drag.sx,ev.clientY-S.drag.sy)>6)S.drag.moved=true;S.drag.x=Math.max(-20,Math.min(25,hitP.x-S.drag.ox));S.drag.y=Math.max((S.tip?TL[S.pip]:0)+.2,Math.min(20,hitP.y-S.drag.oy))};
    const upf=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',upf);ctl.enabled=true;const d=S.drag;S.drag=null;down=null;if(!d.moved){render();return}
-    const loc=nearLoc(d.x),tipY=d.y-(S.tip?TL[S.pip]:0);if(!loc){if(KDG){kdTezgah();return}say('Pipeti bir kutunun, tüpün, atığın üstüne ya da <b>standa</b> bırak.');render();return}
+    const loc=nearLoc(d.x),tipY=d.y-(S.tip?TL[S.pip]:0);if(!loc){say('Pipeti bir kutunun, tüpün, atığın üstüne ya da <b>standa</b> bırak.');render();return}
     if(loc.indexOf('c:')===0){kdBirak(kdKap(loc.slice(2)),tipY);render();return}
     if(S.loc!==loc||loc==='tips')go(loc);else render();
     if(S.tip&&loc==='src'&&tipY<srcTop()+.2)immerse(tipY<srcTop()-1.6?'deep':'sh');else if(S.tip&&loc==='dst'&&tipY<4.6)immerse('sh')};

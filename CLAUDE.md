@@ -69,14 +69,13 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   tüpten çıkarken, piston bırakılırken ya da pipet başka yere giderken kaydedilir (`kdAktar`; aynı çekimin parçaları
   birleşir). Tüpler beyaz **tüp rafında** (etiketler rafın önünde), şişeler yanında; sıvı yüzeyi çizgisi görünür. Görev
   pipet **standda** başlar; eller boşken (pipet standda ya da tezgâhta) tüpe tıklamak kapağı açar/kapatır, pipet eldeyken
-  pipeti o kaba götürür. "✋ Pipeti tezgâha bırak" (`kdTezgah`; pipete tıklayınca geri alınır): uç takılıyken bırakmak
-  hata (uçta sıvı varsa kritik "sıvı gövdeye kaçtı", boş uçta küçük). Kullanıcı kararları: pipeti havada yatırma
+  pipeti o kaba götürür. Kullanıcı kararıyla pipeti tezgâha bırakma **kaldırıldı** (düğme yok; boş yere sürüklenen pipet
+  olduğu yerde kalır; `kdTezgah`/`kdAl` ve tezgah hataları kodda duruyor ama çağrılmıyor). Kullanıcı kararları: pipeti havada yatırma
   değerlendirilmez, reaktifte uç değiştirmeme küçük hata, uç atık dışına küçük hata, Kendini Dene'de uçucu çözücü
   **damlamaz** (öğrenci heyecan yapmasın; derslerdeki DCM damlaması duruyor). Görevde terazi göstergesi gizli.
   Son düzenlemeler: raf alçak (gövde 1,4 birim; tüp yuvaları y ≈ 1,41), şişeler sağda 3,6 birim aralıklı, raf soldan
   (`kdKur` içindeki `xs`), uç atığı görevde biraz sağda (`kdSahne`); pipet penceresinde ayarlı hacmin yanında "µL" birimi
-  (pipet modeli, `dtxt`); pipet sürüklenip hiçbir kabın üstüne denk gelmeyen boş yere bırakılınca görevde `kdTezgah()`
-  çağrılır (düğmeyle aynı kurallar). Bir kabın üstüne bırakılınca `kdYakin`/`kdBirak` en yakın kabı ve daldırmayı seçer.
+  (pipet modeli, `dtxt`). Bir kabın üstüne bırakılınca `kdYakin`/`kdBirak` en yakın kabı ve daldırmayı seçer.
 - Terazi Kendini Dene (`terazi_pilot.html`, `kdKur`… "KENDİNİ DENE" bölümü; görev kimliği `S.task='kd'`, görev listesinde gizli):
   görevler TL-02-T (zorluk 1: MDMB 1,00 mg; tuzak: kefede eski kayık, sağ kapı açık), TL-03-T (2: AMI HCl 1,13 mg + NOR HCl
   1,14 mg; seviye bozuk, birim g, benzer etiketler), TL-01-T (3: BE, METH, MDMA 1,00 mg; seviye, kalibrasyon yok, g, iki kapı
@@ -123,8 +122,15 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   kalır (`tezgah`, küçük hata); el boşalır, kamera genel görünüme döner. Ortak pH dosyası `ph_serit.js` (`PHS`: SKALA, YUZ,
   karşılaştırma paneli `kur`/`ciz`, kimlikler `#cmpT-on`, `#cmpC-<pH>`, `#cmpKaydet`); pH dersi (`ph_pilot.html`) de bunu
   kullanır. Raporda başka sayfadaki derse kısayol: `KD_VERI.dersSayfa` (pH dersleri → ph_pilot.html).
-  Elüsyon tüpleri (kullanıcı isteği, görevde): toplama rafındaki tüpler kendiliğinden gelmez; sağ panelde "🧫 Temiz elüsyon
-  tüpleri" bölümünden her kartuşun altına etiketli tüp konur (`kdTupKoy`, `S.kdTup[delik] = örnek no`; kafa yukarıdayken).
+  Elüsyon tüpleri (kullanıcı isteği, görevde): toplama rafındaki tüpler kendiliğinden gelmez; tezgâhta cihazın sağında
+  "Temiz tüpler" rafı (`ETR`, etiketli 3 tüp; eski sağ panel düğmeleri kalktı): tüpe tıkla (elde `{type:'etup', j}`) → toplama
+  rafında bir deliğe (`collHoleAt`) ya da kolon rafındaki kartuşa tıkla → `kdTupYerlestir` (`S.kdTup[delik] = örnek no`; kafa
+  yukarıdayken); toplama rafındaki boş tüpe boş elle tıklanınca tüp ele döner (`kdTezgahTik`). `kdTupKoy(k, j)` testler için duruyor.
+  **Vorteks** (kullanıcı isteği, gerçekçilik; `VTX`, temiz tüp rafının arkasında): asit/formik asit/NaOH eklenince örnek karışmamış
+  olur (`q.kdKar = false`); boş elle örnek tüpüne tıkla (elde `{type:'ntup'}`), vortekse tıkla → ~2 sn karışır, tüp standına döner
+  (`kdVorteks`, `S.kdVtx`). Karışmamış örnekte pH şeridi üstteki kısmı okur: gerçekten 2 birim düşük (NaOH son eklendiyse yüksek);
+  `phDogru` şeridin gösterdiğine göre. Denetim `vorteks` (makale, küçük; TL-01-S ve TL-04-S): eklemeden sonra vortekslenmeden
+  yükleme ya da yüklemeden önceki son ölçümü vortekslenmeden yapma. Makalelere "vortekslendikten sonra pH yeniden kontrol" eklendi.
   Tüpler kartuştan bağımsız görünür (etiketli). Tüp yoksa toplama rafındaki akış rafa gider (`e.kayip`), başka örneğin tüpüyse
   `e.yanlisTup`; ikisi de "toplama" kritik hatası. Kartuş şeritlerinde kurutma süresi ve ortalama basınç ("kuruyor 04:30 · 19,8 psi"). Kullanıcı kararları: makale protokolü aynen (ders protokolü farklı:
   1×3 mL, 15 dk; görev makaleye göre), 3 örnek / 3 kartuş. Görevde: HLB ve MCX kutuları (`CB2`, `takeCart(tip)`), kartuş etiketi
@@ -144,7 +150,11 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
 - **Zincir (tam protokol) Kendini Dene** (`kendini_dene.js` "ZİNCİR" bölümü, veri `KD_VERI.zincirler`): bir makalenin cihaz
   adımları sırayla, aynı örneklerle. İlk zincir TL-01: santrifüj (TL-01) → pipet, iç standart (TL-01-P) → SPE (TL-01-S); örnekler
   CUM, CMT, PAZ (kullanıcı kararıyla tek cihazlı TL-01 santrifüj ve TL-01-P görevleri de bu üç örneğe indirildi; ÇAR ve PER yok).
-  Açılış: zincirdeki tek cihaz görevlerinin hepsi en az bir kez "tamamlandı". Giriş: Kendini Dene cihaz seçimi ekranının altında
+  **Tek cihaz görevleri gizli** (kullanıcı kararı, `KD_VERI.tekGizli: true`; veri ve kod duruyor): Kendini Dene yalnız TL-01 tam
+  protokolü; cihaz seçimi ekranında yalnız zincir kartları; cihaz sayfasındaki Kendini Dene düğmesi/kartı zincir paneline gider
+  (zinciri olmayan cihaz "Yakında"); eski `?kd=TL-02` adresleri listeye (zincir paneline) gider; tek görev `&tek=1` ile açılır
+  (testler). Açılış (tekGizli): zincirdeki cihazların bütün dersleri bitince; tebrik zincir başına bir kez (`tebrik['z:TL-01']`).
+  tekGizli false olursa eski kural: zincirdeki tek cihaz görevlerinin hepsi en az bir kez "tamamlandı". Giriş: Kendini Dene cihaz seçimi ekranının altında
   "🔗 Tam protokol" kartı → zincir paneli (`KD.zincir`: kilitliyse eksik görevler; "Makaleyi oku ve başla", "Devam et: adım n",
   "Baştan başla") → makale (bütün zincir adımlarının cümleleri işaretli) → "Zinciri başlat". Adım adresi
   `<sayfa>?kd=<görev>&zincir=TL-01` (`cihaz_ders.js` `ZQ`): yalnız sıradaki adım açılır (değilse zincir paneli); panelde yol
@@ -251,7 +261,7 @@ Testler `tests/` klasöründe; ayrıntı `tests/README.md`. İlk kullanımda bir
 | `cihaz_ders.js` ortak kısmı, `anamenu.js`, `egitim_cubugu.js` | `node tests/dersler.js` (hepsi, uzun sürer: arka planda çalıştır) |
 | Geri al (`geri_al.js`, ders dosyalarındaki geri al kısmı, bir sayfanın durumu) | `GERI=1 node tests/dersler.js <sayfa>` · HS-GC-MS: `node tests/hs_geri.js` |
 | Zincir (tam protokol: `kendini_dene.js` ZİNCİR, `zincirCikti`, `cihaz_ders.js` `ZQ`) | `node tests/zincir.js` (TL-01: ana sayfadan başlatır, santrifüj ve pipeti yapar, raporu denetler; şimdilik SPE adımı sahte sonuçla biter) |
-| Kendini Dene (`kendini_dene*.js`, santrifüj/pipet/terazi/SPE görev kısmı) | `node tests/kendini_dene.js [TL-02-T …]` (11 görev, doğru + hatalı yol; `YOL=dogru\|hatali`; SPE görevi ~3 dk; TL-01-S hatalı yol pH penceresini kapatma kurallarını da denetler) |
+| Kendini Dene (`kendini_dene*.js`, santrifüj/pipet/terazi/SPE görev kısmı) | `node tests/kendini_dene.js [TL-02-T …]` (tek görevleri `&tek=1` ile açar; 11 görev, doğru + hatalı yol; `YOL=dogru\|hatali`; SPE görevi ~3 dk; TL-01-S hatalı yol pH penceresini kapatma kurallarını da denetler) |
 
 - Sonucu kullanıcıya bildir; başarısız test varsa nedenini incele (simülasyon hatası mı, test robotunun eksiği mi) ve açıkça söyle.
 - Yeni bir derste halkanın göstermediği, öğrencinin karar verdiği bir adım varsa robot takılabilir:
