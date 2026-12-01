@@ -61,9 +61,11 @@ window.__kurut = async (psi, dk) => { if (S.hand && S.hand.type === 'pip' && S.h
 /* MCX: her örnek tüpüne 1 mL %4 H₃PO₄ (pipetle; tüp başına sınır sayfada), sonra pH ölç penceresiyle her örneği oku ve şeridi at */
 window.__asit = async () => { await __one(true); if (!(S.hand && S.hand.type === 'pip')) { S.hand = null; T.pipetAl() } if (S.hand.uc) T.ucAt(); T.ucTak();
   for (let k = 0; k < S.nCart; k++) { if (S.hand.vol < 0.01) T.aspirate('h3po4'); T.aspirate('n' + (k + 1)) } if (S.hand.vol > 0.005) T.aspirate('h3po4'); T.ucAt() };
-/* HLB (TL-01-S): örnek tüpüne 0,5 mL'lik porsiyonlarla asit; n = her örnek için tıklama sayısı */
-window.__asitP = async n => { await __one(true); if (!(S.hand && S.hand.type === 'pip')) { S.hand = null; T.pipetAl() } if (S.hand.uc) T.ucAt(); T.ucTak();
-  for (let k = 0; k < S.nCart; k++) for (let i = 0; i < n[k]; i++) { if (S.hand.vol < 0.01) T.aspirate('h3po4'); T.aspirate('n' + (k + 1)) } if (S.hand.vol > 0.005) T.aspirate('h3po4'); T.ucAt() };
+/* örnek tüplerine pipetle reaktif (sise: h3po4, fa, naoh); n = her örnek için tıklama sayısı (TL-01: 0,5 mL, TL-04: 1 mL) */
+window.__katki = async (sise, n) => { await __one(true); if (!(S.hand && S.hand.type === 'pip')) { S.hand = null; T.pipetAl() } if (S.hand.uc) T.ucAt(); T.ucTak();
+  for (let k = 0; k < S.nCart; k++) for (let i = 0; i < n[k]; i++) { if (S.hand.vol < 0.01) T.aspirate(sise); T.aspirate('n' + (k + 1)) } if (S.hand.vol > 0.005) T.aspirate(sise); T.ucAt() };
+window.__asitP = n => __katki('h3po4', n);
+window.__phB = beklenen => { const p = [1, 2, 3].map(k => K.kdPhGercek(K.srcById['n' + k])).join(); if (p !== beklenen) throw new Error('pH beklenen ' + beklenen + ' değil: ' + p) };
 /* pH ölç: şerit al, tezgâhta örnek tüpüne tıkla (elde boş pipet olsa da şerit daldırılır), oku, kaydet, at */
 window.__ph = async () => { for (let k = 0; k < S.nCart; k++) { K.phSeritAl(); T.aspirate('n' + (k + 1)); if (!S.kdPh.dip) throw new Error('pH: tüpe tıklayınca şerit daldırılmadı');
   await __bekle(() => S.kdPh.serit && S.kdPh.serit.st === 'islak');
@@ -152,18 +154,21 @@ const YOL = {
       P.ac = true; render(); K.phSeritAl(); X(); if (P.ac || P.serit || P.tezgah) throw new Error('kapatma: yeni şerit kutuya dönmedi');
       P.ac = true; render(); K.phSeritAl(); K.phDaldir('n1'); X(); if (!P.ac || !P.dip) throw new Error('kapatma: daldırma sürerken pencere kapandı');
       await __bekle(() => P.serit && P.serit.st === 'islak'); X(); if (P.ac || P.serit || P.tezgah !== 1) throw new Error('kapatma: kullanılmış şerit tezgâha kalmadı');
+      // formik asit yarı etkiyle düşürür (CUM 1 mL: 9 → 8); CMT'ye fazla H₃PO₄ (2 mL: 8 → 4), 0,1 M NaOH ile geri (1 mL: → 6)
+      await __katki('fa', [2, 0, 0]); await __katki('h3po4', [0, 4, 0]); __phB('8,4,9'); await __katki('naoh', [0, 2, 0]); __phB('8,6,9');
       await __tur('meoh', 3, 3); await __tur('water', 3, 3); await __yukle();
       await __tur('water', 3, 3); await __tur('meoh', 1.5, 1); await __kurut(20, 10); await __tur('meoh', 3, 1);`,
-    beklenen: ['kacak', 'yukAkis', 'zayifYikama', 'toplama', 'yikama', 'phKontrol', 'phHedef', 'serit'],
+    beklenen: ['kacak', 'yukAkis', 'zayifYikama', 'toplama', 'yikama', 'phKontrol', 'phHedef', 'serit', 'yanlisAsit', 'bazDuzeltme'],
   },
   'TL-04-S': {
     spe: true,
     dogru: `await __kartus('mcx'); T.setReg('adj', 5); await __asit(); await __ph(); await __tur('meoh', 3, 1); await __tur('water', 3, 1); await __yukle(undefined, 1);
       await __tur('fa', 3, 1); await __tur('meoh', 3, 1); await __kurut(20, 10); for (let k = 0; k < S.nCart; k++) K.kdTupKoy(k, k); await K.swapRacks(); T.setReg('adj', 3); await __tur('amo', 1.5, 2);`,
-    // asit ve pH kontrolü yok, ikinci yıkamada (eski) amonyaklı metanol, elüsyonda 3 gün önce hazırlanmış şişe
-    hatali: `await __kartus('mcx'); T.setReg('adj', 5); await __tur('meoh', 3, 1); await __tur('water', 3, 1); await __yukle(undefined, 1);
+    // fosforik asit ve pH kontrolü yok, ikinci yıkamada (eski) amonyaklı metanol, elüsyonda 3 gün önce hazırlanmış şişe
+    // VAKA'ya fosforik yerine 1 mL %2 formik asit: pH 5 → 3 (formik asit de düşürür, küçük hata)
+    hatali: `await __kartus('mcx'); T.setReg('adj', 5); await __katki('fa', [1, 0, 0]); __phB('3,5,5'); await __tur('meoh', 3, 1); await __tur('water', 3, 1); await __yukle(undefined, 1);
       await __tur('fa', 3, 1); await __tur('amo3', 3, 1); await __kurut(20, 10); for (let k = 0; k < S.nCart; k++) K.kdTupKoy(k, k); await K.swapRacks(); T.setReg('adj', 3); await __tur('amo3', 1.5, 2);`,
-    beklenen: ['asit', 'phKontrol', 'zayifYikama', 'taze'],
+    beklenen: ['asit', 'phKontrol', 'zayifYikama', 'taze', 'yanlisAsit'],
   },
   /* ---- terazi ---- */
   'TL-02-T': {
