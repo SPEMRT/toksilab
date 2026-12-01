@@ -100,6 +100,9 @@ body{overflow-x:hidden}button{font:inherit;color:inherit;cursor:pointer;border:0
 /* ---------- PANEL (eğitimler / cihazlar / nasıl) ---------- */
 .ov{position:fixed;inset:0;z-index:30;background:rgba(3,7,9,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s}
 .ov.on{opacity:1;pointer-events:auto}
+.yon{display:grid;gap:12px;align-content:start;padding:18px 22px;max-width:760px}.yon .cd{margin:0}.yNot{background:#163A2C;border:1px solid #2DBE5B;color:#BFF0CF;border-radius:10px;padding:10px 12px;font-weight:600}
+.yL{display:grid;gap:10px}.yB{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;text-align:left;background:#14202A;border:1px solid #2B3B42;border-radius:12px;padding:12px 14px;color:#E8EEF0;cursor:pointer;font:inherit}
+.yB:hover{border-color:#2BD9C0}.yB .ic{font-size:24px}.yB b{display:block;font-size:16px}.yB small{display:block;color:#A9BCC2;font-size:13.5px;margin-top:2px}.yB.tehlike{border-color:#6A2A2F}.yB.tehlike:hover{border-color:#FF6B7A}.yB.tehlike b{color:#FF9AA4}
 .pn{position:fixed;z-index:31;top:0;right:0;bottom:0;width:min(1000px,100vw);background:#0C1518;border-left:1px solid var(--line);transform:translateX(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:grid;grid-template-rows:auto 1fr;box-shadow:-30px 0 60px rgba(0,0,0,.45)}
 .pn.on{transform:none}
 /* Nasıl kullanılır: üç sekme (Başlarken · Ekrandaki işaretler · Sık sorulanlar) */
@@ -396,6 +399,7 @@ function panelAc(tur,kat){const P=$('#pn');P.classList.add('on');P.setAttribute(
  if(tur==='cihaz'){$('#pnK').textContent='SERBEST ÇALIŞMA';$('#pnT').textContent='Cihaz simülatörleri';
   $('#pb').innerHTML=`<div class="list" style="grid-column:1/-1"><div class="cd">Görev sırası olmadan, cihazı dilediğin gibi kullan.</div><div class="devs">${CIHAZ.map(c=>`<a href="${c[2]}"><small>${c[3]}</small><b>${c[0]} ${c[1]}</b><span>${c[4]}</span></a>`).join('')}</div></div>`}
  if(tur==='nasil'){$('#pnK').textContent='BAŞLARKEN';$('#pnT').textContent='Nasıl kullanılır?';nasilCiz(kat||'bas')}
+ if(tur==='yonetici'){$('#pnK').textContent='YÖNETİCİ';$('#pnT').textContent='🔧 Yönetici araçları';yoneticiCiz()}
  if(tur==='hakkinda'){$('#pnK').textContent='HAKKINDA';$('#pnT').textContent='MY ToksiLab';
   $('#pb').innerHTML=`<article class="hak" style="grid-column:1/-1">
    <h2>MY ToksiLab’ın çıkış hikâyesi</h2>
@@ -434,6 +438,32 @@ function ekDetay(it){const y=ilerle(it),go=GO[it.ad]&&it.dr!=='y';let d=$('#ekDt
   ${it.s.length?`<ol>${it.s.map(x=>`<li>${x.ad}</li>`).join('')}</ol>`:''}
   <div class="bt">${go?`<a href="${GO[it.ad]}">${y===100?'✓ Tamamlandı · Tekrar et ›':y>0?'Kaldığın yerden devam ›':'Başla ›'}</a>`:'<a class="yok">Hazırlanıyor</a>'}<button data-kapat>Kapat</button></div></div>`;
  d.classList.add('on');d.onclick=e=>{if(e.target===d||e.target.dataset.kapat!==undefined)d.classList.remove('on')}}
+/* ---------- Yönetici araçları (adresle #yonetici; menüde düğmesi yok) ----------
+   Yalnız bu tarayıcıdaki ilerlemeyi değiştirir (hesap/sunucu yok). Dersler: IZ tablosundaki 'd' kimlikleri + hstani, gctani;
+   kalibrasyon 8 bölüm; analiz modülü (TLE) adımları; Kendini Dene görevleri ve tebrikler; zincir defteri. */
+const KAL_BOLUM=['Giriş','Birimler','Formül','Ara stoklar','Kalibratörler','Mix','Etanol','Kontrol'];
+const LSY=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
+const YON={
+ ders(){const o=lsOku('toksilab_ders_v1'),t=Date.now();Object.values(IZ).filter(z=>z[0]==='d').forEach(z=>z[1].split(' ').forEach(id=>{o[id]=Object.assign({},o[id],{bitti:1,t})}));
+  ['hstani','gctani'].forEach(id=>{o[id]=Object.assign({},o[id],{bitti:1,t})});LSY('toksilab_ders_v1',o);
+  const k=lsOku('toksilab_kalibrasyon_v1');k.bitti=k.bitti||{};KAL_BOLUM.forEach(b=>k.bitti[b]=1);LSY('toksilab_kalibrasyon_v1',k);
+  if(T&&T.MOD)Object.keys(T.MOD).filter(m=>T.MOD[m].durum==='aktif').forEach(m=>T.MOD[m].adimlar.forEach(a=>{if(a.id&&!T.bitti(m,a.id))T.tamamla(m,a.id,{yonetici:1})}));
+  return 'Bütün dersler, kalibrasyon bölümleri ve analiz modülü tamamlandı sayıldı. Kendini Dene kartlarının hepsi açıldı.'},
+ gorev(){if(!window.KD_VERI)return 'Kendini Dene verisi yüklenemedi.';const o=lsOku('toksilab_kendini_dene_v1');o.g=o.g||{};o.tebrik=o.tebrik||{};
+  KD_VERI.cihazlar.forEach(c=>{o.tebrik[c.id]=1;c.gorevler.forEach(g=>{o.g[g]=Object.assign({},o.g[g],{tamam:true,t:Date.now()})})});LSY('toksilab_kendini_dene_v1',o);
+  return 'Bütün Kendini Dene görevleri tamamlandı sayıldı; Tam protokol açıldı. (Görevlerin dersleri bitmemişse kartlar yine kilitli görünür: önce 1. düğme.)'},
+ zincir(){try{localStorage.removeItem('toksilab_zincir_v1')}catch(e){}return 'Tam protokol (zincir) kayıtları silindi.'},
+ sil(){try{Object.keys(localStorage).filter(k=>k.indexOf('toksilab_')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}return 'Bütün ilerleme silindi. Site ilk açılıştaki gibi.'}};
+function yoneticiCiz(not){
+ const B=[['ders','✅','Bütün dersleri tamamla','Cihaz dersleri (pH dahil), HS-GC-MS, kalibrasyon bölümleri ve analiz modülü.'],
+  ['gorev','📝','Bütün Kendini Dene görevlerini tamamla','Tek cihaz görevleri "tamamlandı" sayılır; Tam protokol açılır.'],
+  ['zincir','🔗','Zinciri sıfırla','Yarım kalan ya da biten tam protokol kayıtları silinir.'],
+  ['sil','🗑','Bütün ilerlemeyi sil','Dersler, görevler, kalibrasyon, modül: hepsi silinir.','tehlike']];
+ $('#pb').innerHTML=`<div class="yon" style="grid-column:1/-1"><p class="cd">Bu araçlar yalnız <b>bu tarayıcıdaki</b> ilerlemeyi değiştirir. Öğrencilerin ilerlemesi etkilenmez.</p>
+  ${not?`<div class="yNot" role="status">${not}</div>`:''}<div class="yL">${B.map(b=>`<button class="yB ${b[4]||''}" data-y="${b[0]}"><span class="ic">${b[1]}</span><span><b>${b[2]}</b><small>${b[3]}</small></span></button>`).join('')}</div></div>`;
+ $('#pb').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const k=b.dataset.y;
+  if(k==='sil'&&!confirm('Emin misin? Bu tarayıcıdaki bütün ilerleme silinecek.'))return;
+  yoneticiCiz('✓ '+YON[k]());if(typeof anaCiz==='function')try{anaCiz()}catch(e){}})}
 /* ---------- Nasıl kullanılır ---------- */
 const NS_T=[['bas','🚀','Başlarken','4 adımda siteyi tanı','#2BD9C0'],['isa','🔎','Ekrandaki işaretler','Halka, ✓, maskotlar','#F2B632'],['sss','❓','Sık sorulanlar','7 kısa cevap','#5B9BFF']];
 const NS_A=[['#2BD9C0','🏛️','Laboratuvarı tanı','Koridoru ve odaları gez; cihazların yerini gör. Cihaza dokununca kısa bilgi kartı açılır.'],
@@ -492,8 +522,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!VW.hidden)vwKapat()});
 $('#kdAna').onclick=()=>{if(window.KD)KD.cihazlar()};
 if(HSH==='kendini')setTimeout(()=>{introBitir();if(window.KD)KD.cihazlar()},350);
 window.__G={panelAc,introBitir,introBasla,vwAc};
-if(['egitim','nasil','hakkinda'].includes(HSH))setTimeout(()=>panelAc(HSH),350);
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['egitim','nasil','hakkinda'].includes(h)){introBitir();panelAc(h)}});
+if(['egitim','nasil','hakkinda','yonetici'].includes(HSH))setTimeout(()=>panelAc(HSH),350);
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['egitim','nasil','hakkinda','yonetici'].includes(h)){introBitir();panelAc(h)}});
 </script>
 </body>
 </html>
