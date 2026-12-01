@@ -100,7 +100,14 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   pipetle tüpe her tıklama 0,5 mL (sınır yok). Denetimler: `phKontrol` (son asit eklemesinden sonra, yüklemeden önce ölçüldü mü),
   `phHedef` (yüklemedeki gerçek pH 6–7; < 6 fazla asit, > 7 eksik), `phDogru` (±1), `serit`; hepsi küçük. Yükleme hacmi = örneğin
   tamamı (10 mL + eklenen asit; pipet hep 3 mL çektiği için, kullanıcı kararı). Raporda pH tablosu (ilk okunan, eklenen asit, son
-  okunan, yüklemedeki gerçek pH). HLB bilgi kutusu ve HLB–MCX tablosunda örnek pH'ı "nötre yakın (6–7), gerekirse ayarlanır". Aşama 2: TL-04-S (MCX, idrarda opioidler; TL-04 makalesi yalnız SPE'de): VAKA/BLANK/QC 2 mL (pH 5); asit örnek
+  okunan, yüklemedeki gerçek pH). HLB bilgi kutusu ve HLB–MCX tablosunda örnek pH'ı "nötre yakın (6–7), gerekirse ayarlanır".
+  Kullanıcı kararları (gerçekçilik): **%2 formik asit** de örneğin pH'ını düşürür (fosforik asidin yarısı kadar etki: etkin asit =
+  H₃PO₄ + formik/2; TL-01'de tıklama başına 0,5 mL, TL-04'te 1 mL), makaledeki reaktif olmadığı için küçük hata `yanlisAsit`
+  (makale). TL-01 tezgâhında **0,1 M NaOH** (`naoh`, şişe amo3 ile aynı yerde; ikisi hiçbir görevde birlikte yok): fazla asit
+  verilince pH'ı geri yükseltir (0,5 mL → ~+1, pH 2–12), küçük hata `bazDuzeltme` (ders); yüklemedeki pH 6–7 ise `phHedef` geçer.
+  Öteki reaktifler örneğe eklenirse eskisi gibi kritik `yanlisReaktif`, pH değişmez. pH ölçümü eşleştirmesi örneğe eklenen
+  toplamla (`kdEkTop`, kayıtta `ek`): son ekleme (asit, formik, NaOH) sonrası ölçülmemişse `phKontrol` hatası. Raporda pH tablosunun
+  "Eklenenler" sütunu (H₃PO₄ + formik + NaOH) ve "(NaOH ile düzeltildi)" notu. Aşama 2: TL-04-S (MCX, idrarda opioidler; TL-04 makalesi yalnız SPE'de): VAKA/BLANK/QC 2 mL (pH 5); asit örnek
   tüpüne pipetle eklenir (`kdTupeEkle`, tüp başına makaledeki 1 mL'den fazlası verilemez; başka reaktif = yanlış reaktif, kritik);
   gerçek pH `kdPhGercek` (asit 0 → 5, ~0,5 → 3, ≥ 1 → 2); elüsyon 2 × 1,5 mL (`hedef.elu.porsiyon`: bir seferde en fazla 1,5 mL);
   `amo3` 3 gün önce hazırlanmış amonyaklı metanol (tuzak, küçük hata); denetimler: asit, pH kontrolü (asitten sonra, yüklemeden

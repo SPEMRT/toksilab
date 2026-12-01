@@ -272,14 +272,14 @@ window.KD_VERI={
  /* ---------- SPE görevleri: vurgu SPE paragrafının tamamı (hl:'spe') ----------
     baslangic: ornekler (tüp adı, hacim mL, ph = başlangıç pH'ı, asitEtki = mL asit başına pH düşüşü (yoksa TL-04 basamakları);
     sıra = kartuş sırası: ilk alınan kartuş ilk örneğindir), siseler (tezgâhtaki şişeler:
-    meoh, water, mix, fa, amo, amo3 = 3 gün önce hazırlanmış amonyaklı metanol, h3po4), adj (ADJ regülatörü başlangıcı, psi; tuzak:
+    meoh, water, mix, fa, amo, amo3 = 3 gün önce hazırlanmış amonyaklı metanol, h3po4, naoh = 0,1 M NaOH (TL-01: fazla asidi geri ayarlama)), adj (ADJ regülatörü başlangıcı, psi; tuzak:
     yüksek). hedef: kartus 'hlb'|'mcx', asit (örnek tüpüne pipetle: {liq, ml} tüp başına en fazla ml (TL-04) ya da
     {liq, porsiyon, ph:[alt,üst]} her tıklamada porsiyon mL, yüklemede pH aralıkta olmalı (TL-01)), kosul ve yikama [{liq, ml, por (porsiyon sayısı)}], yukle {ml}, yasakYikama (yıkamada
     kullanılırsa kritik), kurutma {psi:[alt,üst], dk:[alt,üst]}, elu {liq, ml}. Akış sınırları (mL/dk): yükleme ve elüsyon 0,5–2,0 doğru,
     > 3 kritik (analit kaçağı). Görevde çözeltiler de P5000 ile (3 mL) alınır; kartuşa boş yer kadar verilir (taşma yok) ve bir
     adımda makaledeki toplamdan fazlası verilemez (kullanıcı kararı; kosul/yikama/elu ml'si sınırdır). */
  'TL-01-S':{id:'TL-01-S',makale:'TL-01',cihaz:'spe',zorluk:2,ad:'HLB: atık suda yasa dışı maddeler',
-  baslangic:{ornekler:[{etiket:'CUM',ml:10,ph:9,asitEtki:2},{etiket:'CMT',ml:10,ph:8,asitEtki:2},{etiket:'PAZ',ml:10,ph:9,asitEtki:2}],siseler:['meoh','water','mix','fa','amo','h3po4'],adj:15},
+  baslangic:{ornekler:[{etiket:'CUM',ml:10,ph:9,asitEtki:2},{etiket:'CMT',ml:10,ph:8,asitEtki:2},{etiket:'PAZ',ml:10,ph:9,asitEtki:2}],siseler:['meoh','water','mix','fa','amo','h3po4','naoh'],adj:15},
   hedef:{kartus:'hlb',asit:{liq:'h3po4',porsiyon:0.5,ph:[6,7]},kosul:[{liq:'meoh',ml:9,por:3},{liq:'water',ml:9,por:3}],yukle:{ml:10},yikama:[{liq:'water',ml:9,por:3},{liq:'mix',ml:1.5}],
    yasakYikama:['meoh','amo'],kurutma:{psi:[15,30],dk:[8,15]},elu:{liq:'meoh',ml:3},
    bilgi:'<b>HLB neden atık su için?</b> HLB tek bir hidrofobik mekanizmayla asidik (THC-COOH), nötr ve bazik (amfetaminler, kokain, benzoilekgonin) analitleri birlikte tutar. Bu yüzden altı analit tek kartuşta ekstrakte edilebilir; örnek pH’ı yalnızca nötre yakın (6–7) getirilir. Bazik atık suda (pH 8–9) asidik analitler iyonlaşıp daha zayıf tutunur; fazla asit ise gereksizdir. Karşılığında yıkama zayıf tutulmalıdır: su/metanol 4:1 (%20 metanol) girişimleri azaltırken analitleri kartuşta bırakır; saf metanol ise zaten elüsyon çözücüsüdür. <i>Not: HLB su ile ıslanabilen polimerik bir sorbenttir; şartlandırma eksikliği silika bazlı kartuşlardaki kadar kritik değildir.</i>'},
