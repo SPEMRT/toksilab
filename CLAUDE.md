@@ -180,6 +180,11 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   sade. Kullanıcı isteğiyle kaldırılanlar: büyük Toksi ve balonu, sayaçlar, "ToksiLab ekibi" bölümü, üst menüdeki
   "Hakkında" ve "Eğitimler" (Hakkında paneli `#hakkinda` adresiyle hâlâ açılır). İlerleme varsa "Kaldığın yer ·
   Devam et" şeridi (`anaCiz`). İlerleme yalnızca tarayıcıda (localStorage); hesap/sunucu yok.
+- **Yönetici araçları** (`index.html` → `yoneticiCiz`, `YON`; yalnız adresle `index.html#yonetici`, menüde düğmesi yok; kullanıcı
+  isteği): Bütün dersleri tamamla (`IZ`'deki ders kimlikleri + hstani, gctani; kalibrasyonun 8 bölümü `KAL_BOLUM`; analiz modülü
+  adımları `TLE.tamamla`), Bütün Kendini Dene görevlerini tamamla (tek cihaz görevleri + tebrikler; zincir açılır), Zinciri sıfırla,
+  Bütün ilerlemeyi sil (`toksilab_` ile başlayan bütün kayıtlar; "Emin misin?" sorulur). Yalnız o tarayıcıyı etkiler. Yeni ders ya da
+  kalibrasyon bölümü eklenince bu listeler de güncellenmeli (`IZ` zaten güncelleniyor; kalibrasyon bölüm adları `KAL_BOLUM`).
 - Videolar şimdilik kapalı (kullanıcı isteği; dosyalar depoda): `index.html` ve `lab_giris.html`'de
   `VIDEO_KAPALI=true`; `false` yapınca hoş geldiniz ve lab turu tanıtım videoları geri gelir.
 - "Nasıl kullanılır?" paneli (`nasilCiz`, adresle `#nasil`): üç büyük renkli sekme (Başlarken: 4 adım + 3 ipucu ·
