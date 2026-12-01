@@ -34,7 +34,9 @@ window.KD_VERI={
     görevler tek cihaz görevleriyle aynıdır; zincirde örnekler bir adımdan ötekine taşınır (zincir defteri). Zincir, adımlardaki
     tek cihaz görevlerinin hepsi en az bir kez "tamamlandı" olunca açılır. ml: örneklerin başlangıç hacmi. */
  zincirler:{
-  'TL-01':{id:'TL-01',makale:'TL-01',ad:'Atık su: santrifüjden SPE’ye',ornekler:['CUM','CMT','PAZ'],ml:10,
+  'TL-01':{id:'TL-01',makale:'TL-01',ad:'Atık suda yasa dışı madde izleme',
+   alt:'Makale: TL-2026-001 · Atık su temelli epidemiyoloji',
+   ornekler:['CUM','CMT','PAZ'],ml:10,
    metin:'Makalede fosforlu kalemle işaretlenen adımları sırayla uygulayın: önce santrifüj, sonra süpernatana iç standart, en son katı faz ekstraksiyonu. Örnekleriniz (CUM, CMT, PAZ) her adımda bir önceki adımda bıraktığınız hâliyle gelir.',
    adimlar:[{gorev:'TL-01',cihaz:'santrifuj',ad:'Santrifüj'},{gorev:'TL-01-P',cihaz:'pipet',ad:'İç standart'},{gorev:'TL-01-S',cihaz:'spe',ad:'SPE'}]}},
 

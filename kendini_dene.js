@@ -256,9 +256,22 @@ function zincirDurum(zid){var Z=zincirVeri(zid);if(!Z)return null;var g=kd().g,k
  return {Z:Z,acik:!eksik.length,eksik:eksik,kayit:k,adim:k&&!k.bitti?k.adim:-1,en:zk().en[zid]||null}}
 function zincirAdres(Z,i){var a=Z.adimlar[i];return adres(cihaz(a.cihaz),'kd='+encodeURIComponent(a.gorev)+'&zincir='+encodeURIComponent(Z.id))}
 function zincirSiradaki(zid){var d=zincirDurum(zid);return d&&d.adim>=0?d.Z.adimlar[d.adim].gorev:null}
-function zincirSerit(zid,gid){stil();var Z=zincirVeri(zid),k=zk().z[zid],i0=k?(k.bitti?Z.adimlar.length:k.adim):0;
- return '<ol class="zS">'+Z.adimlar.map(function(a,i){var c=cihaz(a.cihaz),cl=a.gorev===gid?'simdi':i<i0?'bitti':'';
+function zincirSerit(zid,gid,ek){stil();var Z=zincirVeri(zid),k=zk().z[zid],i0=k?(k.bitti?Z.adimlar.length:k.adim):0;
+ return '<ol class="zS'+(ek?' '+ek:'')+'">'+Z.adimlar.map(function(a,i){var c=cihaz(a.cihaz),cl=a.gorev===gid?'simdi':i<i0?'bitti':'';
   return '<li class="'+cl+'"><span>'+(i<i0&&a.gorev!==gid?'✓':i+1)+'</span>'+(c?c.ic+' ':'')+esc(a.ad)+'</li>'}).join('')+'<li class="'+(k&&k.bitti&&!gid?'simdi':'')+'"><span>📋</span>Sonuç</li></ol>'}
+/* zincir paneli 2a: dikey yol; sıradaki adım açık, düğmeleri içinde (data-* kancaları aynı) */
+var ZIS={santrifuj:'Atık suda partikül ayırma: süpernatantı al.',pipet:'Otomatik pipetle iç standart ekle.',spe:'Katı faz ekstraksiyonu: şartlandır, yükle, yıka, elüe et.'};
+function zincirYol(zid,d){var Z=d.Z,k=d.kayit,bitti=!!(k&&k.bitti),i0=bitti?Z.adimlar.length:d.adim>=0?d.adim:0,
+  L=Z.adimlar.concat([{ad:'Sonuç',sonuc:1}]);
+ var dug=function(i){if(i===Z.adimlar.length)return '<div class="kdZb"><button class="y" data-rp>Son raporu gör ›</button><button data-bs>↺ Baştan başla</button></div>';
+  return '<div class="kdZb">'+(d.adim>=0?'<button class="y" data-dv>Devam et: adım '+(i+1)+' · '+esc(L[i].ad)+' ›</button><button data-mk>Makaleyi oku</button><button data-bs>↺ Baştan başla</button>':'<button class="y" data-mk>Makaleyi oku ve başla ›</button>')+'</div>'};
+ var h='<ol class="zYol">'+L.map(function(a,i){var c=a.sonuc?null:cihaz(a.cihaz),cl=i<i0?'bitti':i===i0?'simdi':'';
+  var dr=cl==='bitti'?(a.sonuc?'✓ Rapor hazır':'✓ Bitti · puan sonda'):cl==='simdi'?(a.sonuc?'Hazır':'Sıradaki'):'Bekliyor';
+  return '<li class="'+cl+'"><span class="zN"><b>'+(cl==='bitti'?'✓':a.sonuc?'📋':i+1)+'</b><i></i></span><div class="zK"><div class="zB">'+(c?'<span>'+c.ic+'</span>':'')+
+   '<strong>'+esc(a.ad)+'</strong>'+(a.gorev?'<code>'+a.gorev+'</code>':'')+'<em>'+dr+'</em></div><p>'+esc(a.sonuc?'Uygulama puanı ve örneklerin sonucu tek raporda.':(a.is||ZIS[a.cihaz]||''))+'</p>'+(cl==='simdi'?dug(i):'')+'</div></li>'}).join('')+'</ol>';
+ var orn=Z.ornekler.map(function(n){var e=k&&k.ornek&&k.ornek[n];return '<div><b>'+esc(n)+'</b><span>'+(bitti?'rapora işlendi':e&&e.ml?e.ml+' mL':'hazır')+'</span></div>'}).join('');
+ return '<div class="zY">'+h+'<aside class="zYan"><div class="kdTanit">'+maskot('dogru')+'<div>Bu bir <b>final sınavı</b>. Örneklerin bir tezgâhtan ötekine <b>bıraktığın hâliyle</b> gider. Puan en sonda.</div></div>'+
+  '<div class="zOrn"><h4>ÖRNEKLER</h4>'+orn+'</div></aside></div>'}
 /* cihaz seçimi ekranında "Tam protokol" bölümü */
 function zincirBolum(){var L=Object.keys(V.zincirler||{});if(!L.length)return '';
  var h='<div class="kdZ"><h3>🔗 Tam protokol <small>Bir makalenin bütün örnek hazırlama adımları, aynı örneklerle, sırayla</small></h3>';
@@ -270,15 +283,16 @@ function zincirBolumBagla(o,geri){o.querySelectorAll('[data-z]').forEach(functio
 /* zincir paneli: kilit, devam, baştan başla */
 function zincir(zid,op){op=op||{};var d=zincirDurum(zid);if(!d)return;var Z=d.Z,m=V.makaleler[Z.makale],g=kd().g;
  var h='<div class="kdK"><div class="kdUst">'+(op.geri?'<button class="kdGeri" data-g>‹ Kendini Dene</button>':'')+'<span class="bos"></span><button class="kdGeri" data-x>✕ Kapat</button></div>'+
-  '<div class="kdBas"><span class="kk">TAM PROTOKOL · '+zid+'</span><h2>'+esc(Z.ad)+'</h2><div class="alt">'+esc(m.tr.title)+'</div></div>'+
-  '<div class="kdTanit">'+maskot(d.acik?'dogru':'bekle')+'<div><p>Bu bir <b>final sınavı</b>: makaledeki bütün adımları <b>aynı örneklerle</b> ('+Z.ornekler.join(', ')+') sırayla yaparsın. Örneklerin bir tezgâhtan ötekine <b>nasıl bıraktıysan öyle</b> gider; bir adımdaki hata sonraki adımları da etkiler.</p>'+
+  '<div class="kdBas"><span class="kk">TAM PROTOKOL · '+zid+'</span><h2>'+esc(Z.ad)+'</h2><div class="alt">'+esc(Z.alt||m.tr.title)+'</div></div>';
+ if(d.acik)h+=zincirYol(zid,d);
+ else{h+='<div class="kdTanit">'+maskot('bekle')+'<div><p>Bu bir <b>final sınavı</b>: makaledeki bütün adımları <b>aynı örneklerle</b> ('+Z.ornekler.join(', ')+') sırayla yaparsın. Örneklerin bir tezgâhtan ötekine <b>nasıl bıraktıysan öyle</b> gider; bir adımdaki hata sonraki adımları da etkiler.</p>'+
   '<p>Adımlar arasında puan görmezsin. Hepsi bitince tek raporda <b>uygulama puanını</b> ve örneklerinin <b>sonucunu</b> görürsün. Bir adımı bitirince ara verebilirsin; kaldığın adımdan devam edersin.</p></div></div>'+
   zincirSerit(zid,null);
- if(!d.acik&&V.tekGizli){h+='<div class="kdZk"><b>🔒 Önce bu cihazların derslerini bitir:</b><div class="kdListe">'+Z.adimlar.map(function(a){var c=cihaz(a.cihaz),dd=durum(c),ok=dd.biten===dd.toplam;
+ if(V.tekGizli){h+='<div class="kdZk"><b>🔒 Önce bu cihazların derslerini bitir:</b><div class="kdListe">'+Z.adimlar.map(function(a){var c=cihaz(a.cihaz),dd=durum(c),ok=dd.biten===dd.toplam;
    return '<button class="kdKart" data-ders="'+c.id+'"'+(ok?' disabled':'')+'><span class="kod">'+c.ic+'</span><span><b>'+esc(c.ad)+'</b><small>'+dd.biten+'/'+dd.toplam+' ders</small></span><span class="dr'+(ok?' ok':'')+'">'+(ok?'✓ Bitti':'Derse git ›')+'</span></button>'}).join('')+'</div></div>'}
- else if(!d.acik){h+='<div class="kdZk"><b>🔒 Önce bu makalenin tek cihaz görevlerini tamamla:</b><div class="kdListe">'+Z.adimlar.map(function(a){var x=gorev(a.gorev),c=cihaz(a.cihaz),ok=g[a.gorev]&&g[a.gorev].tamam;
+ else{h+='<div class="kdZk"><b>🔒 Önce bu makalenin tek cihaz görevlerini tamamla:</b><div class="kdListe">'+Z.adimlar.map(function(a){var x=gorev(a.gorev),c=cihaz(a.cihaz),ok=g[a.gorev]&&g[a.gorev].tamam;
    return '<button class="kdKart" data-gid="'+a.gorev+'"'+(ok?' disabled':'')+'><span class="kod">'+a.gorev+'</span><span><b>'+esc(c.ad)+' · '+esc(x.ad)+'</b></span><span class="dr'+(ok?' ok':'')+'">'+(ok?'✓ Tamamlandı':'Görevi aç ›')+'</span></button>'}).join('')+'</div></div>'}
- else h+='<div class="r-bt kdZb">'+(d.adim>=0?'<button class="y" data-dv>Devam et: adım '+(d.adim+1)+' · '+esc(Z.adimlar[d.adim].ad)+' ›</button><button data-mk>Makaleyi oku</button><button data-bs>↺ Baştan başla</button>':'<button class="y" data-mk>Makaleyi oku ve başla ›</button>')+(d.kayit&&d.kayit.bitti?'<button data-rp>Son raporu gör</button>':'')+'</div>';
+}
  var o=goster(h+'</div>',true);
  o.querySelector('[data-x]').onclick=kapat;var gb=o.querySelector('[data-g]');if(gb)gb.onclick=op.geri;
  var geri=function(){zincir(zid,op)};
@@ -301,7 +315,7 @@ function zincirAdimBitti(zid,gid,r,cikti){var Z=zincirVeri(zid),o=zk(),k=o.z[zid
  if(k.bitti){zincirRapor(zid);return}
  var s=Z.adimlar[k.adim],c=cihaz(s.cihaz);
  var h='<div class="kdT">'+maskot('dogru')+'<h2>Adım '+(i+1)+' tamam ✓</h2><p><b>'+esc(Z.adimlar[i].ad)+'</b> bitti. Örneklerin ('+Z.ornekler.join(', ')+') bir sonraki tezgâha, <b>bıraktığın hâliyle</b> gidiyor.</p>'+
-  '<p>Puanını zincirin sonunda göreceksin.</p>'+zincirSerit(zid,null)+
+  '<p>Puanını zincirin sonunda göreceksin.</p>'+zincirSerit(zid,null,'dikey')+
   '<div class="r-bt"><button data-h>Daha sonra devam et</button><button class="y" data-e>Sıradaki: '+(c?c.ic+' ':'')+esc(s.ad)+' ›</button></div></div>';
  var ov=goster(h,false);ov.querySelector('[data-h]').onclick=function(){location.href='index.html#kendini'};ov.querySelector('[data-e]').onclick=function(){location.href=zincirAdres(Z,k.adim)}}
 /* örneğin sonucu: geçersiz > şüpheli > güvenilir */
@@ -357,6 +371,27 @@ CSS+='.kdZ{margin-top:18px;display:grid;gap:10px}.kdZ h3{margin:0;font:700 20px 
  /* cihaz sayfasındaki görev panelinde (koyu zemin) yol haritası */
  '.sbSes .zS{font-size:11.5px;margin:0 0 8px}.sbSes .zS li{padding:2px 8px 2px 2px}.sbSes .zS li span{min-width:18px;height:18px;font-size:10.5px}'+
  '@media print{body.kdYaz .kdR .zD{break-inside:avoid}}';
+CSS+='.zY{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}'+
+ '.zYol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}'+
+ '.zYol>li{display:grid;grid-template-columns:44px 1fr;gap:14px}'+
+ '.zYol .zN{display:flex;flex-direction:column;align-items:center}'+
+ '.zYol .zN b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 14px "IBM Plex Mono",monospace;background:#1B2529;color:#9BB0B6;border:2px solid #3B4C53}'+
+ '.zYol .zN i{flex:1;width:2px;min-height:14px;background:#2E3D44}.zYol>li:last-child .zN i{background:none}'+
+ '.zYol .zK{margin-bottom:12px;border-radius:14px;padding:14px 16px;background:#1B2529;border:1.5px solid #2E3D44;display:grid;gap:8px}'+
+ '.zYol .zB{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.zYol .zB strong{font:700 19px "Barlow Condensed","Source Sans 3",sans-serif;letter-spacing:.02em;color:#fff}'+
+ '.zYol .zB code{font:600 12px "IBM Plex Mono",monospace;color:#9BB0B6}.zYol .zB em{margin-left:auto;font:600 12.5px "IBM Plex Mono",monospace;font-style:normal;color:#9BB0B6}'+
+ '.zYol .zK p{margin:0;font-size:14px;color:#A9BCC2}.zYol .kdZb{margin-top:4px}'+
+ '.zYol li.bitti .zN b{background:#2DBE5B;border-color:#2DBE5B;color:#fff}.zYol li.bitti .zN i{background:#2DBE5B}.zYol li.bitti .zK{border-color:#2B5A3A}.zYol li.bitti em{color:#7EE2A0}'+
+ '.zYol li.simdi .zN b{background:#F2C230;border-color:#F2C230;color:#1E1A0A}.zYol li.simdi .zK{background:#2A2712;border-color:#F2C230}.zYol li.simdi strong,.zYol li.simdi em{color:#FFE45C}'+
+ '.zYan{display:grid;gap:12px}.zYan .kdTanit{grid-template-columns:52px 1fr;margin:0;font-size:14.5px}.zYan .kdTanit .msk{width:52px;height:52px}'+
+ '.zOrn{background:#1B2529;border:1px solid #2E3D44;border-radius:14px;padding:14px 16px;display:grid;gap:10px}.zOrn h4{margin:0;font:600 12px "IBM Plex Mono",monospace;letter-spacing:.1em;color:#9BB0B6}'+
+ '.zOrn div{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#A9BCC2}.zOrn div b{font:700 13px "IBM Plex Mono",monospace;background:#25333A;color:#E8EEF0;border-radius:6px;padding:4px 8px}'+
+ /* adım arası kart: dikey şerit (sınıf yine zS) */
+ '.kdT .zS.dikey{flex-direction:column;align-items:stretch;width:100%;text-align:left}.kdT .zS.dikey li:before{content:none}'+
+ '.kdT .zS.dikey li{background:#fff;border:1px solid #DDDAD2;color:#1D2327;border-radius:10px;padding:8px 12px;font-size:14px}.kdT .zS.dikey li span{background:#E3E7E8;color:#55646A}'+
+ '.kdT .zS.dikey li.bitti{border-color:#DDDAD2;color:#1D2327}.kdT .zS.dikey li.bitti span{background:#2DBE5B;color:#fff}'+
+ '.kdT .zS.dikey li.simdi{background:#FFF8DB;border-color:#F2C230;color:#1D2327}.kdT .zS.dikey li.simdi span{background:#F2C230;color:#1E1A0A}'+
+ '@media (max-width:760px){.zY{grid-template-columns:1fr}}';
 
 window.KD={veri:V,cihaz:cihaz,sayfaCihaz:sayfaCihaz,gorev:gorev,durum:durum,kayit:function(){return kd()},
  cihazlar:cihazlar,liste:liste,makale:makale,rapor:rapor,onay:onay,tebrik:tebrik,tebrikGerek:tebrikGerek,kilitMesaj:kilitMesaj,kapat:kapat,
