@@ -277,3 +277,19 @@ Testler `tests/` klasöründe; ayrıntı `tests/README.md`. İlk kullanımda bir
    çekip HeyGen'de seslendirecek; 20–40 sn, alt yazılı, kendiliğinden açılmasın).
 5. Siteyi Cloudflare Pages'te şifreli yayınlamak (kullanıcı adı + şifre ya da Cloudflare Access).
 6. `lab_giris.html`'de `viewport` etiketi yok; telefonda tur küçük görünüyor (kullanıcıya sorulmadı).
+7. **Zincir (tam protokol) Kendini Dene**: kullanıcı önerisi, yalnız konuşuldu, hiçbir şey yapılmadı. Tek makalede (önce TL-01)
+   baştan sona örnek hazırlama: terazi (stok) → pipet (örnek) → santrifüj → pipet (iç standart) → SPE → ileride uçurma/vorteks.
+   Tek cihaz Kendini Dene antrenman olarak kalır; zincir hepsi bitince açılır. Örnek sayfalar arasında taşınır (localStorage
+   "zincir defteri": hacim, iç standart, sızıntı, pH, karışma); hatalar sonraki adımlara yansır. Sonda adım adım 📄/🎓 + yeni
+   "analiz sonucu" ekranı (geri kazanım, iç standart sinyali, hesaplanan/gerçek derişim) ve neden-sonuç açıklaması. Önerilen
+   başlangıç: TL-01 için santrifüj → pipet (iç standart) → SPE. Kullanıcıyla netleştirilecek (cevaplanmadı): kritik hatada zincir
+   durur mu (öneri: devam, sonda göster; örnek karışmasında durabilir), adımlar arası geri bildirim (öneri: yok), kaldığı adımdan
+   devam, bütün cihazlarda aynı örnek adları (şu an pipet/santrifüj görevlerinde farklı), stoklar hazır mı / tartımdan mı
+   başlansın, puanlama (uygulama puanı ve sonuç doğruluğu ayrı). Taslak onaylanmadan kod yazma.
+8. Claude in Chrome ile Kendini Dene'yi "gerçek kullanıcı gibi" yaptırma denemesi (SPE TL-01-S) başarısız oldu; kullanıcı ileride
+   önce dersleri yaptırıp sonra denemeyi düşünüyor. Öğrenilenler: 3B nesneler yalnız fareyle tıklanır ve alt şerit büyüyünce
+   kayar (her tıklamadan önce `#tip` etiketi doğrulanmalı); kafa için iki anahtar 0,9 sn içinde gerekir (klavyede A+L birlikte
+   çalışır, iki düğme tıklaması yetişmez); ADJ kaydırıcısı tıklanınca atlar, ön paneldeki regülatör düğmesinin −/+ kutusu güvenli;
+   görev kartuşlarında akış (mL/dk) 2 psi: MeOH 1,0 · su 0,6 · örnek 0,5; 3 psi: MeOH 1,9 · su 1,1 · örnek 1,0; boş kartuştan
+   gaz geçerken kartta "kuruyor" yazar (1 dk'yı geçerse adım bölünür), bu yüzden sıvı geçirirken 1× hız gerekir. Kullanıcının
+   istediği yöntem: her pipet kullanımında yeni uç, basınca 1 psi'den başlayıp akışı 0,6–1,3 mL/dk'ya getirmek.
