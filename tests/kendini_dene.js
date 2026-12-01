@@ -65,6 +65,11 @@ window.__asit = async () => { await __one(true); if (!(S.hand && S.hand.type ===
 window.__katki = async (sise, n) => { await __one(true); if (!(S.hand && S.hand.type === 'pip')) { S.hand = null; T.pipetAl() } if (S.hand.uc) T.ucAt(); T.ucTak();
   for (let k = 0; k < S.nCart; k++) for (let i = 0; i < n[k]; i++) { if (S.hand.vol < 0.01) T.aspirate(sise); T.aspirate('n' + (k + 1)) } if (S.hand.vol > 0.005) T.aspirate(sise); T.ucAt() };
 window.__asitP = n => __katki('h3po4', n);
+/* vorteks: her örnek tüpünü al, vortekse tıkla, karışmasını bekle (asit/baz eklendikten sonra pH ölçmeden ve yüklemeden önce) */
+window.__vtx = async () => { if (S.hand && S.hand.type === 'pip' && !S.hand.uc && S.hand.vol < 0.005) S.hand = null;
+  for (let k = 0; k < S.nCart; k++) { K.kdNtupAl(K.srcById['n' + (k + 1)]); K.kdVorteks(); await __bekle(() => !S.kdVtx && !S.hand); if (K.srcById['n' + (k + 1)].kdKar === false) throw new Error('vorteks: örnek karışmadı') } };
+/* temiz elüsyon tüplerini tezgâhtaki raftan alıp kartuşların altına (toplama rafı) koy */
+window.__etup = () => { for (let k = 0; k < S.nCart; k++) { S.hand = { type: 'etup', j: k }; K.kdTupYerlestir(K.carts[k].hole, k); if (S.kdTup[K.carts[k].hole] !== k) throw new Error('tüp toplama rafına konmadı') } };
 window.__phB = beklenen => { const p = [1, 2, 3].map(k => K.kdPhGercek(K.srcById['n' + k])).join(); if (p !== beklenen) throw new Error('pH beklenen ' + beklenen + ' değil: ' + p) };
 /* pH ölç: şerit al, tezgâhta örnek tüpüne tıkla (elde boş pipet olsa da şerit daldırılır), oku, kaydet, at */
 window.__ph = async () => { for (let k = 0; k < S.nCart; k++) { K.phSeritAl(); T.aspirate('n' + (k + 1)); if (!S.kdPh.dip) throw new Error('pH: tüpe tıklayınca şerit daldırılmadı');
@@ -143,10 +148,10 @@ const YOL = {
   'TL-01-S': {
     spe: true,
     // pH ölç (9, 8, 9) → 0,5 mL'lik eklemelerle 6–7'ye (CUM 1 mL, CMT 0,5 mL, PAZ 1 mL) → tekrar ölç → devam
-    dogru: `await __kartus('hlb'); T.setReg('adj', 5); await __ph(); await __asitP([2, 1, 2]); await __ph();
+    dogru: `await __kartus('hlb'); T.setReg('adj', 5); await __ph(); await __asitP([2, 1, 2]); await __vtx(); await __ph();
       const p = [1, 2, 3].map(k => K.kdPhGercek(K.srcById['n' + k])); if (p.join() !== '7,7,7') throw new Error('pH 0,5 mL eklemelerle beklenen 7,7,7 değil: ' + p.join());
       await __tur('meoh', 3, 3); await __tur('water', 3, 3); await __yukle();
-      await __tur('water', 3, 3); await __tur('mix', 1.5, 1); await __kurut(20, 10); for (let k = 0; k < S.nCart; k++) K.kdTupKoy(k, k); await K.swapRacks(); T.setReg('adj', 3); await __tur('meoh', 3, 1);`,
+      await __tur('water', 3, 3); await __tur('mix', 1.5, 1); await __kurut(20, 10); __etup(); await K.swapRacks(); T.setReg('adj', 3); await __tur('meoh', 3, 1);`,
     // ADJ 15 psi'de kalır (yükleme > 3 mL/dk), yıkamada 4:1 yerine metanol, toplama rafına geçilmez
     // pH paneli kapatma: yeni şerit kutuya döner; daldırma sürerken kapanmaz; kullanılmış şerit tezgâhta kalır (serit hatası).
     // pH ölçülmeden ve asit eklenmeden (pH 9/8/9) yüklenir
@@ -158,17 +163,17 @@ const YOL = {
       await __katki('fa', [2, 0, 0]); await __katki('h3po4', [0, 4, 0]); __phB('8,4,9'); await __katki('naoh', [0, 2, 0]); __phB('8,6,9');
       await __tur('meoh', 3, 3); await __tur('water', 3, 3); await __yukle();
       await __tur('water', 3, 3); await __tur('meoh', 1.5, 1); await __kurut(20, 10); await __tur('meoh', 3, 1);`,
-    beklenen: ['kacak', 'yukAkis', 'zayifYikama', 'toplama', 'yikama', 'phKontrol', 'phHedef', 'serit', 'yanlisAsit', 'bazDuzeltme'],
+    beklenen: ['kacak', 'yukAkis', 'zayifYikama', 'toplama', 'yikama', 'phKontrol', 'phHedef', 'serit', 'yanlisAsit', 'bazDuzeltme', 'vorteks'],
   },
   'TL-04-S': {
     spe: true,
-    dogru: `await __kartus('mcx'); T.setReg('adj', 5); await __asit(); await __ph(); await __tur('meoh', 3, 1); await __tur('water', 3, 1); await __yukle(undefined, 1);
+    dogru: `await __kartus('mcx'); T.setReg('adj', 5); await __asit(); await __vtx(); await __ph(); await __tur('meoh', 3, 1); await __tur('water', 3, 1); await __yukle(undefined, 1);
       await __tur('fa', 3, 1); await __tur('meoh', 3, 1); await __kurut(20, 10); for (let k = 0; k < S.nCart; k++) K.kdTupKoy(k, k); await K.swapRacks(); T.setReg('adj', 3); await __tur('amo', 1.5, 2);`,
     // fosforik asit ve pH kontrolü yok, ikinci yıkamada (eski) amonyaklı metanol, elüsyonda 3 gün önce hazırlanmış şişe
     // VAKA'ya fosforik yerine 1 mL %2 formik asit: pH 5 → 3 (formik asit de düşürür, küçük hata)
     hatali: `await __kartus('mcx'); T.setReg('adj', 5); await __katki('fa', [1, 0, 0]); __phB('3,5,5'); await __tur('meoh', 3, 1); await __tur('water', 3, 1); await __yukle(undefined, 1);
       await __tur('fa', 3, 1); await __tur('amo3', 3, 1); await __kurut(20, 10); for (let k = 0; k < S.nCart; k++) K.kdTupKoy(k, k); await K.swapRacks(); T.setReg('adj', 3); await __tur('amo3', 1.5, 2);`,
-    beklenen: ['asit', 'phKontrol', 'zayifYikama', 'taze', 'yanlisAsit'],
+    beklenen: ['asit', 'phKontrol', 'zayifYikama', 'taze', 'yanlisAsit', 'vorteks'],
   },
   /* ---- terazi ---- */
   'TL-02-T': {
@@ -206,27 +211,27 @@ async function gorevYap(tarayici, port, gid, dogru) {
   await yonlendir(s);
   await s.addInitScript(d => { const o = {}; d.forEach(k => o[k] = { bitti: 1 }); localStorage.setItem('toksilab_ders_v1', JSON.stringify(o)); localStorage.setItem('toksilab_kendini_dene_v1', JSON.stringify({ g: {}, tebrik: { santrifuj: 1 } })) }, DERSLER);
   if (y.spe) {
-    await s.goto(`http://localhost:${port}/spe_pilot.html?kd=${gid}`, { waitUntil: 'load' });
+    await s.goto(`http://localhost:${port}/spe_pilot.html?kd=${gid}&tek=1`, { waitUntil: 'load' });
     await s.waitForFunction(() => window.KD_CIHAZ && window.S && window.__speKD && S.nCart === 3 && window.KD_CIHAZ.durum(), null, { timeout: 120000 });
     await s.evaluate(SPEYARD);
     await s.evaluate(`(async () => { ${dogru ? y.dogru : y.hatali} })()`);
     return sonuclandir(s, gid, dogru, y, hatalar);
   }
   if (y.terazi) {
-    await s.goto(`http://localhost:${port}/terazi_pilot.html?kd=${gid}`, { waitUntil: 'load' });
+    await s.goto(`http://localhost:${port}/terazi_pilot.html?kd=${gid}&tek=1`, { waitUntil: 'load' });
     await s.waitForFunction(() => window.KD_CIHAZ && window.S && S.task === 'kd' && S.kd, null, { timeout: 120000 });
     await s.evaluate(TERYARD);
     await s.evaluate(`(async () => { ${dogru ? y.dogru : y.hatali} })()`);
     return sonuclandir(s, gid, dogru, y, hatalar);
   }
   if (y.pipet) {
-    await s.goto(`http://localhost:${port}/pipet_pilot.html?kd=${gid}`, { waitUntil: 'load' });
+    await s.goto(`http://localhost:${port}/pipet_pilot.html?kd=${gid}&tek=1`, { waitUntil: 'load' });
     await s.waitForFunction(() => window.KD_CIHAZ && window.S && S.kap, null, { timeout: 120000 });
     await s.evaluate(PIPYARD);
     await s.evaluate(`(async () => { ${dogru ? y.dogru : y.hatali} })()`);
     return sonuclandir(s, gid, dogru, y, hatalar);
   }
-  await s.goto(`http://localhost:${port}/santrifuj_pilot.html?kd=${gid}`, { waitUntil: 'load' });
+  await s.goto(`http://localhost:${port}/santrifuj_pilot.html?kd=${gid}&tek=1`, { waitUntil: 'load' });
   await s.waitForFunction(() => window.KD_CIHAZ && window.S && S.set === 'kd', null, { timeout: 120000 });
   // yavaş makine: santrifüj süresi atlanır
   await s.evaluate(() => setInterval(() => { if (S.phase === 'run' && S.left > 2) { S.elapsed += S.left - 1; S.left = 1 } }, 300));

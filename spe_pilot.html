@@ -829,7 +829,7 @@ SRC.filter(s => s.liq === 'sample').forEach(s => {
   const cn = mesh(sConeGeo, M.tubGlass, 0, 0.08, 0, l, a); cn.renderOrder = 6; g.add(cn);
   const lq = mesh(sLiqGeo, sampleMat, 0, 0.16, 0, l, a); lq.renderOrder = 2; g.add(lq);
   const sp = labelPlane(l, a, 0.19, 0.3, { r: 0.089, arc: 2.2 }); sp.position.set(0, s.spare ? 0.95 : 0.86, 0); g.add(sp);
-  s.liqMesh = lq; s.sprite = sp;
+  s.liqMesh = lq; s.sprite = sp; s.g = g;
 });
 // cartridge box
 const CB = new THREE.Group(); CB.position.set(-4.7, 0, 1.3); bench.add(CB);
@@ -1167,6 +1167,9 @@ function aspirate(id) {
   if (KDG && S.kdPh && S.kdPh.serit && s.liq === 'sample' && (!h || (h.type === 'pip' && h.vol <= 0.005 && S.kdPh.serit.st === 'yeni'))) return phDaldir(id);
   if (h && h.type === 'cart') return toast('Önce elindeki kartuşu yerine koy.');
   if (h && h.type === 'tissue') return toast('Önce peçeteyi bırak.');
+  if (KDG && h && h.type === 'ntup') return h.id === s.id ? kdNtupBirak() : toast(`Elinde ${srcById[h.id].title} tüpü var: vortekse götür ya da yerine koy (kendi yerine tıkla).`);
+  if (KDG && h && h.type === 'etup') return toast('Elinde temiz elüsyon tüpü var: toplama rafına koy ya da tüp rafına geri bırak.');
+  if (KDG && !h && s.liq === 'sample') return kdNtupAl(s);
   if (s.liq !== 'sample' && !KDG) {
     if (h && h.type === 'pip') return toast('Çözücüler şişe başı dispenserle verilir. Önce pipetin ucunu at ve pipeti standına koy.');
     if (!mlzVar(s.id)) return toast(`${s.title} tezgâhta değil: üstteki 🧰 Tezgâh düğmelerinden getir.`);
@@ -1292,6 +1295,8 @@ function wipe(pd) {
 function dropHand() {
   if (!S.hand) return;
   if (S.hand.type === 'tissue') { S.hand = null; return; }
+  if (S.hand.type === 'ntup') { if (!S.kdVtx) S.hand = null; return; }
+  if (S.hand.type === 'etup') { S.hand = null; return; }
   if (S.hand.type === 'pip') { if (S.hand.src && S.hand.vol > 0.005) S.hand.src.vol += S.hand.vol; }
   else if (S.hand.type === 'disp') { }
   else { const c = carts[S.hand.k]; if (used(c)) putOnStand(c); else c.where = 'box'; }
@@ -1549,6 +1554,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   const CONTROLS = ['twoL', 'twoR', 'mode', 'pull', 'platen', 'knobL', 'knobR'];
   if (knobSide(a)) return;
   if ((a || isPip) && !izin(a || 'bench')) return;
+  if (KDG && kdTezgahTik(h, a)) return;
   if (a.startsWith('mlz:')) { mlzGoster(a.slice(4), true); return; }
   if (isPip && a === 'trash') { S.hand = null; return toast('Pipetteki sıvı atık olarak atıldı.'); }
   if (S.hand && S.hand.type === 'tissue' && !CONTROLS.includes(a)) {
@@ -1878,7 +1884,7 @@ const STAGE_TXT = [
 ];
 
 function updateUI() {
-  if (KDG) { phCiz(); kdTupCiz(); }
+  if (KDG) { phCiz(); kdTezgahCiz(); }
   const pl = placed();
   el.P.innerHTML = S.p.toFixed(1) + '<small>psi</small>';
   el.F.innerHTML = S.flow.toFixed(1) + '<small>L/dk</small>';
@@ -1941,7 +1947,7 @@ function updateUI() {
   const hk = S.hand && S.hand.type === 'cart';
   $('#btnHPlace').hidden = !hk;
   $('#btnDrop').textContent = hk ? (used(carts[S.hand.k]) ? 'Standa koy' : 'Kutuya bırak') : S.hand && S.hand.type === 'pip' ? 'Standa koy' : 'Bırak';
-  if (S.hand) el.handTxt.textContent = S.hand.type === 'cart' ? `Elinde: K${S.hand.k + 1} kartuşu. Rafta bir deliğe tıkla ya da` : S.hand.type === 'tissue' ? 'Elinde peçete. Dökülen sıvıya tıkla' : S.hand.type === 'disp' ? `Dispenser: ${S.hand.src.title} (3 mL). Kartuşa tıkla; bırakmak için şişeye yeniden tıkla` : !S.hand.uc ? 'Otomatik pipet (P5000), uç yok. Uç kutusundan yeni uç tak' : S.hand.vol > 0.005 ? `Otomatik pipet: ${S.hand.vol.toFixed(1)} mL ${S.hand.src.title}. Kendi kartuşuna tıkla` : S.hand.uc.j == null ? 'Otomatik pipet, yeni uç takılı. Numune tüpüne tıkla' : `Otomatik pipet, N${S.hand.uc.j + 1} ucu takılı. Aynı numuneden çek ya da ucu at`;
+  if (S.hand) el.handTxt.textContent = S.hand.type === 'ntup' ? (S.kdVtx ? `${srcById[S.hand.id].title} vortekslendi…` : `Elinde: ${srcById[S.hand.id].title} örnek tüpü. Vortekse tıkla ya da`) : S.hand.type === 'etup' ? `Elinde: ${KDG.baslangic.ornekler[S.hand.j].etiket} temiz elüsyon tüpü. Toplama rafında bir deliğe ya da raftaki kartuşa tıkla ya da` : S.hand.type === 'cart' ? `Elinde: K${S.hand.k + 1} kartuşu. Rafta bir deliğe tıkla ya da` : S.hand.type === 'tissue' ? 'Elinde peçete. Dökülen sıvıya tıkla' : S.hand.type === 'disp' ? `Dispenser: ${S.hand.src.title} (3 mL). Kartuşa tıkla; bırakmak için şişeye yeniden tıkla` : !S.hand.uc ? 'Otomatik pipet (P5000), uç yok. Uç kutusundan yeni uç tak' : S.hand.vol > 0.005 ? `Otomatik pipet: ${S.hand.vol.toFixed(1)} mL ${S.hand.src.title}. Kendi kartuşuna tıkla` : S.hand.uc.j == null ? 'Otomatik pipet, yeni uç takılı. Numune tüpüne tıkla' : `Otomatik pipet, N${S.hand.uc.j + 1} ucu takılı. Aynı numuneden çek ya da ucu at`;
   el.bRack.textContent = S.wasteT > 0.5 ? 'Toplama rafına geç' : 'Atık rafına geç';
   el.bRack.disabled = S.busy;
   const bp = $('#btnPull'); bp.textContent = S.pulled ? 'Rafı kafanın altına it' : 'Rafı öne çek'; bp.disabled = S.busy;
@@ -2199,7 +2205,7 @@ window.__speTest = { aspirate, dispense, togglePull, pipetAl, ucTak, ucAt, setRe
    tutulur; bu bağlayıcı hepsini kopyalar ve geri yükler. Elde tutulan şişe/tüp (S.hand.src) kimliğiyle saklanır. */
 window.__geriAdaptor = (function () {
   const G = () => window.GERIAL;
-  const CART_DIS = { g: 1, l: 1, liqMat: 1, sorbMat: 1, lbl: 1 }, SRC_DIS = { disp: 1, sprite: 1, liqMesh: 1 };
+  const CART_DIS = { g: 1, l: 1, liqMat: 1, sorbMat: 1, lbl: 1 }, SRC_DIS = { disp: 1, sprite: 1, liqMesh: 1, g: 1 };
   const veri = (o, dis) => { const r = {}; for (const k in o) if (!dis[k]) r[k] = o[k]; return r; };
   function al() {
     const s = Object.assign({}, S);
@@ -2240,7 +2246,7 @@ const kn = t => { if (KDL) KDL.not = { t, z: Date.now() }; };
 function kdHata(id, ayr) { if (!KDL) return; let h = KDL.hata.find(x => x.id === id); if (!h) { h = { id, ayr: [] }; KDL.hata.push(h); } if (ayr && h.ayr.indexOf(ayr) < 0) h.ayr.push(ayr); }
 function kdEkleme(c, src, v, tas) {
   c.kdEk.push({ liq: src.liq, id: src.id, j: src.j ?? -1, v: +v.toFixed(3), tas: +tas.toFixed(3), t: S.time, fT: 0, fV: 0, atk: 0, top: 0, raf: S.wasteT > 0.5 ? 'atik' : 'top',
-    asit: src.liq === 'sample' ? src.asit || 0 : undefined, ek: src.liq === 'sample' ? kdEkTop(src) : undefined, ph: src.liq === 'sample' ? kdPhGercek(src) : undefined });
+    asit: src.liq === 'sample' ? src.asit || 0 : undefined, ek: src.liq === 'sample' ? kdEkTop(src) : undefined, ph: src.liq === 'sample' ? kdPhGercek(src) : undefined, kar: src.liq === 'sample' ? src.kdKar !== false : undefined });
   if (tas > 0.02) { kdHata('tasma', `${kdKAd(c)}: ${kdF1(tas)} mL ${LIQ[src.liq].name}`); kn('Kartuş taştı! Örnek/reaktif kaybedildi.'); }
   if (src.liq === 'sample' && src.j !== c.k) { kdHata('karisma', `${src.title} → ${kdKAd(c)}`); kn('Örnek karışması! Analiz geçersiz.'); }
 }
@@ -2290,13 +2296,13 @@ function kdTupeEkle(h, s) {
   if (H.asit && h.src.liq === H.asit.liq) {
     const v = H.asit.porsiyon ? Math.min(h.vol, H.asit.porsiyon) : Math.min(h.vol, H.asit.ml - (s.asit || 0));
     if (v <= 0.02) return toast(`${s.title}: makaledeki asit miktarı tamamlandı. Pipetteki fazlayı şişesine geri bırak.`);
-    s.asit = (s.asit || 0) + v; s.vol += v; h.vol -= v; if (h.vol < 0.01) h.vol = 0;
+    s.asit = (s.asit || 0) + v; s.vol += v; h.vol -= v; if (h.vol < 0.01) h.vol = 0; s.kdKar = false; s.kdSon = 'asit';
     return toast(`${s.title} tüpüne ${kdF1(v)} mL ${h.src.title} eklendi (toplam ${kdF1(s.asit)} mL).`, true);
   }
   /* formik asit (makale dışı asit) ve NaOH (fazla asidi geri ayarlama): pH'ı değiştirir, küçük hata */
   if (H.asit && (h.src.liq === 'fa' || h.src.liq === 'naoh')) {
     const fa = h.src.liq === 'fa', v = Math.min(h.vol, H.asit.porsiyon || 1), k = fa ? 'fa' : 'baz';
-    s[k] = (s[k] || 0) + v; s.vol += v; h.vol -= v; if (h.vol < 0.01) h.vol = 0;
+    s[k] = (s[k] || 0) + v; s.vol += v; h.vol -= v; if (h.vol < 0.01) h.vol = 0; s.kdKar = false; s.kdSon = k;
     kdHata(fa ? 'yanlisAsit' : 'bazDuzeltme', s.title);
     return toast(`${s.title} tüpüne ${kdF1(v)} mL ${h.src.title} eklendi (toplam ${kdF1(s[k])} mL).`, true);
   }
@@ -2354,14 +2360,16 @@ function phDaldir(id) {
   const P = S.kdPh, q = srcById[id]; if (P.dip) return;
   if (!P.serit) return toast('Önce kutudan bir şerit al.');
   if (P.serit.st !== 'yeni') return toast('Bu şerit kullanıldı. Her ölçüm için yeni bir şerit al.');
-  const ph = kdPhGercek(q);
-  if (ph == null) return toast('pH şeridi sulu çözeltiler için kullanılır; metanol bazlı karışımlarda güvenilir sonuç vermez.');
-  P.dip = { kap: id, ph, asit: q.asit || 0, ek: kdEkTop(q), t0: Date.now() }; render();
+  const gercek = kdPhGercek(q);
+  if (gercek == null) return toast('pH şeridi sulu çözeltiler için kullanılır; metanol bazlı karışımlarda güvenilir sonuç vermez.');
+  /* asit/baz eklendikten sonra vortekslenmemiş örnek: şerit üstteki asitli kısmı okur (gerçekten ~2 birim düşük; NaOH eklendiyse yüksek) */
+  const kar = q.kdKar !== false, ph = kar ? gercek : Math.min(12, Math.max(2, gercek + (q.kdSon === 'baz' ? 2 : -2)));
+  P.dip = { kap: id, ph, gercek, kar, asit: q.asit || 0, ek: kdEkTop(q), t0: Date.now() }; render();
 }
 function phKaydet() {
   const P = S.kdPh; if (!P.serit || P.serit.st !== 'islak' || P.sec == null) return;
   const q = srcById[P.serit.kap], yuk = q.liq === 'sample' && carts.some(c => c.kdEk.some(e => e.liq === 'sample' && e.j === q.j));
-  P.kayit.push({ kap: q.id, ad: q.title, j: q.liq === 'sample' ? q.j : -1, okunan: P.sec, gercek: P.serit.ph, asit: P.serit.asit ?? (q.asit || 0), ek: P.serit.ek ?? kdEkTop(q), yuk, yuz: P.yuz, t: S.time });
+  P.kayit.push({ kap: q.id, ad: q.title, j: q.liq === 'sample' ? q.j : -1, okunan: P.sec, gercek: P.serit.ph, asit: P.serit.asit ?? (q.asit || 0), ek: P.serit.ek ?? kdEkTop(q), kar: P.serit.kar !== false, gercekPh: P.serit.gercekPh, yuk, yuz: P.yuz, t: S.time });
   P.serit.st = 'kul'; toast(`Kaydedildi: ${q.title} → pH ${P.sec}.`, true); P.sec = null; render();
 }
 function phAt() {
@@ -2405,7 +2413,7 @@ function phSerit3D() {
 }
 function phCiz() {
   const P = S.kdPh, w = $('#phW'); if (!P || !w) return;
-  if (P.dip && Date.now() - P.dip.t0 >= 2000) { P.serit = { st: 'islak', ph: P.dip.ph, kap: P.dip.kap, asit: P.dip.asit, ek: P.dip.ek }; P.dip = null; P.sec = null; }
+  if (P.dip && Date.now() - P.dip.t0 >= 2000) { P.serit = { st: 'islak', ph: P.dip.ph, kap: P.dip.kap, asit: P.dip.asit, ek: P.dip.ek, kar: P.dip.kar, gercekPh: P.dip.gercek }; P.dip = null; P.sec = null; }
   w.hidden = !P.ac; $('#kdPhB').classList.toggle('on', P.ac); if (w.hidden) return;
   /* şerit elde ve henüz okunmadıysa pencere küçülür: tezgâhta tüpe daldırma görünsün */
   w.classList.toggle('kucuk', !!P.serit && (P.serit.st !== 'islak' || !!P.dip));
@@ -2436,6 +2444,105 @@ function kdTupKoy(k, j) {
   if (j == null) { delete S.kdTup[c.hole]; toast(`${kdKAd(c)} kartuşunun altındaki tüp kaldırıldı.`, true); }
   else { S.kdTup[c.hole] = j; toast(`${B.ornekler[j].etiket} etiketli temiz tüp ${kdKAd(c)} kartuşunun altına (toplama rafı) kondu.`, true); }
   render();
+}
+/* ---------- tezgâh (kullanıcı isteği): temiz elüsyon tüpleri rafı ve vorteks ----------
+   Temiz tüpler tezgâhtaki küçük rafta (etiketli: örnek adları). Tüpe tıkla → elde; toplama rafında bir deliğe ya da kolon
+   rafındaki kartuşa tıkla → tüp toplama rafında o deliğe (S.kdTup[delik] = örnek no). Toplama rafındaki boş tüpe boş elle
+   tıklanırsa tüp ele geri gelir. Vorteks: boş elle örnek tüpüne tıkla (tüp elde), vortekse tıkla → ~2 sn karıştırılır,
+   tüp standına döner (q.kdKar = true). Asit/formik asit/NaOH eklenince örnek karışmamış olur (q.kdKar = false): pH şeridi
+   üstteki asitli kısmı okur (gerçekten ~2 birim farklı); raporda "vorteks" denetimi. */
+const VTX_X = 2.55, VTX_Z = 0.35, ETR_X = 2.45, ETR_Z = 1.5;
+let ETR = null, VTX = null;
+function kdTezgahKur() {
+  if (!ETR) {
+    const L = 'Temiz elüsyon tüpleri rafı: bir tüpe tıkla, al', A = 'etupRaf';
+    ETR = new THREE.Group(); ETR.position.set(ETR_X, 0, ETR_Z); bench.add(ETR);
+    ETR.add(mesh(box(1.0, 0.04, 0.34), M.alu, 0, 0.02, 0, L, A));
+    ETR.add(mesh(box(1.0, 0.03, 0.34), M.alu, 0, 0.42, 0, L, A));
+    [-0.48, 0.48].forEach(x => ETR.add(mesh(box(0.03, 0.42, 0.34), M.alu, x, 0.21, 0, L, A)));
+    const es = labelPlane(L, A, 0.9, 0.22); es.position.set(0, 0.2, 0.172); es.userData.draw('Temiz tüpler', 'elüsyon için'); ETR.add(es);
+    ETR.tup = [0, 1, 2].map(j => {
+      const g = new THREE.Group(); g.position.set(-0.3 + j * 0.3, 0.06, 0); ETR.add(g);
+      const l = 'Temiz elüsyon tüpü: tıkla, al; toplama rafında bir deliğe ya da kartuşa tıklayarak altına koy', a = 'etup:' + j;
+      const t = mesh(tubeGeo, M.tubGlass, 0, 0.38, 0, l, a); t.renderOrder = 6; t.castShadow = false; g.add(t);
+      const b = mesh(tubeBottom, M.tubGlass, 0, 0.05, 0, l, a); b.renderOrder = 6; g.add(b);
+      /* tıklama alanı (ince tüp kolay tutulsun) */
+      const hit = mesh(cyl(0.11, 0.11, 0.8, 8), new THREE.MeshBasicMaterial({ visible: false }), 0, 0.4, 0, l, a); g.add(hit);
+      return { g };
+    });
+    const ml = 'Vorteks: elindeki örnek tüpünü karıştırmak için tıkla (önce örnek tüpüne tıklayıp al)', ma = 'vortex';
+    VTX = new THREE.Group(); VTX.position.set(VTX_X, 0, VTX_Z); bench.add(VTX);
+    const wm = new THREE.MeshStandardMaterial({ color: 0xeef1f3, roughness: 0.45 }), dk = new THREE.MeshStandardMaterial({ color: 0x2a3138, roughness: 0.6 });
+    VTX.add(mesh(box(0.62, 0.24, 0.6), wm, 0, 0.12, 0, ml, ma));
+    VTX.add(mesh(cyl(0.2, 0.26, 0.08, 24), wm, 0, 0.28, -0.02, ml, ma));
+    VTX.add(mesh(cyl(0.13, 0.15, 0.07, 24), M.rubber, 0, 0.355, -0.02, ml, ma));
+    const kn = mesh(cyl(0.06, 0.06, 0.05, 16), dk, 0.16, 0.13, 0.3, ml, ma); kn.rotation.x = Math.PI / 2; VTX.add(kn);
+    VTX.add(mesh(box(0.14, 0.06, 0.02), dk, -0.14, 0.13, 0.305, ml, ma));
+    VTX.add(mesh(box(0.4, 0.02, 0.42), dk, 0, 0.005, 0, ml, ma));
+    const sp = labelPlane(ml, ma, 0.6, 0.18); sp.position.set(0, 0.12, 0.302); sp.userData.draw('Vorteks', 'karıştırıcı'); VTX.add(sp);
+  }
+  ETR.visible = VTX.visible = true;
+  ETR.tup.forEach((t, j) => { t.j = j; kdTupEtiket(t, (KDG.baslangic.ornekler[j] || {}).etiket || ''); });
+}
+const kdAta = (o, g) => { for (let q = o; q; q = q.parent) if (q === g) return true; return false; };
+function collHoleAt(point) {
+  const l = collRack.worldToLocal(point.clone());
+  const c = Math.round((l.x + ((NX - 1) / 2) * SX) / SX), r = Math.round((((NZ - 1) / 2) * SZ - l.z) / SZ);
+  if (c < 0 || c >= NX || r < 0 || r >= NZ) return -1;
+  return r * NX + c;
+}
+function kdTupYerlestir(hole, j) {
+  if (hole < 0) return toast('Tüpü toplama rafında bir deliğe koy.');
+  if (S.headT > 0.001 || S.busy) return toast('Tüp koymak için önce basınç kafasını kaldır.');
+  const ad = KDG.baslangic.ornekler[j].etiket;
+  if (S.kdTup[hole] != null) { if (S.tubeVol[hole] > 0.05) return toast('Bu delikteki tüpte sıvı var.'); toast('Bu delikte zaten bir tüp var. Önce onu al (boş elle tüpe tıkla).'); return; }
+  S.kdTup[hole] = j; S.hand = null; toast(`${ad} etiketli temiz tüp toplama rafına kondu.`, true); render();
+}
+function kdTezgahTik(h, a) {
+  const hd = S.hand;
+  if (a === 'vortex') return kdVorteks(), true;
+  if (a.startsWith('etup:')) {
+    const j = +a.slice(5);
+    if (!hd) { S.hand = { type: 'etup', j }; toast(`${KDG.baslangic.ornekler[j].etiket} temiz elüsyon tüpü elinde: toplama rafında bir deliğe ya da raftaki kartuşa tıkla.`, true); }
+    else if (hd.type === 'etup') { S.hand = null; toast('Tüp rafına geri bırakıldı.', true); }
+    else toast('Elin dolu. Önce elindekini bırak.');
+    return true;
+  }
+  if (a === 'etupRaf') { if (hd && hd.type === 'etup') { S.hand = null; toast('Tüp rafına geri bırakıldı.', true); } else if (!hd) toast('Bir tüpe tıklayarak al.'); return true; }
+  if (h.o && kdAta(h.o, collRack)) {
+    const hole = collHoleAt(h.point);
+    if (hd && hd.type === 'etup') { kdTupYerlestir(hole, hd.j); return true; }
+    if (!hd && hole >= 0 && S.kdTup[hole] != null) {
+      if (S.headT > 0.001 || S.busy) { toast('Önce basınç kafasını kaldır.'); return true; }
+      if (S.tubeVol[hole] > 0.05) { toast('Bu tüpte elüat var; tüpü yerinde bırak.'); return true; }
+      S.hand = { type: 'etup', j: S.kdTup[hole] }; delete S.kdTup[hole]; toast('Tüp toplama rafından alındı.', true); return true;
+    }
+    return false;
+  }
+  if (hd && hd.type === 'etup' && a.startsWith('cart:')) { const c = carts[+a.slice(5)]; if (c.where === 'rack' && c.hole >= 0) kdTupYerlestir(c.hole, hd.j); else toast('Kartuş rafta değil.'); return true; }
+  if (hd && (hd.type === 'etup' || hd.type === 'ntup') && (a.startsWith('cart:') || ['box', 'box2', 'stand', 'pipstand', 'tipbox', 'tipwaste', 'rackTop', 'trash', 'tissue'].includes(a))) { toast('Elinde tüp var: önce onu bırak.'); return true; }
+  return false;
+}
+function kdNtupAl(s) { if (S.kdVtx) return; S.hand = { type: 'ntup', id: s.id }; toast(`${s.title} örnek tüpü elinde: karıştırmak için vortekse tıkla ya da yerine geri koy (tüpe tıkla).`, true); render(); }
+function kdNtupBirak() { if (S.kdVtx) return; S.hand = null; toast('Tüp standına geri kondu.', true); render(); }
+function kdVorteks() {
+  const hd = S.hand;
+  if (!hd) return toast('Önce karıştırılacak örnek tüpüne tıklayıp al, sonra vortekse tıkla.');
+  if (hd.type !== 'ntup') return toast('Vortekste yalnız kapaklı örnek tüpü karıştırılır. Önce elindekini bırak.');
+  if (S.kdVtx) return;
+  S.kdVtx = { id: hd.id, t0: performance.now() }; toast(`${srcById[hd.id].title} vortekste karıştırılıyor…`, true); render();
+}
+function kdTezgahCiz() {
+  if (!ETR) return;
+  const placedJ = new Set(Object.values(S.kdTup || {})), hd = S.hand;
+  ETR.tup.forEach((t, j) => { t.g.visible = !placedJ.has(j); t.g.position.y = 0.06 + (hd && hd.type === 'etup' && hd.j === j ? 0.45 : 0); });
+  const V = S.kdVtx, now = performance.now();
+  if (V && now - V.t0 >= 2000) { const q = srcById[V.id]; q.kdKar = true; q.kdVtxN = (q.kdVtxN || 0) + 1; S.kdVtx = null; S.hand = null; toast(`${q.title} vortekslendi ve standına geri kondu.`, true); }
+  SRC.filter(q => q.liq === 'sample' && q.g).forEach(q => {
+    const x0 = -0.64 + q.j * 0.32;
+    if (S.kdVtx && S.kdVtx.id === q.id) { const w = Math.sin(now / 18) * 0.025; q.g.position.set(VTX_X - STR.position.x + w, 0.36, VTX_Z - STR.position.z + Math.cos(now / 23) * 0.02); }
+    else q.g.position.set(x0, 0.05 + (hd && hd.type === 'ntup' && hd.id === q.id ? 0.45 : 0), 0);
+  });
 }
 function kdTupKur() {
   if (!$('#kdTupK')) {
@@ -2468,14 +2575,14 @@ function kdKur(g) {
   SRC.filter(q => q.liq === 'sample').forEach(q => {
     const o = !q.spare && B.ornekler[q.j];
     q.sprite.parent.visible = !!o; q.vol = o ? o.ml : 0; q._shown = -1;
-    if (o) { q.title = o.etiket; q.dirt = 0.05; q.asit = 0; q.fa = 0; q.baz = 0; q.ph0 = o.ph || 7; q.asitEtki = o.asitEtki || 0; q.yanlis = 0; }
+    if (o) { q.title = o.etiket; q.dirt = 0.05; q.asit = 0; q.fa = 0; q.baz = 0; q.kdKar = true; q.kdVtxN = 0; q.ph0 = o.ph || 7; q.asitEtki = o.asitEtki || 0; q.yanlis = 0; }
   });
   document.querySelectorAll('#samples [data-src]').forEach(b => { const q = srcById[b.dataset.src]; b.hidden = !(q.j < n); b.querySelector('span').textContent = q.title; });
   document.querySelectorAll('.lane').forEach(el => { const k = +el.dataset.k, o = B.ornekler[k]; const id = el.querySelector('.id'); if (id && o) id.textContent = o.etiket; });
   setSpeed(10); setMode('off'); setReg('max', 0); setReg('adj', B.adj); S.adj0 = S.adj;
   /* görevde dispenser yok: çözeltiler de örnekler gibi P5000 ile (3 mL) alınır */
   $('#numBas').textContent = 'Numune tüpleri · 3 mL çek';
-  phKur(); phKaplar(); kdTupKur();
+  phKur(); phKaplar(); kdTezgahKur(); S.kdVtx = null;
   /* kullanıcı kararı: görevde üst çubuktaki göstergeler (basınç, gaz, saat, atık) ve "Kartuşun içi" düğmesi yok; basınç yalnız
      cihazın manometrelerinden okunur. Marka satırı kartuş türünü ele vermesin diye yalnız "SPE" */
   document.querySelectorAll('.top .ros, #btnAnim').forEach(e => { e.style.display = 'none'; });
@@ -2561,6 +2668,10 @@ function kdDegerlendir() {
   }
   if (H.asit) {
     OK.phDogru = PHK.length > 0 && PHK.every(k => Math.abs(k.okunan - k.gercek) <= 1); AY.phDogru = PHK.filter(k => Math.abs(k.okunan - k.gercek) > 1).map(k => `${k.ad}: okunan ${k.okunan}, gerçek ${k.gercek}`).join(' · ') || (PHK.length ? '' : 'pH ölçümü yok');
+    /* vorteks: eklemeden sonra karışmadan yüklenen ya da yüklemeden önceki son ölçümü karışmadan yapılan örnek */
+    const vtx = q => { if (!(kdEkTop(q) > 0)) return ''; const e = ilkYuk(q.j), son = PHK.filter(k => k.j === q.j && !k.yuk).pop();
+      return [e && e.kar === false ? 'vortekslenmeden yüklendi' : '', son && son.kar === false ? 'pH vortekslenmeden ölçüldü' : ''].filter(Boolean).join(', '); };
+    OK.vorteks = orn.every(q => !vtx(q)); AY.vorteks = orn.map(q => vtx(q) ? q.title + ': ' + vtx(q) : '').filter(Boolean).join(' · ');
     const kalan = (S.kdPh.tezgah || 0) + (S.kdPh.serit && S.kdPh.serit.st !== 'yeni' ? 1 : 0);
     OK.serit = kalan === 0; AY.serit = kalan ? `${kalan} şerit` : '';
   }
@@ -2574,7 +2685,7 @@ function kdDegerlendir() {
   const say = k => ({ ok: satir.filter(x => x.kaynak === k && x.ok).length, top: satir.filter(x => x.kaynak === k).length }), kritik = satir.some(x => !x.ok && x.tur === 'kritik');
   const KISA = { kartus: 'yanlış kartuş seçtin', kosul: 'şartlandırmayı makaledeki gibi yapmadın', yukHacim: 'örnek hacmini tutturamadın', yukAkis: 'yükleme akışını ~1 mL/dk’ya getirmedin', yikama: 'yıkamayı makaledeki gibi yapmadın',
     zayifYikama: 'yıkamada fazla güçlü çözücü kullandın', kurutma: 'kurutmayı 20 psi, 10 dk yapmadın', toplama: 'toplama rafını doğru zamanda kullanmadın', elu: 'elüsyonu makaledeki gibi yapmadın', eluAkis: 'elüsyon akışını ayarlamadın',
-    tasma: 'kartuşu taşırdın', karisma: 'örnekleri karıştırdın', asit: 'örnekleri makaledeki gibi asitlendirmedin', phKontrol: 'yüklemeden önce pH’ı kontrol etmedin', phDogru: 'pH şeridini yanlış okudun', phHedef: 'pH hedefte değilken yükledin', serit: 'kullanılmış şeritleri tezgâhta bıraktın', eluBaz: 'elüsyonda bazikleştirilmiş metanol kullanmadın', taze: 'eski amonyaklı metanolü seçtin', yanlisReaktif: 'örneğe yanlış reaktif ekledin', yanlisAsit: 'makaledeki asit yerine formik asit kullandın', bazDuzeltme: 'pH’ı fazla düşürüp bazla düzelttin', uc: 'çözücüler arasında uç değiştirmedin', tamam: 'bütün örnekleri işlemedin', kacak: 'yüklemeyi çok hızlı yaptın', eluKacak: 'elüsyonu çok hızlı yaptın' };
+    vorteks: 'asitten sonra örneği vortekslemedin', tasma: 'kartuşu taşırdın', karisma: 'örnekleri karıştırdın', asit: 'örnekleri makaledeki gibi asitlendirmedin', phKontrol: 'yüklemeden önce pH’ı kontrol etmedin', phDogru: 'pH şeridini yanlış okudun', phHedef: 'pH hedefte değilken yükledin', serit: 'kullanılmış şeritleri tezgâhta bıraktın', eluBaz: 'elüsyonda bazikleştirilmiş metanol kullanmadın', taze: 'eski amonyaklı metanolü seçtin', yanlisReaktif: 'örneğe yanlış reaktif ekledin', yanlisAsit: 'makaledeki asit yerine formik asit kullandın', bazDuzeltme: 'pH’ı fazla düşürüp bazla düzelttin', uc: 'çözücüler arasında uç değiştirmedin', tamam: 'bütün örnekleri işlemedin', kacak: 'yüklemeyi çok hızlı yaptın', eluKacak: 'elüsyonu çok hızlı yaptın' };
   const SONUC = { eluBaz: 'Gerçekte analitler iyonik bağla kartuşta kalır; elüatta analit olmaz (geri kazanım ~%0).', yanlisReaktif: 'Gerçekte örnek bozulur; analiz tekrarlanamaz.', karisma: 'Adli toksikolojide örnek karışması en ciddi hatalardan biridir: sonuç başka bir örneğe yazılır.', zayifYikama: 'Gerçekte analitler yıkama sıvısıyla atığa gider; geri kazanım sıfıra yakın olur.', toplama: 'Gerçekte elüat ya kaybolur ya da matriks ve yıkama sıvılarıyla kirlenir.', kacak: 'Gerçekte analitler tutunmadan atığa gider; sonuç olduğundan düşük çıkar.', kartus: 'Yanlış sorbent seçilince protokolün hiçbir adımı amacına uygun çalışmaz.' };
   const m = say('makale'), d = say('ders'), yan = satir.filter(x => !x.ok), dy = yan.filter(x => x.kaynak === 'ders'), my = yan.filter(x => x.kaynak === 'makale');
   let oz = m.ok === m.top ? `Makaledeki protokole tam uyum sağladın (${m.ok}/${m.top}).` : `Makaledeki adımların ${m.top - m.ok} tanesine uymadın (${m.ok}/${m.top}).`;
@@ -2633,7 +2744,7 @@ window.KD_CIHAZ = { kur: kdKur, degerlenir: kdDegerlenir, degerlendir: kdDegerle
   bekleMetni: 'Önce kartuşlara ekleme yapın',
   durum: () => { if (!KDL || !KDG) return ''; const n = carts.slice(0, S.nCart).reduce((a, c) => a + c.kdEk.length, 0), nt = KDL.not && Date.now() - KDL.not.z < 7000 ? `<br><b style="color:#FFC9A8">⚠ ${KDL.not.t}</b>` : ''; return `<b>${n}</b> ekleme kaydedildi.` + nt; },
   kosuSay: () => carts.reduce((a, c) => a + c.kdEk.length, 0) };
-window.__speKD = { kdAnaliz, carts, srcById, takeCart, placeNext, swapRacks, togglePull, setReg, setMode, phSeritAl, phDaldir, phKaydet, phAt, kdPhGercek, kdTupKoy };
+window.__speKD = { kdAnaliz, carts, srcById, takeCart, placeNext, swapRacks, togglePull, setReg, setMode, phSeritAl, phDaldir, phKaydet, phAt, kdPhGercek, kdTupKoy, kdNtupAl, kdVorteks, kdTupYerlestir, kdTezgahTik };
 window.__spe = 1;
 })();
 </script>

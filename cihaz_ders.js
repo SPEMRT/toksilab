@@ -1305,7 +1305,7 @@ function kdDugme(){if(!KDC)return;var d=window.KD.durum(KDC),b=document.getEleme
  b.innerHTML='<span>'+(d.acik?'📝':'🔒')+'</span>Kendini Dene'+(d.yakinda?'<small>Yakında</small>':d.acik?'':'<small>'+d.biten+'/'+d.toplam+'</small>')}
 function kdKart(){if(!KDC)return '';var d=window.KD.durum(KDC);
  return '<button class="kdLK '+(d.yakinda?'yakinda':d.acik?'acik':'kilit')+'" id="dKD"><span class="ki">'+(d.acik?'📝':'🔒')+'</span><span><b>Kendini Dene</b><small>Gerçek bir makaledeki adımı tezgâhta uygula</small><em>'+
-  (d.yakinda?'Yakında: makale görevleri hazırlanıyor':d.acik?d.gBiten+'/'+d.gToplam+' makale tamamlandı':'Tüm dersleri tamamlayınca açılır ('+d.biten+'/'+d.toplam+')')+'</em></span></button>'}
+  (d.yakinda?'Yakında: makale görevleri hazırlanıyor':d.zincir?(d.acik?'🔗 Tam protokol · '+(d.gBiten?'✓ tamamlandı':'açık'):d.biten<d.toplam?'Tüm dersleri tamamlayınca açılır ('+d.biten+'/'+d.toplam+')':'Tam protokol: öteki cihazların dersleri de bitmeli'):d.acik?d.gBiten+'/'+d.gToplam+' makale tamamlandı':'Tüm dersleri tamamlayınca açılır ('+d.biten+'/'+d.toplam+')')+'</em></span></button>'}
 function kdSerbest(g){var c=KDC,ad=c.ad.toLocaleLowerCase('tr-TR'),K=window.KD_CIHAZ;
  return {yerlesim:'kontrol',sessiz:true,kur:function(){K.kur(g)},
   ses:function(){return (ZQ?window.KD.zincirSerit(ZQ,g.id)+'<b>🔗 Tam protokol</b> · '+g.zincirAdi+'<br>Makaledeki işaretli '+(g.cihaz==='pipet'?'adımları':'adımı')+' uygula; bitince <b>✅ Bu adımı bitir</b>.':'<b>'+g.id+'</b> · '+g.ad+'<br>Makaledeki işaretli '+(g.cihaz==='pipet'?'adımları':'adımı')+' uygula; bitince <b>✅ Değerlendir</b>.')+'<br><span style="opacity:.8">'+K.durum()+'</span>'},
@@ -1469,11 +1469,13 @@ function basla(){
  /* önceki bölümlerin kaydı sayfanın görev durumuna da işlenir (eğitim modülü takibi için) */
  var o=oku(),s=S();C.senkron(s,o);if(C.kur)C.kur();
  KDC=window.KD?window.KD.sayfaCihaz(SAYFA):null;
+ /* tek cihaz görevleri gizliyse (KD_VERI.tekGizli) yalnız zincir adımı ya da ?tek=1 (testler) görev açar; yoksa Kendini Dene listesi */
+ if(KDQ&&KDQ!=='liste'&&KDC&&!ZQ&&window.KD.veri.tekGizli&&Q.get('tek')!=='1')KDQ='liste';
  if(KDQ&&KDQ!=='liste'&&KDC){var g=window.KD.gorev(KDQ);
   /* zincir adımı: yalnız sıradaki adım açılır (yoksa zincir paneli); görev, defterdeki örneklerle (g.zincir.ornek) kurulur */
   if(ZQ&&g){var zd=window.KD.zincirDurum(ZQ);if(!zd||!zd.acik||window.KD.zincirSiradaki(ZQ)!==KDQ){var zz=ZQ;ZQ='';g=null;KDQ='';setTimeout(function(){if(zd)window.KD.zincir(zz);else location.href='index.html#kendini'},700)}
    else{g=window.KD.zincirGorev(ZQ,KDQ);var za=zd.Z.adimlar.filter(function(a){return a.gorev===KDQ})[0];g.zincirAdi='Adım '+(zd.adim+1)+'/'+zd.Z.adimlar.length+' · '+za.ad}}
-  if(g&&g.cihaz===KDC.id&&window.KD.durum(KDC).acik&&window.KD_CIHAZ){KDG=g;SERB=true;C.serbest=kdSerbest(g)}}
+  if(g&&g.cihaz===KDC.id&&(window.KD.durum(KDC).acik||Q.get('tek')==='1')&&window.KD_CIHAZ){KDG=g;SERB=true;C.serbest=kdSerbest(g)}}
  kdDugme();
  if(SERB){serbestBasla();geriKur();setInterval(tik,120);return}
  if(KDQ&&KDC)setTimeout(function(){if(window.KD.durum(KDC).acik)window.KD.liste(KDC.id);else window.KD.kilitMesaj(KDC.id,document.getElementById('mKD'))},700);
