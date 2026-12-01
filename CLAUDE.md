@@ -141,6 +141,25 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   atığa/toplamaya), kurutma `c.kdKuru[ekleme no]`. Gruplama: ardışık aynı sıvı bir adım; araya > 1 dk kurutma ya da raf değişimi
   girerse yeni adım. Örnekten öncekiler şartlandırma, son grup elüsyon, aradakiler yıkama. Rapor: kartuş başına SPE akış özeti,
   bilgi kutusu, HLB–MCX tablosu, toplama tüpleri görüntüsü.
+- **Zincir (tam protokol) Kendini Dene** (`kendini_dene.js` "ZİNCİR" bölümü, veri `KD_VERI.zincirler`): bir makalenin cihaz
+  adımları sırayla, aynı örneklerle. İlk zincir TL-01: santrifüj (TL-01) → pipet, iç standart (TL-01-P) → SPE (TL-01-S); örnekler
+  CUM, CMT, PAZ (kullanıcı kararıyla tek cihazlı TL-01 santrifüj ve TL-01-P görevleri de bu üç örneğe indirildi; ÇAR ve PER yok).
+  Açılış: zincirdeki tek cihaz görevlerinin hepsi en az bir kez "tamamlandı". Giriş: Kendini Dene cihaz seçimi ekranının altında
+  "🔗 Tam protokol" kartı → zincir paneli (`KD.zincir`: kilitliyse eksik görevler; "Makaleyi oku ve başla", "Devam et: adım n",
+  "Baştan başla") → makale (bütün zincir adımlarının cümleleri işaretli) → "Zinciri başlat". Adım adresi
+  `<sayfa>?kd=<görev>&zincir=TL-01` (`cihaz_ders.js` `ZQ`): yalnız sıradaki adım açılır (değilse zincir paneli); panelde yol
+  haritası (`KD.zincirSerit`), düğme "✅ Bu adımı bitir" → onay → `KD.zincirAdimBitti` (puan gösterilmez, geçiş ekranı: "Daha sonra
+  devam et" / "Sıradaki ›"); son adımdan sonra birleşik rapor (`KD.zincirRapor`): yol haritası, 🛠 Uygulama puanı (bütün adımların
+  📄+🎓 toplamı), 🎯 Sonuç doğruluğu (güvenilir örnek sayısı), "Örneklerin yolculuğu" tablosu, adım adım değerlendirme (hatalar +
+  "dersi tekrarla"). Kullanıcı kararları: kritik hatada zincir durmaz (örnek bozulur, sonda görülür), adımlar arasında geri bildirim
+  yok, biten adım kaydedilir (yarıda bırakılan adım baştan başlar), geri al yalnız adımın içinde, ilk sürüm "stoklar hazır" (terazi
+  ve sayısal "analiz sonucu" ikinci aşamada). Zincir defteri: localStorage `toksilab_zincir_v1` {z:{'TL-01':{adim, t0, adimlar, ornek:
+  {CUM:{ml, olay:[{a: adım no, d:'uyari'|'gecersiz', m}], …}}, bitti}}, en:{…}}. Örnek taşıma: sayfa `KD_CIHAZ.zincirCikti()` ile
+  örneklerin çıkış hâlini verir (alanlar + olaylar), sonraki sayfa görevi `KD.zincirGorev` ile alır (`g.zincir.ornek`). Örnek sonucu:
+  bir ✗ olay → ❌ Geçersiz, bir ⚠ olay → ⚠ Şüpheli, yoksa ✅ Güvenilir; takibi olmayan adım tabloda "izlenmedi". Santrifüj çıktısı
+  (`kdZincirCikti`): sızıntı (~1 mL kayıp), ayrım (ok/mid/bad/yok → bulanık süpernatan), 4 °C'de tutulmama (kokain bozunması).
+  Yapılacak (onaylı taslak): 2. parça pipet (bulanık süpernatan, iç standart miktarı, uç çökeltiye değdi → SPE'de tıkanma, aynı uç →
+  taşınma), 3. parça SPE (azalan hacim, tıkanma, pH, karışma) ve testin SPE kısmı. Test: `node tests/zincir.js`.
 - Vorteks, ultrasonik banyo ve ultra saf su Kendini Dene'de yok (kullanıcı kararı; ileride zincir görevlerin adımı): cihaz
   listesinden çıkarıldı, bu yüzden sayfalarında Kendini Dene düğmesi/kartı da çıkmaz.
 - Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince
@@ -226,6 +245,7 @@ Testler `tests/` klasöründe; ayrıntı `tests/README.md`. İlk kullanımda bir
 | `lab_giris.html` veya `gaz_pilot.html` | `node tests/labtur.js` |
 | `cihaz_ders.js` ortak kısmı, `anamenu.js`, `egitim_cubugu.js` | `node tests/dersler.js` (hepsi, uzun sürer: arka planda çalıştır) |
 | Geri al (`geri_al.js`, ders dosyalarındaki geri al kısmı, bir sayfanın durumu) | `GERI=1 node tests/dersler.js <sayfa>` · HS-GC-MS: `node tests/hs_geri.js` |
+| Zincir (tam protokol: `kendini_dene.js` ZİNCİR, `zincirCikti`, `cihaz_ders.js` `ZQ`) | `node tests/zincir.js` (TL-01: ana sayfadan başlatır, santrifüj ve pipeti yapar, raporu denetler; şimdilik SPE adımı sahte sonuçla biter) |
 | Kendini Dene (`kendini_dene*.js`, santrifüj/pipet/terazi/SPE görev kısmı) | `node tests/kendini_dene.js [TL-02-T …]` (11 görev, doğru + hatalı yol; `YOL=dogru\|hatali`; SPE görevi ~3 dk; TL-01-S hatalı yol pH penceresini kapatma kurallarını da denetler) |
 
 - Sonucu kullanıcıya bildir; başarısız test varsa nedenini incele (simülasyon hatası mı, test robotunun eksiği mi) ve açıkça söyle.
@@ -277,7 +297,8 @@ Testler `tests/` klasöründe; ayrıntı `tests/README.md`. İlk kullanımda bir
    çekip HeyGen'de seslendirecek; 20–40 sn, alt yazılı, kendiliğinden açılmasın).
 5. Siteyi Cloudflare Pages'te şifreli yayınlamak (kullanıcı adı + şifre ya da Cloudflare Access).
 6. `lab_giris.html`'de `viewport` etiketi yok; telefonda tur küçük görünüyor (kullanıcıya sorulmadı).
-7. **Zincir (tam protokol) Kendini Dene**: kullanıcı önerisi, yalnız konuşuldu, hiçbir şey yapılmadı. Tek makalede (önce TL-01)
+7. **Zincir (tam protokol) Kendini Dene**: taslak onaylandı, 1. parça yapıldı (ayrıntı yukarıda "Zincir"); kalanlar 2. parça pipet,
+   3. parça SPE + test. Eski not: Tek makalede (önce TL-01)
    baştan sona örnek hazırlama: terazi (stok) → pipet (örnek) → santrifüj → pipet (iç standart) → SPE → ileride uçurma/vorteks.
    Tek cihaz Kendini Dene antrenman olarak kalır; zincir hepsi bitince açılır. Örnek sayfalar arasında taşınır (localStorage
    "zincir defteri": hacim, iç standart, sızıntı, pH, karışma); hatalar sonraki adımlara yansır. Sonda adım adım 📄/🎓 + yeni

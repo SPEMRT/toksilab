@@ -76,9 +76,9 @@ window.__kartus = async tip => { setSpeed(60); await __one(true); for (let k = 0
 const YOL = {
   'TL-01': {
     rotor: 'buc', rpm: 3500,
-    dogru: () => { kapakSik('CAR'); [['CAR', 0], ['PER', 8], ['CUM', 1], ['CMT', 9], ['PAZ', 2], ['D1', 10]].forEach(([t, k]) => { pickTube(t); slot(k) }) },
+    dogru: () => { [['CUM', 0], ['CMT', 8], ['PAZ', 1], ['D1', 9]].forEach(([t, k]) => { pickTube(t); slot(k) }) },
     // hacmi farklı denge tüpü (6 mL): dengesizlik, cihaz durur → kritik
-    hatali: () => { [['CAR', 0], ['PER', 8], ['CUM', 1], ['CMT', 9], ['PAZ', 2], ['D2', 10]].forEach(([t, k]) => { pickTube(t); slot(k) }) },
+    hatali: () => { [['CUM', 0], ['CMT', 8], ['PAZ', 1], ['D2', 9]].forEach(([t, k]) => { pickTube(t); slot(k) }) },
     beklenen: ['denge'],
   },
   'TL-02': {
@@ -98,12 +98,12 @@ const YOL = {
   /* ---- pipet ---- */
   'TL-01-P': {
     pipet: true,
-    dogru: `choosePip('P200'); setVol(50); ['CAR','PER','CUM','CMT','PAZ','IS'].forEach(kdKapak);
-      for (const t of ['CAR','PER','CUM','CMT','PAZ']) { await __ucTak(); await __aktar('IS', t, 'ters'); await __ucAt(); }
-      ['CAR','PER','CUM','CMT','PAZ','IS'].forEach(kdKapak);`,
+    dogru: `choosePip('P200'); setVol(50); ['CUM','CMT','PAZ','IS'].forEach(kdKapak);
+      for (const t of ['CUM','CMT','PAZ']) { await __ucTak(); await __aktar('IS', t, 'ters'); await __ucAt(); }
+      ['CUM','CMT','PAZ','IS'].forEach(kdKapak);`,
     // P1000 ile 50 µL'ye zorlama (aralık dışı) + PAZ'a ekleme yok + aynı uç
-    hatali: `choosePip('P1000'); setVol(50); ['CAR','PER','CUM','CMT','IS'].forEach(kdKapak); await __ucTak();
-      for (const t of ['CAR','PER','CUM','CMT']) await __aktar('IS', t, 'ileri'); await __ucAt();`,
+    hatali: `choosePip('P1000'); setVol(50); ['CUM','CMT','IS'].forEach(kdKapak); await __ucTak();
+      for (const t of ['CUM','CMT']) await __aktar('IS', t, 'ileri'); await __ucAt();`,
     beklenen: ['aralik', 'eksiksiz', 'ucReaktif', 'teknik:is', 'kapak'],
   },
   'TL-02-P': {

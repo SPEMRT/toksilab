@@ -624,7 +624,18 @@ function kdDegerlendir(){if(!kdDegerlenir())return null;const g=KDG,T=g.hedef,ks
  return {gorev:g.id,makale:m,ders:d,kritik,satir,ozet:oz,svg,gorunum:gor,kosu:{rpm:k.rpm,sec:k.sec,rotor:k.rn,tset:k.tset,t0:k.t0},sure:Math.round((Date.now()-KDL.t0)/60000)}}
 /* görev sırasında seçili tüp için kapak işlemleri (her tüpte aynı düğmeler: ipucu vermez) */
 function kdTup(){const t=S.tray.find(x=>x.id===S.sel);return t?{id:t.id,n:t.n,info:t.info,vida:GAZLI(t)||BIG(t.kind),cap:t.cap!==false}:null}
-window.KD_CIHAZ={kur:kdKur,degerlenir:kdDegerlenir,degerlendir:kdDegerlendir,tup:kdTup,kapakSik:id=>kapakSik(id),kapakGevset:id=>kapakGevset(id),
+/* zincir (tam protokol): örneklerin bu adımdan çıkış hâli (kendini_dene.js ZİNCİR). Değerlendirilen çalıştırmaya göre:
+   ayrım (ok | mid | bad | yok), sızıntı (~1 mL kayıp), 4 °C'de tutulmadıysa uyarı. */
+function kdZincirCikti(){if(!KDL||!KDG||!KDG.zincir)return null;const T=KDG.hedef,ks=KDL.kosu,k=ks.filter(x=>x.tamam).pop(),orn={};
+ Object.keys(KDG.zincir.ornek).forEach(n=>{const e=KDG.zincir.ornek[n],ol=[],ic=!!k&&k.tup.some(t=>t.id===n),ay=ic?kdKalite(k):'yok';
+  const siz=ks.some(x=>x.risk.some(r=>r.id===n)),ml=Math.max(0,(e.ml||10)-(siz?1:0));
+  if(siz)ol.push({d:'uyari',m:'Kapak gevşekti, tüp santrifüjde sızdı: ~1 mL örnek kaybı ('+fmt(ml,1)+' mL kaldı)'});
+  if(ay==='yok')ol.push({d:'uyari',m:'Santrifüjlenmedi: partiküller ayrılmadı, süpernatan bulanık'});
+  else if(ay!=='ok')ol.push({d:'uyari',m:'Ayrım tam olmadı (hız ya da süre düşük): süpernatan bulanık'});
+  if(ic&&(k.tset>T.c+1||k.t0>T.c+2))ol.push({d:'uyari',m:'Örnek 4 °C’de tutulmadı (hazne '+fmt(Math.max(k.t0,k.tset),0)+' °C): kokain bozunmuş olabilir'});
+  orn[n]={ml,ayrim:ay,bulanik:ay!=='ok',sizinti:siz,olay:ol}});
+ return {ornek:orn}}
+window.KD_CIHAZ={kur:kdKur,degerlenir:kdDegerlenir,degerlendir:kdDegerlendir,tup:kdTup,zincirCikti:kdZincirCikti,kapakSik:id=>kapakSik(id),kapakGevset:id=>kapakGevset(id),
  durum:()=>{if(!KDL)return '';const n=KDL.kosu.length,t=KDL.kosu.filter(k=>k.tamam).length;const nt=KDL.not&&Date.now()-KDL.not.z<7000?`<br><b style="color:#FFC9A8">⚠ ${KDL.not.t}</b>`:'';return (n?`<b>${n}</b> çalıştırma kaydedildi${t?` · <b>${t}</b> tanesi süresini tamamladı`:''}.`:'Henüz çalıştırma yok.')+nt},
  kosuSay:()=>KDL?KDL.kosu.length:0};
 /* ---------- döngü ---------- */
