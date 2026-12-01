@@ -61,7 +61,12 @@ window.__kurut = async (psi, dk) => { if (S.hand && S.hand.type === 'pip' && S.h
 /* MCX: her örnek tüpüne 1 mL %4 H₃PO₄ (pipetle; tüp başına sınır sayfada), sonra pH ölç penceresiyle her örneği oku ve şeridi at */
 window.__asit = async () => { await __one(true); if (!(S.hand && S.hand.type === 'pip')) { S.hand = null; T.pipetAl() } if (S.hand.uc) T.ucAt(); T.ucTak();
   for (let k = 0; k < S.nCart; k++) { if (S.hand.vol < 0.01) T.aspirate('h3po4'); T.aspirate('n' + (k + 1)) } if (S.hand.vol > 0.005) T.aspirate('h3po4'); T.ucAt() };
-window.__ph = async () => { for (let k = 0; k < S.nCart; k++) { K.phSeritAl(); K.phDaldir('n' + (k + 1)); await __bekle(() => S.kdPh.serit && S.kdPh.serit.st === 'islak');
+/* HLB (TL-01-S): örnek tüpüne 0,5 mL'lik porsiyonlarla asit; n = her örnek için tıklama sayısı */
+window.__asitP = async n => { await __one(true); if (!(S.hand && S.hand.type === 'pip')) { S.hand = null; T.pipetAl() } if (S.hand.uc) T.ucAt(); T.ucTak();
+  for (let k = 0; k < S.nCart; k++) for (let i = 0; i < n[k]; i++) { if (S.hand.vol < 0.01) T.aspirate('h3po4'); T.aspirate('n' + (k + 1)) } if (S.hand.vol > 0.005) T.aspirate('h3po4'); T.ucAt() };
+/* pH ölç: şerit al, tezgâhta örnek tüpüne tıkla (elde boş pipet olsa da şerit daldırılır), oku, kaydet, at */
+window.__ph = async () => { for (let k = 0; k < S.nCart; k++) { K.phSeritAl(); T.aspirate('n' + (k + 1)); if (!S.kdPh.dip) throw new Error('pH: tüpe tıklayınca şerit daldırılmadı');
+  await __bekle(() => S.kdPh.serit && S.kdPh.serit.st === 'islak');
   S.kdPh.yuz = S.kdPh.serit.ph <= 7 ? 'on' : 'arka'; S.kdPh.sec = S.kdPh.serit.ph; K.phKaydet(); K.phAt() } };
 window.__kartus = async tip => { setSpeed(60); await __one(true); for (let k = 0; k < S.nCart; k++) { K.takeCart(tip); K.placeNext() } };`;
 
@@ -135,12 +140,21 @@ const YOL = {
   /* ---- SPE ---- */
   'TL-01-S': {
     spe: true,
-    dogru: `await __kartus('hlb'); T.setReg('adj', 5); await __tur('meoh', 3, 3); await __tur('water', 3, 3); await __yukle();
+    // pH ölç (9, 8, 9) → 0,5 mL'lik eklemelerle 6–7'ye (CUM 1 mL, CMT 0,5 mL, PAZ 1 mL) → tekrar ölç → devam
+    dogru: `await __kartus('hlb'); T.setReg('adj', 5); await __ph(); await __asitP([2, 1, 2]); await __ph();
+      const p = [1, 2, 3].map(k => K.kdPhGercek(K.srcById['n' + k])); if (p.join() !== '7,7,7') throw new Error('pH 0,5 mL eklemelerle beklenen 7,7,7 değil: ' + p.join());
+      await __tur('meoh', 3, 3); await __tur('water', 3, 3); await __yukle();
       await __tur('water', 3, 3); await __tur('mix', 1.5, 1); await __kurut(20, 10); for (let k = 0; k < S.nCart; k++) K.kdTupKoy(k, k); await K.swapRacks(); T.setReg('adj', 3); await __tur('meoh', 3, 1);`,
     // ADJ 15 psi'de kalır (yükleme > 3 mL/dk), yıkamada 4:1 yerine metanol, toplama rafına geçilmez
-    hatali: `await __kartus('hlb'); await __tur('meoh', 3, 3); await __tur('water', 3, 3); await __yukle();
+    // pH paneli kapatma: yeni şerit kutuya döner; daldırma sürerken kapanmaz; kullanılmış şerit tezgâhta kalır (serit hatası).
+    // pH ölçülmeden ve asit eklenmeden (pH 9/8/9) yüklenir
+    hatali: `await __kartus('hlb'); const X = () => document.querySelector('#phX').click(), P = S.kdPh;
+      P.ac = true; render(); K.phSeritAl(); X(); if (P.ac || P.serit || P.tezgah) throw new Error('kapatma: yeni şerit kutuya dönmedi');
+      P.ac = true; render(); K.phSeritAl(); K.phDaldir('n1'); X(); if (!P.ac || !P.dip) throw new Error('kapatma: daldırma sürerken pencere kapandı');
+      await __bekle(() => P.serit && P.serit.st === 'islak'); X(); if (P.ac || P.serit || P.tezgah !== 1) throw new Error('kapatma: kullanılmış şerit tezgâha kalmadı');
+      await __tur('meoh', 3, 3); await __tur('water', 3, 3); await __yukle();
       await __tur('water', 3, 3); await __tur('meoh', 1.5, 1); await __kurut(20, 10); await __tur('meoh', 3, 1);`,
-    beklenen: ['kacak', 'yukAkis', 'zayifYikama', 'toplama', 'yikama'],
+    beklenen: ['kacak', 'yukAkis', 'zayifYikama', 'toplama', 'yikama', 'phKontrol', 'phHedef', 'serit'],
   },
   'TL-04-S': {
     spe: true,
