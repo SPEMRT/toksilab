@@ -27,6 +27,14 @@ window.KD_VERI={
    gorevMetni:'Makalede fosforlu kalemle işaretlenen katı faz ekstraksiyonu adımlarını pozitif basınçlı SPE cihazında uygulayın. Örnekleriniz ön işlemden geçmiş ve tezgâhta hazır.'},
   {id:'hsgcms',ad:'HS-GC-MS',ic:'📈',sayfa:'hsgcms_pilot.html',dersler:['sistani','hsyukle','hstus','gctus','pctani','pcsekans','hsbaslat','hsgctest'],gorevler:[]}],
 
+ /* zincirler (tam protokol, kendini_dene.js "ZİNCİR"): bir makalenin cihaz adımları sırayla, aynı örneklerle. Adımlardaki
+    görevler tek cihaz görevleriyle aynıdır; zincirde örnekler bir adımdan ötekine taşınır (zincir defteri). Zincir, adımlardaki
+    tek cihaz görevlerinin hepsi en az bir kez "tamamlandı" olunca açılır. ml: örneklerin başlangıç hacmi. */
+ zincirler:{
+  'TL-01':{id:'TL-01',makale:'TL-01',ad:'Atık su: santrifüjden SPE’ye',ornekler:['CUM','CMT','PAZ'],ml:10,
+   metin:'Makalede fosforlu kalemle işaretlenen adımları sırayla uygulayın: önce santrifüj, sonra süpernatana iç standart, en son katı faz ekstraksiyonu. Örnekleriniz (CUM, CMT, PAZ) her adımda bir önceki adımda bıraktığınız hâliyle gelir.',
+   adimlar:[{gorev:'TL-01',cihaz:'santrifuj',ad:'Santrifüj'},{gorev:'TL-01-P',cihaz:'pipet',ad:'İç standart'},{gorev:'TL-01-S',cihaz:'spe',ad:'SPE'}]}},
+
  /* makaleler: santrifüj ve pipet görevlerinde ortak; yöntem parçasındaki hl, o cümlenin hangi cihaz görevinde fosforlu
     kalemle vurgulanacağını söyler ('santrifuj' | 'pipet' | 'terazi'; yoksa vurgusuz). Yöntem birden çok alt bölümden oluşabilir:
     on:[{sub,method}] ana alt bölümün (sub, method) önünde gösterilir (ör. "Kimyasallar ve standart çözeltiler"). */
@@ -139,9 +147,9 @@ window.KD_VERI={
  gorevler:{
  'TL-01':{id:'TL-01',cihaz:'santrifuj',zorluk:1,ad:'Atık suda partikül ayırma',
   makale:'TL-01',
-  /* tezgâh: 5 atık su tüpü (tek sayı), rafta 10 mL ve 6 mL su dolu denge tüpleri (tuzak: hacmi farklı olan); mikrotüp rotoru takılı, cihaz soğutulmamış */
+  /* tezgâh: 3 atık su tüpü (CUM, CMT, PAZ: zincirde de aynı örnekler; tek sayı), rafta 10 mL ve 6 mL su dolu denge tüpleri (tuzak: hacmi farklı olan); mikrotüp rotoru takılı, cihaz soğutulmamış */
   baslangic:{rotor:'mic',temp:22,tset:20,
-   tupler:[{id:'CAR',lab:'ÇAR',ad:'ÇAR · atık su',kind:'ww',ml:10},{id:'PER',lab:'PER',ad:'PER · atık su',kind:'ww',ml:10},{id:'CUM',lab:'CUM',ad:'CUM · atık su',kind:'ww',ml:10},{id:'CMT',lab:'CMT',ad:'CMT · atık su',kind:'ww',ml:10},{id:'PAZ',lab:'PAZ',ad:'PAZ · atık su',kind:'ww',ml:10},
+   tupler:[{id:'CUM',lab:'CUM',ad:'CUM · atık su',kind:'ww',ml:10},{id:'CMT',lab:'CMT',ad:'CMT · atık su',kind:'ww',ml:10},{id:'PAZ',lab:'PAZ',ad:'PAZ · atık su',kind:'ww',ml:10},
     {id:'D1',lab:'D',ad:'Denge · su',kind:'wf',ml:10},{id:'D2',lab:'D',ad:'Denge · su',kind:'wf',ml:6}]},
   hedef:{rotor:'buc',rpm:3500,dk:10,c:4},
   kontroller:[
@@ -152,7 +160,7 @@ window.KD_VERI={
    {id:'onsogutma',kaynak:'ders',tur:'kucuk',iyi:'Cihaz önceden 4 °C’ye soğutuldu',kotu:'Cihaz soğumadan başlatıldı. Örnekler 4 °C’nin üzerine çıktı; analitler (ör. kokain) bozunmuş olabilir.',ders:'sensic'},
    {id:'kapak',kaynak:'ders',tur:'kritik',iyi:'Tüp kapakları sıkıydı, sızıntı olmadı',kotu:'Bir tüpün kapağı açık! Atık su sızdı; biyolojik tehlike ve kontaminasyon riski.',ders:'sensic'},
    {id:'denge',kaynak:'ders',tur:'kritik',iyi:'Rotor dengeliydi: aynı hacimde (10 mL) denge tüpü, simetrik yerleşim',kotu:'Rotor dengesiz! Santrifüj durduruldu. Denge tüpünün hacmini ve yerleşimi kontrol edin.',ders:'senkan'},
-   {id:'numune',kaynak:'ders',tur:'kucuk',iyi:'Beş numunenin hepsi santrifüjlendi',kotu:'Numunelerin hepsi santrifüjlenmedi.',ders:'senkan'}]},
+   {id:'numune',kaynak:'ders',tur:'kucuk',iyi:'Üç numunenin hepsi santrifüjlendi',kotu:'Numunelerin hepsi santrifüjlenmedi.',ders:'senkan'}]},
 
  'TL-02':{id:'TL-02',cihaz:'santrifuj',zorluk:2,ad:'Akut zehirlenme olgusu: plazmada protein çöktürme',
   makale:'TL-02',
@@ -196,16 +204,14 @@ window.KD_VERI={
     'ileri' | 'serbest'. sira: ekleme sırası. */
  'TL-01-P':{id:'TL-01-P',makale:'TL-01',cihaz:'pipet',zorluk:1,ad:'Atık su: iç standart ekleme',
   baslangic:{kaplar:[
-   {id:'CAR',etiket:'ÇAR',tur:'tup15',liq:'atiksu',v:10000,rol:'hedef',numune:'CAR',cokelti:true},
-   {id:'PER',etiket:'PER',tur:'tup15',liq:'atiksu',v:10000,rol:'hedef',numune:'PER',cokelti:true},
    {id:'CUM',etiket:'CUM',tur:'tup15',liq:'atiksu',v:10000,rol:'hedef',numune:'CUM',cokelti:true},
    {id:'CMT',etiket:'CMT',tur:'tup15',liq:'atiksu',v:10000,rol:'hedef',numune:'CMT',cokelti:true},
    {id:'PAZ',etiket:'PAZ',tur:'tup15',liq:'atiksu',v:10000,rol:'hedef',numune:'PAZ',cokelti:true},
    {id:'IS',etiket:'IS mix 1 µg/mL · MeOH',kisa:'IS mix',tur:'sise',liq:'ismix',v:5000,rol:'reaktif'}]},
-  hedef:{tupler:['CAR','PER','CUM','CMT','PAZ'],bilesen:[{id:'is',ad:'iç standart karışımı',kaynak:'IS',hacim:50,pip:'P200',teknik:'ters'}],sira:['is']},
+  hedef:{tupler:['CUM','CMT','PAZ'],bilesen:[{id:'is',ad:'iç standart karışımı',kaynak:'IS',hacim:50,pip:'P200',teknik:'ters'}],sira:['is']},
   kontroller:[
    {id:'hacim:is',kaynak:'makale',tur:'kucuk',iyi:'Her tüpe 50 µL iç standart eklendi',kotu:'Hacim makaledekiyle uyuşmuyor (50 µL).',ders:'pipsu'},
-   {id:'eksiksiz',kaynak:'makale',tur:'kritik',iyi:'Beş örneğin hepsine iç standart eklendi',kotu:'Bir veya daha fazla örneğe iç standart eklenmedi. Bu örnekler ölçülemez.',ders:'pipsu'},
+   {id:'eksiksiz',kaynak:'makale',tur:'kritik',iyi:'Üç örneğin hepsine iç standart eklendi',kotu:'Bir veya daha fazla örneğe iç standart eklenmedi. Bu örnekler ölçülemez.',ders:'pipsu'},
    {id:'pipet:is',kaynak:'ders',tur:'kucuk',iyi:'50 µL için P200 seçildi',kotu:'Seçilen pipet bu hacim için uygun değil; 50 µL için P200 kullanılır.',ders:'pipstok'},
    {id:'teknik:is',kaynak:'ders',tur:'kucuk',iyi:'Metanollü iç standart ters pipetajla eklendi',kotu:'Uçucu çözücüde (metanol) normal pipetleme hacim hatasına yol açabilir; ters pipetaj kullanılır.',ders:'pipdcm'},
    {id:'ucReaktif',kaynak:'ders',tur:'kucuk',iyi:'Her tüp için yeni uç kullanıldı',kotu:'Aynı uçla devam edildi; tüpler arası taşınma riski.',ders:'pipsu'},
