@@ -1,10 +1,11 @@
 // Zincir (tam protokol) testi: TL-01 zincirini ana sayfadan başlatır, adımları sırayla yapar ve örneklerin
 // bir adımdan ötekine taşındığını, sondaki birleşik raporu denetler.
-// Santrifüjde CMT'nin kapağı gevşek bırakılır: CMT sızar (~1 mL kayıp), raporda "Şüpheli" çıkmalı.
-// Şimdilik (1. parça) pipet ve SPE adımlarının örnek takibi yok: SPE adımı sahte bir sonuçla bitirilir.
+// Santrifüjde CMT'nin kapağı gevşek bırakılır: CMT sızar (~1 mL kayıp) → raporda "Şüpheli".
+// Pipette PAZ'a iç standart eklenmez → "Geçersiz". CUM her adımda doğru → "Güvenilir". SPE adımı gerçekten yapılır (~3 dk).
 // Kullanım: node tests/zincir.js
 const { chromium } = require('playwright');
 const { sunucuAc, tarayiciAc, yonlendir } = require('./ortak.js');
+const { SPEYARD } = require('./spe_yardim.js');
 
 const DERSLER = ['sentani', 'senkan', 'senlle', 'senepp', 'sensic', 'piptani', 'pipsu', 'pipkan', 'pipstok', 'pipdcm', 'spetani', 'spesart', 'speyuk', 'speelu'];
 const PIPYARD = `
@@ -60,27 +61,39 @@ window.__aktar = async (kay, hed, mod) => {
     if (def.ornek.CUM.olay.length) sorun.push('CUM için beklenmeyen olay: ' + JSON.stringify(def.ornek.CUM.olay));
     adim('santrifüj bitti · CMT ' + def.ornek.CMT.ml + ' mL · pipet açıldı');
 
-    // 3) pipet: üç örneğe 50 µL iç standart (P200, ters, her tüpe yeni uç)
+    // 3) pipet: CUM ve CMT'ye 50 µL iç standart (P200, ters, her tüpe yeni uç); PAZ unutulur
     await s.waitForFunction(() => window.KD_CIHAZ && window.S && S.kap && document.querySelector('#sbSes .zS'), null, { timeout: 120000 });
     await s.evaluate(PIPYARD);
     await s.evaluate(`(async () => { choosePip('P200'); setVol(50); ['CUM','CMT','PAZ','IS'].forEach(kdKapak);
-      for (const t of ['CUM','CMT','PAZ']) { await __ucTak(); await __aktar('IS', t, 'ters'); await __ucAt(); }
+      for (const t of ['CUM','CMT']) { await __ucTak(); await __aktar('IS', t, 'ters'); await __ucAt(); }
       ['CUM','CMT','PAZ','IS'].forEach(kdKapak); })()`);
     await s.waitForFunction(() => { const b = document.querySelector('#kdDegB'); return b && !b.disabled }, null, { timeout: 10000 });
     await s.click('#kdDegB'); await tikla('#kdO [data-e]');
     await s.waitForSelector('#kdO .kdT .zS', { timeout: 10000 });
     await Promise.all([s.waitForURL(/spe_pilot\.html\?kd=TL-01-S&zincir=TL-01/, { timeout: 60000 }), s.click('#kdO [data-e]')]);
-    adim('pipet bitti · SPE açıldı');
+    def = await s.evaluate(() => JSON.parse(localStorage.getItem('toksilab_zincir_v1')).z['TL-01']);
+    if (!(def.ornek.CUM.is > 40 && def.ornek.CUM.is < 60)) sorun.push('CUM iç standart miktarı deftere geçmedi: ' + JSON.stringify(def.ornek.CUM));
+    if (!def.ornek.PAZ.olay.some(o => o.d === 'gecersiz')) sorun.push('PAZ iç standartsız ama geçersiz sayılmadı: ' + JSON.stringify(def.ornek.PAZ));
+    adim('pipet bitti · CUM ' + def.ornek.CUM.is + ' µL · PAZ iç standartsız · SPE açıldı');
 
-    // 4) SPE: sayfa zincir adımı olarak açılıyor mu; adım sahte sonuçla bitirilir (örnek takibi 3. parçada)
-    await s.waitForFunction(() => window.KD_CIHAZ && window.S && document.querySelector('#sbSes .zS'), null, { timeout: 180000 });
-    await s.evaluate(() => KD.zincirAdimBitti('TL-01', 'TL-01-S', { makale: { ok: 10, top: 10 }, ders: { ok: 8, top: 8 }, kritik: false, satir: [], ozet: 'test', sure: 1 }, null));
-    await s.waitForSelector('#kdO .kdR', { timeout: 10000 });
+    // 4) SPE: gerçek protokol (pH 9/8/9 → 0,5 mL'lik eklemeler → vorteks → ölç → şartlandır → yükle → yıka → kurut → elüe et)
+    await s.waitForFunction(() => window.KD_CIHAZ && window.S && window.__speKD && S.nCart === 3 && document.querySelector('#sbSes .zS'), null, { timeout: 180000 });
+    const cmtMl = await s.evaluate(() => __speKD.srcById.n2.vol);
+    if (Math.abs(cmtMl - 9) > 0.05) sorun.push('SPE\'de CMT hacmi sızıntıyı yansıtmıyor: ' + cmtMl);
+    await s.evaluate(SPEYARD);
+    await s.evaluate(`(async () => { await __kartus('hlb'); T.setReg('adj', 5); await __ph(); await __asitP([2, 1, 2]); await __vtx(); await __ph();
+      await __tur('meoh', 3, 3); await __tur('water', 3, 3); await __yukle();
+      await __tur('water', 3, 3); await __tur('mix', 1.5, 1); await __kurut(20, 10); __etup(); await K.swapRacks(); T.setReg('adj', 3); await __tur('meoh', 3, 1); })()`);
+    await s.waitForFunction(() => { const b = document.querySelector('#kdDegB'); return b && !b.disabled }, null, { timeout: 10000 });
+    await s.click('#kdDegB'); await tikla('#kdO [data-e]');
+    await s.waitForSelector('#kdO .kdR', { timeout: 20000 });
     const rap = await s.evaluate(() => ({ sat: [...document.querySelectorAll('#kdO .r-def tbody tr')].map(t => t.textContent), sk: [...document.querySelectorAll('#kdO .r-sk b')].map(b => b.textContent) }));
     const sat = n => rap.sat.find(t => t.startsWith(n)) || '';
     if (!/Güvenilir/.test(sat('CUM'))) sorun.push('raporda CUM güvenilir değil: ' + sat('CUM'));
     if (!/Şüpheli/.test(sat('CMT')) || !/sızdı/.test(sat('CMT'))) sorun.push('raporda CMT şüpheli/sızdı değil: ' + sat('CMT'));
-    if (rap.sk[1] !== '2/3') sorun.push('sonuç doğruluğu 2/3 değil: ' + rap.sk[1]);
+    if (!/Geçersiz/.test(sat('PAZ')) || !/İç standart eklenmedi/.test(sat('PAZ'))) sorun.push('raporda PAZ geçersiz/iç standartsız değil: ' + sat('PAZ'));
+    if (rap.sat.some(t => /izlenmedi/.test(t))) sorun.push('raporda hâlâ "izlenmedi" var');
+    if (rap.sk[1] !== '1/3') sorun.push('sonuç doğruluğu 1/3 değil: ' + rap.sk[1]);
     def = await s.evaluate(() => JSON.parse(localStorage.getItem('toksilab_zincir_v1')));
     if (!def.z['TL-01'].bitti || !def.en['TL-01']) sorun.push('zincir bitti/en iyi kaydı yok');
     adim('rapor: uygulama ' + rap.sk[0] + ' · sonuç ' + rap.sk[1]);

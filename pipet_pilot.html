@@ -373,7 +373,7 @@ let KDG=null,KDL=null;
 const kn=t=>{if(KDL)KDL.not={t,z:Date.now()}};
 const KTUR={tup15:{r:.72,h:7.4,y0:0,kap:15000,cap:'#2F7DE1',kon:true,ad:'15 mL konik tüp'},tup5:{r:.6,h:5.4,y0:0,kap:3000,cap:'#9B7BD4',ad:'plazma tüpü'},
  epp:{r:.46,h:2.8,y0:1.3,kap:1500,cap:'#3E9BD8',kon:true,ad:'1,5 mL mikrotüp'},vidali:{r:.66,h:5.6,y0:0,kap:3000,cap:'#C2312B',ad:'vidalı kapaklı tüp'},sise:{r:1.15,h:6.2,y0:0,kap:15000,cap:'#33424A',ad:'reaktif şişesi'}};
-Object.assign(LIQ,{atiksu:{n:'Atık su süpernatantı',c:'#D8C79A'},ismix:{n:'İç standart karışımı (metanolde)',c:'#5FB3DE'},plazma:{n:'Plazma',c:'#E9C46A'},
+Object.assign(LIQ,{atiksu:{n:'Atık su süpernatantı',c:'#D8C79A'},atiksuB:{n:'Bulanık atık su (partiküller ayrılmamış)',c:'#A88F5E'},ismix:{n:'İç standart karışımı (metanolde)',c:'#5FB3DE'},plazma:{n:'Plazma',c:'#E9C46A'},
  acn:{n:'Asetonitril (ACN + IS)',c:'#B9E0EF'},naoh:{n:'0,1 M NaOH',c:'#7FC1E0'},mtbe:{n:'MTBE',c:'#9CD0E8'}});
 const UCUCU=k=>k==='dcm'||k==='acn'||k==='mtbe'||k==='ismix';
 const kdCur=()=>KDG&&S.cur?S.kap.find(c=>c.id===S.cur):null;
@@ -382,7 +382,10 @@ function kdKur(g){KDG=null;KDL={t0:Date.now(),hata:[],not:null};
  reset('su');S.mode='use';S.task='su';S.pip='P1000';S.vol=1000;S.loc='rest';S.cur=null;S.akt=[];S.ucNo=0;
  /* S.src: pipetin altındaki kap (sayılmayan erişimci: geri al kopyasına girmez, kabın kendisini gösterir) */
  Object.defineProperty(S,'src',{get:()=>kdCur(),set:()=>{},enumerable:false,configurable:true});
- const L=g.baslangic.kaplar,X0=-.6,sis=L.filter(c=>c.tur==='sise'),raf=L.filter(c=>c.tur!=='sise');
+ /* zincir (tam protokol): tüpler santrifüjden bıraktığı hâliyle gelir (hacim, ayrım: bulanıksa çökelti yok ya da gevşek) */
+ const ZO=g.zincir&&g.zincir.ornek;
+ const L=g.baslangic.kaplar.map(c=>{const z=ZO&&c.numune&&ZO[c.numune];if(!z)return c;const y=Object.assign({},c);if(z.ml!=null)y.v=Math.round(z.ml*1000);
+  if(z.bulanik){y.liq='atiksuB';if(z.ayrim==='yok'||z.ayrim==='bad')y.cokelti=false}return y}),X0=-.6,sis=L.filter(c=>c.tur==='sise'),raf=L.filter(c=>c.tur!=='sise');
  /* şişeler sağda aralıklı (3,6 birim), raf soldan; uç atığı görevde biraz daha sağa (kdSahne) */
  const xs={};sis.forEach((c,j)=>xs[c.id]=18.4-(sis.length-1-j)*3.6);const Xr=(sis.length?xs[sis[0].id]-2.6:17.8),sr=raf.length>1?Math.min(3,(Xr-X0)/(raf.length-1)):0;raf.forEach((c,j)=>xs[c.id]=X0+j*sr);
  S.kap=L.map((c,i)=>({id:c.id,etiket:c.etiket,kisa:c.kisa||c.etiket,tur:c.tur,liq:c.liq,v:c.v,rol:c.rol,numune:c.numune||null,cokelti:!!c.cokelti,buz:!!c.buz,kapali:true,ic:c.liq&&c.v?{[c.liq]:c.v}:{},x:xs[c.id]}));
@@ -466,7 +469,21 @@ function kdDegerlendir(){if(!kdDegerlenir())return null;const g=KDG,H=g.hedef,T=
  return {gorev:g.id,makale:m,ders:d,kritik,satir,ozet:oz,svg,gorunum:gor,sure:Math.round((Date.now()-KDL.t0)/60000)}}
 /* görev panelinde: pipetin altındaki kap ve kapak düğmesi */
 function kdTup(){const c=kdCur();return c?{id:c.id,n:(c.rol==='reaktif'?'Şişe ':c.rol==='hedef'?'Tüp ':'Numune ')+c.etiket,info:fmt(c.v)+' µL · '+KTUR[c.tur].ad,cap:c.kapali,baslik:'Pipetin altındaki kap',etiket:['🔒 Kapağı kapat','🔓 Kapağı aç']}:null}
-window.KD_CIHAZ={kur:kdKur,degerlenir:kdDegerlenir,degerlendir:kdDegerlendir,tup:kdTup,kapakSik:id=>{const c=kdKap(id);if(c&&!c.kapali)kdKapak(id)},kapakGevset:id=>{const c=kdKap(id);if(c&&c.kapali)kdKapak(id)},
+/* zincir çıktısı: her örneğe eklenen iç standart, çökeltiye değme, aynı uçla örnekler arası geçiş, karışma */
+function kdZincirCikti(){if(!KDG||!KDG.zincir)return null;const ZO=KDG.zincir.ornek,orn={},hata=id=>KDL.hata.find(x=>x.id===id),ayr=id=>(hata(id)||{ayr:[]}).ayr;
+ const hedef=(KDG.hedef.bilesen.find(b=>b.kaynak==='IS')||{}).hacim||50;
+ S.kap.filter(c=>c.numune&&ZO[c.numune]).forEach(c=>{const n=c.numune,e=ZO[n],ol=[],U=m=>ol.push({d:'uyari',m}),G=m=>ol.push({d:'gecersiz',m});
+  const is=Math.round(S.akt.filter(a=>a.to===c.id&&a.bil==='is').reduce((t,a)=>t+a.del,0)*10)/10;
+  if(is<5)G('İç standart eklenmedi: örnek ölçülemez');
+  else if(Math.abs(is-hedef)>hedef*.1)U(`İç standart ${is.toString().replace('.',',')} µL (${hedef} µL olmalı): hesaplanan derişim yaklaşık %${Math.round(Math.abs(hedef/is-1)*100)} ${is<hedef?'yüksek':'düşük'} çıkar`);
+  const icinde=t=>t.split(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9-]+/).indexOf(c.etiket)>=0;
+  if(ayr('dogruTup').concat(ayr('ucNumune')).some(icinde))G('Örnek başka bir örnekle karıştı');
+  if(ayr('ucReaktif').some(t=>/aynı uçla/.test(t)&&icinde(t)))U('Aynı uçla başka örneğe de girildi: taşınma riski');
+  if(ayr('ucReaktif').some(t=>/şişesine/.test(t)))U('İç standart şişesi kullanılmış uçla kirletildi');
+  const cok=ayr('cokelti').indexOf(c.etiket)>=0;if(cok)U('Uç çökeltiye değdi: partiküller süpernatana karıştı');
+  orn[n]={is,bulanik:!!(e.bulanik||cok),tikanma:!!(e.bulanik||cok),olay:ol}});
+ return {ornek:orn}}
+window.KD_CIHAZ={kur:kdKur,zincirCikti:kdZincirCikti,degerlenir:kdDegerlenir,degerlendir:kdDegerlendir,tup:kdTup,kapakSik:id=>{const c=kdKap(id);if(c&&!c.kapali)kdKapak(id)},kapakGevset:id=>{const c=kdKap(id);if(c&&c.kapali)kdKapak(id)},
  bekleMetni:'Önce pipetleme işlemini yapın',
  durum:()=>{if(!KDL)return '';const n=S.akt?S.akt.length:0,nt=KDL.not&&Date.now()-KDL.not.z<7000?`<br><b style="color:#FFC9A8">⚠ ${KDL.not.t}</b>`:'';return (n?`<b>${n}</b> aktarım kaydedildi.`:'Henüz aktarım yok.')+nt},
  kosuSay:()=>S.akt?S.akt.length:0,git:kdGit,kapak:kdKapak};
