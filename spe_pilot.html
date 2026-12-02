@@ -264,6 +264,7 @@ html.dersOn body::after{content:"";position:fixed;z-index:19;top:0;right:0;botto
     <div class="snav" id="snav"></div>
     <div class="mlz" id="mlz" role="group" aria-label="Tezgâh malzemeleri"><span>🧰 Tezgâh</span></div>
     <div class="status" id="statusBox"><span class="dot" id="dot"></span><span id="statusTxt"></span></div>
+    <button class="btn" id="btnYer" type="button" hidden title="Tezgâhtaki malzemeleri sürükleyip istediğin yere koy">✋ Yerleşim</button>
     <button class="btn" id="btnPerf" type="button" title="Zayıf ekran kartlarında akıcılık için: gölgeler kapanır, çözünürlük ve kare hızı düşer">⚡ Performans</button>
     <div class="speed">Hız
       <div class="seg" role="group" aria-label="Simülasyon hızı" id="speedSeg">
@@ -903,6 +904,11 @@ PIPG.add(mesh(box(0.46, 1.1, 0.4), new THREE.MeshBasicMaterial({ transparent: tr
 const pipStandModel = p5Model(PS_L, 'pipstand'); pipStandModel.position.set(1.1, 0.06, 0.02); PIPG.add(pipStandModel);
 PIPG.add(mesh(new THREE.CylinderGeometry(0.18, 0.15, 0.36, 22, 1, true), new THREE.MeshStandardMaterial({ color: 0xf2c14e, roughness: 0.6, side: THREE.DoubleSide }), 0, 0.18, 0, TW_L, 'tipwaste'));
 PIPG.add(mesh(cyl(0.15, 0.15, 0.02, 22), M.black, 0, 0.01, 0, TW_L, 'tipwaste'));
+/* pipet istasyonu üç ayrı parça (Kendini Dene'de yerleşimle ayrı ayrı taşınır): uç kutusu, pipet standı, uç atığı */
+const PIP_PARCA = {};
+[['tipbox', -1.1], ['pipstand', 1.1], ['tipwaste', 0]].forEach(([a, x]) => { const g = new THREE.Group(); g.position.set(x, 0, 0); PIPG.add(g); PIP_PARCA[a] = g; });
+PIPG.children.slice().forEach(o => { if (Object.values(PIP_PARCA).includes(o)) return; let a = o.userData.action; if (!a) o.traverse(q => { if (!a && q.userData && q.userData.action) a = q.userData.action; });
+  const g = PIP_PARCA[a]; if (!g) return; o.position.x -= g.position.x; g.add(o); });
 const STAND = new THREE.Group(); STAND.position.set(-3.1, 0, 1.3); bench.add(STAND);
 const STAND_L = 'Bekleme standı: biten kartuşu buraya koy';
 STAND.add(mesh(box(1.0, 0.3, 0.3), M.alu, 0, 0.15, 0, STAND_L, 'stand'));
@@ -1542,6 +1548,7 @@ stage.addEventListener('wheel', e => {
 }, { capture: true, passive: false });
 renderer.domElement.addEventListener('pointerdown', e => down = { x: e.clientX, y: e.clientY });
 renderer.domElement.addEventListener('pointerup', e => {
+  if (LAY.on) return;
   if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) return;
   const h = pick(e);
   sonTik = { x: e.clientX - h.r.left, y: e.clientY - h.r.top, t: performance.now() };
@@ -2026,9 +2033,9 @@ function dunyaNoktasi(n) {
   if (ad === 'cart') { const c = carts[+x]; if (!c.g.visible) throw 0; return c.g.localToWorld(V3(0, 0.75, 0)); }
   if (ad === 'src') { const q = srcById[x]; return q.sprite.localToWorld(V3(0, 0, 0)); }
   if (ad === 'disp') return srcById[x].disp.localToWorld(V3(0, 0.3, 0.1));
-  if (ad === 'pipstand') return PIPG.localToWorld(V3(1.1, 0.75, 0.05));
-  if (ad === 'tipbox') return PIPG.localToWorld(V3(-1.1, 0.22, 0.1));
-  if (ad === 'tipwaste') return PIPG.localToWorld(V3(0, 0.38, 0.1));
+  if (ad === 'pipstand') return PIP_PARCA.pipstand.localToWorld(V3(0, 0.75, 0.05));
+  if (ad === 'tipbox') return PIP_PARCA.tipbox.localToWorld(V3(0, 0.22, 0.1));
+  if (ad === 'tipwaste') return PIP_PARCA.tipwaste.localToWorld(V3(0, 0.38, 0.1));
   if (ad === 'two') return (x === 'L' ? rockerL : rockerR).localToWorld(V3(0, 0, 0.03));
   if (ad === 'mode') return sel.localToWorld(V3(x === 'adj' ? -0.07 : x === 'max' ? 0.07 : 0, 0.02, 0.1));
   if (ad === 'knob') return (x === 'max' ? knobR : knobL).localToWorld(V3(0, 0, 0.2));
@@ -2484,6 +2491,99 @@ function kdTezgahKur() {
   ETR.visible = VTX.visible = true;
   ETR.tup.forEach((t, j) => { t.j = j; kdTupEtiket(t, (KDG.baslangic.ornekler[j] || {}).etiket || ''); });
 }
+/* ---------- yerleşim (kullanıcı isteği; yalnız Kendini Dene) ----------
+   "✋ Yerleşim" açıkken tezgâhtaki malzemeler sürüklenip bırakılır; kamera dönmez, tıklamalar iş yapmaz. Nesneler tezgâh
+   sınırında kalır; cihazın, rafların park yerlerinin ve öteki nesnelerin üstüne gelirse en yakın boş yere oturur. Yerleşim
+   tarayıcıda saklanır (localStorage toksilab_spe_yerlesim_v1, {kimlik: [x, z]}); "Varsayılana dön" ilk hâle getirir. Malzeme
+   çerçeveleri ve yazıları (MLZ) nesneyle birlikte kayar; pipet istasyonunun parçaları ayrılınca ortak çerçevesi gizlenir. */
+const LAY = { on: false, drag: null, U: null };
+const LAY_LS = 'toksilab_spe_yerlesim_v1', LAY_SINIR = { x0: -11, x1: 8.4, z0: -1.3, z1: 3.4 };
+/* engeller (tezgâh koordinatı): cihaz gövdesi ve önü (raf çıkış yolu), toplama ve atık rafının park yerleri */
+const LAY_ENGEL = [{ x0: -1.95, x1: 1.95, z0: -1.55, z1: 1.75 }, { x0: -1.35, x1: 1.35, z0: 1.75, z1: 2.55 },
+  { x0: 4.1 - 1.3, x1: 4.1 + 1.3, z0: -1.3 - 0.6, z1: -1.3 + 0.6 }, { x0: 6.6 - 1.3, x1: 6.6 + 1.3, z0: -1.3 - 0.6, z1: -1.3 + 0.6 }];
+function layBirimler() {
+  const L = [['kutu', CB, 'kutu'], ['kutu2', CB2, null], ['stand', STAND, 'stand'], ['num', STR, 'num'], ['uc', PIP_PARCA.tipbox, null], ['pstand', PIP_PARCA.pipstand, null],
+    ['uatik', PIP_PARCA.tipwaste, null], ['etr', ETR, null], ['vtx', VTX, null]];
+  SRC.filter(q => !q.j && q.j !== 0 && q.sprite).forEach(q => L.push(['sise:' + q.id, q.sprite.parent, q.id]));
+  return L.filter(x => x[1]).map(([id, o, m]) => ({ id, o, m: m ? MLZ_BY[m] : null, p0: o.position.clone() }));
+}
+/* test için: bir birimin ekrandaki yeri (piksel) */
+function layEkran(id) { const u = LAY.U.find(v => v.id === id); const w = u.o.getWorldPosition(V3()).add(V3(0, 0.25, 0)).project(camera), r = renderer.domElement.getBoundingClientRect();
+  return { x: r.left + (w.x + 1) / 2 * r.width, y: r.top + (1 - w.y) / 2 * r.height, xz: layXZ(u) }; }
+function layXZ(u) { const w = bench.worldToLocal(u.o.getWorldPosition(V3())); return [w.x, w.z]; }
+function layKutu(u, x, z) { /* nesnenin tezgâhtaki dikdörtgeni (x, z: nesnenin konumu) */
+  const b = u.bx; return { x0: x + b.x0, x1: x + b.x1, z0: z + b.z0, z1: z + b.z1 }; }
+const layCak = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0;
+function layBos(u, x, z) {
+  const k = layKutu(u, x, z), S0 = LAY_SINIR;
+  if (k.x0 < S0.x0 || k.x1 > S0.x1 || k.z0 < S0.z0 || k.z1 > S0.z1) return false;
+  if (LAY_ENGEL.some(e => layCak(k, e))) return false;
+  return !LAY.U.some(v => v !== u && v.o.visible && layCak(k, layKutu(v, ...layXZ(v))));
+}
+function layKoy(u, x, z) {
+  const [cx, cz] = layXZ(u), dx = x - cx, dz = z - cz;
+  u.o.position.x += dx; u.o.position.z += dz;
+  if (u.m) [u.m.yer, u.m.cer, u.m.etk].forEach(o => { if (o) { o.position.x += dx; o.position.z += dz; } });
+  layPipCerceve();
+}
+function layPipCerceve() { const m = MLZ_BY.pip; if (!m || !LAY.U) return; const ayri = LAY.U.some(u => u.o.parent === PIPG && !u.o.position.equals(u.p0));
+  if (ayri) [m.yer, m.cer, m.etk].forEach(o => { if (o) o.visible = false; }); }
+function layKaydet() { const o = {}; LAY.U.forEach(u => { if (!u.o.position.equals(u.p0)) o[u.id] = layXZ(u).map(v => +v.toFixed(3)); }); try { localStorage.setItem(LAY_LS, JSON.stringify(o)); } catch (e) {} }
+function layKur() {
+  if (!LAY.U) {
+    LAY.U = layBirimler();
+    /* nesnenin dikdörtgeni, kendi konumuna göre (bx); etiket düzlemleri ve görünmez tıklama alanları biraz taşabilir: 0,04 içeri */
+    LAY.U.forEach(u => { const vis = u.o.visible; u.o.visible = true; const bb = new THREE.Box3().setFromObject(u.o); u.o.visible = vis;
+      const a = bench.worldToLocal(bb.min.clone()), b = bench.worldToLocal(bb.max.clone()), [cx, cz] = layXZ(u);
+      u.bx = { x0: Math.min(a.x, b.x) + 0.04 - cx, x1: Math.max(a.x, b.x) - 0.04 - cx, z0: Math.min(a.z, b.z) + 0.04 - cz, z1: Math.max(a.z, b.z) - 0.04 - cz }; });
+    $('#btnYer').onclick = () => layAc(!LAY.on);
+  }
+  $('#btnYer').hidden = false;
+  let k = {}; try { k = JSON.parse(localStorage.getItem(LAY_LS) || '{}') || {}; } catch (e) {}
+  LAY.U.forEach(u => { if (k[u.id]) layKoy(u, k[u.id][0], k[u.id][1]); });
+}
+function layVarsayilan() {
+  LAY.U.forEach(u => { const [cx, cz] = layXZ(u); u.o.position.copy(u.p0); const [nx, nz] = layXZ(u);
+    if (u.m) [u.m.yer, u.m.cer, u.m.etk].forEach(o => { if (o) { o.position.x += nx - cx; o.position.z += nz - cz; } }); });
+  const m = MLZ_BY.pip; if (m && S.mlz && S.mlz.pip !== undefined) [m.yer, m.cer, m.etk].forEach(o => { if (o) o.visible = true; });
+  try { localStorage.removeItem(LAY_LS); } catch (e) {} toast('Varsayılan yerleşime dönüldü.', true); render();
+}
+function layAc(on) {
+  if (on && (S.busy || S.kdVtx)) return toast('Önce süren işlem bitsin.');
+  LAY.on = on; LAY.drag = null; controls.enabled = !on; $('#btnYer').classList.toggle('on', on);
+  let b = $('#layBant');
+  if (!b) { b = document.createElement('div'); b.id = 'layBant';
+    b.innerHTML = '<span>✋ <b>Yerleşim açık:</b> malzemeyi tutup sürükle, istediğin yere bırak. Kamera bu sırada dönmez.</span><button type="button" id="layVar">Varsayılana dön</button><button type="button" id="layBit" class="y">Bitti</button>';
+    const st = document.createElement('style'); st.textContent = '#layBant{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 24px);background:#14202a;color:#e8eef0;border:1.5px solid #F2C230;border-radius:12px;padding:8px 10px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.4)}#layBant[hidden]{display:none}#layBant button{min-height:34px;border-radius:8px;border:1px solid #46525A;background:#1B2529;color:#E8EEF0;padding:0 12px;font-weight:600;cursor:pointer}#layBant button.y{background:#F2C230;border-color:#F2C230;color:#1E1A0A}#btnYer.on{background:#F2C230;color:#1E1A0A;border-color:#F2C230}';
+    document.head.appendChild(st); stage.appendChild(b);
+    b.querySelector('#layVar').onclick = layVarsayilan; b.querySelector('#layBit').onclick = () => layAc(false); }
+  b.hidden = !on; renderer.domElement.style.cursor = on ? 'grab' : '';
+  if (!on) layKaydet();
+}
+function layNokta(e) { const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
+  const y0 = bench.localToWorld(V3()).y, p = V3(); if (!ray.ray.intersectPlane(new THREE.Plane(V3(0, 1, 0), -y0), p)) return null; return bench.worldToLocal(p); }
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (!LAY.on || !LAY.U) return;
+  const h = pick(e); if (!h.o) return; const u = LAY.U.find(v => v.o.visible && kdAta(h.o, v.o)); if (!u) return;
+  const p = layNokta(e); if (!p) return; const [cx, cz] = layXZ(u);
+  LAY.drag = { u, dx: cx - p.x, dz: cz - p.z, x0: cx, z0: cz }; renderer.domElement.setPointerCapture(e.pointerId); renderer.domElement.style.cursor = 'grabbing';
+  e.preventDefault(); e.stopPropagation();
+}, { capture: true });
+renderer.domElement.addEventListener('pointermove', e => {
+  const d = LAY.drag; if (!d) return; const p = layNokta(e); if (!p) return;
+  const S0 = LAY_SINIR; layKoy(d.u, Math.min(S0.x1, Math.max(S0.x0, p.x + d.dx)), Math.min(S0.z1, Math.max(S0.z0, p.z + d.dz))); PERF.lastIn = performance.now();
+});
+renderer.domElement.addEventListener('pointerup', e => {
+  const d = LAY.drag; if (!d) return; LAY.drag = null; renderer.domElement.style.cursor = 'grab';
+  const [x, z] = layXZ(d.u);
+  if (!layBos(d.u, x, z)) { /* en yakın boş yer: çevresinde halka halka ara */
+    let yer = null;
+    for (let r = 0.15; r <= 3 && !yer; r += 0.15) for (let a = 0; a < 24 && !yer; a++) { const nx = x + r * Math.cos(a * Math.PI / 12), nz = z + r * Math.sin(a * Math.PI / 12); if (layBos(d.u, nx, nz)) yer = [nx, nz]; }
+    if (yer) layKoy(d.u, yer[0], yer[1]); else { layKoy(d.u, d.x0, d.z0); toast('Burada yer yok: malzeme eski yerine döndü.'); }
+  }
+  layKaydet(); render();
+}, { capture: true });
 const kdAta = (o, g) => { for (let q = o; q; q = q.parent) if (q === g) return true; return false; };
 function collHoleAt(point) {
   const l = collRack.worldToLocal(point.clone());
@@ -2540,7 +2640,7 @@ function kdTezgahCiz() {
   if (V && now - V.t0 >= 2000) { const q = srcById[V.id]; q.kdKar = true; q.kdVtxN = (q.kdVtxN || 0) + 1; S.kdVtx = null; S.hand = null; toast(`${q.title} vortekslendi ve standına geri kondu.`, true); }
   SRC.filter(q => q.liq === 'sample' && q.g).forEach(q => {
     const x0 = -0.64 + q.j * 0.32;
-    if (S.kdVtx && S.kdVtx.id === q.id) { const w = Math.sin(now / 18) * 0.025; q.g.position.set(VTX_X - STR.position.x + w, 0.36, VTX_Z - STR.position.z + Math.cos(now / 23) * 0.02); }
+    if (S.kdVtx && S.kdVtx.id === q.id) { const w = Math.sin(now / 18) * 0.025; q.g.position.set(VTX.position.x - STR.position.x + w, 0.36, VTX.position.z - STR.position.z + Math.cos(now / 23) * 0.02); }
     else q.g.position.set(x0, 0.05 + (hd && hd.type === 'ntup' && hd.id === q.id ? 0.45 : 0), 0);
   });
 }
@@ -2582,7 +2682,7 @@ function kdKur(g) {
   setSpeed(10); setMode('off'); setReg('max', 0); setReg('adj', B.adj); S.adj0 = S.adj;
   /* görevde dispenser yok: çözeltiler de örnekler gibi P5000 ile (3 mL) alınır */
   $('#numBas').textContent = 'Numune tüpleri · 3 mL çek';
-  phKur(); phKaplar(); kdTezgahKur(); S.kdVtx = null;
+  phKur(); phKaplar(); kdTezgahKur(); S.kdVtx = null; layKur();
   /* kullanıcı kararı: görevde üst çubuktaki göstergeler (basınç, gaz, saat, atık) ve "Kartuşun içi" düğmesi yok; basınç yalnız
      cihazın manometrelerinden okunur. Marka satırı kartuş türünü ele vermesin diye yalnız "SPE" */
   document.querySelectorAll('.top .ros, #btnAnim').forEach(e => { e.style.display = 'none'; });
@@ -2744,7 +2844,7 @@ window.KD_CIHAZ = { kur: kdKur, degerlenir: kdDegerlenir, degerlendir: kdDegerle
   bekleMetni: 'Önce kartuşlara ekleme yapın',
   durum: () => { if (!KDL || !KDG) return ''; const n = carts.slice(0, S.nCart).reduce((a, c) => a + c.kdEk.length, 0), nt = KDL.not && Date.now() - KDL.not.z < 7000 ? `<br><b style="color:#FFC9A8">⚠ ${KDL.not.t}</b>` : ''; return `<b>${n}</b> ekleme kaydedildi.` + nt; },
   kosuSay: () => carts.reduce((a, c) => a + c.kdEk.length, 0) };
-window.__speKD = { kdAnaliz, carts, srcById, takeCart, placeNext, swapRacks, togglePull, setReg, setMode, phSeritAl, phDaldir, phKaydet, phAt, kdPhGercek, kdTupKoy, kdNtupAl, kdVorteks, kdTupYerlestir, kdTezgahTik };
+window.__speKD = { kdAnaliz, carts, srcById, takeCart, placeNext, swapRacks, togglePull, setReg, setMode, phSeritAl, phDaldir, phKaydet, phAt, kdPhGercek, kdTupKoy, kdNtupAl, kdVorteks, kdTupYerlestir, kdTezgahTik, LAY, layAc, layEkran, layVarsayilan };
 window.__spe = 1;
 })();
 </script>

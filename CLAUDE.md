@@ -131,6 +131,13 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   (`kdVorteks`, `S.kdVtx`). Karışmamış örnekte pH şeridi üstteki kısmı okur: gerçekten 2 birim düşük (NaOH son eklendiyse yüksek);
   `phDogru` şeridin gösterdiğine göre. Denetim `vorteks` (makale, küçük; TL-01-S ve TL-04-S): eklemeden sonra vortekslenmeden
   yükleme ya da yüklemeden önceki son ölçümü vortekslenmeden yapma. Makalelere "vortekslendikten sonra pH yeniden kontrol" eklendi.
+  **✋ Yerleşim** (kullanıcı isteği; yalnız Kendini Dene'de, derslerde yok çünkü halka sabit yerleri gösterir): üst çubukta `#btnYer`;
+  açıkken malzemeler fareyle sürüklenir (`LAY`, `layKur`, `layAc`; kamera dönmez, tıklamalar iş yapmaz, üstte "Varsayılana dön /
+  Bitti" bandı). Taşınanlar: kartuş kutuları, bekleme standı, şişeler, numune standı, uç kutusu, pipet standı, uç atığı (pipet
+  istasyonu `PIPG` artık üç alt grup `PIP_PARCA`), temiz tüp rafı, vorteks. Cihaz ve raflar taşınmaz. Sınır `LAY_SINIR` (arka sınır
+  z −1,3: cihazın arkasına gidilmez), engeller `LAY_ENGEL` (cihaz, önündeki raf çıkış yolu, rafların park yerleri); çakışırsa en yakın
+  boş yere oturur. MLZ çerçeve/yazıları nesneyle kayar; pipet parçaları ayrılınca ortak "Pipet ve uçlar" çerçevesi gizlenir.
+  Kayıt: localStorage `toksilab_spe_yerlesim_v1` {kimlik: [x, z]}; puanı etkilemez. Test: `node tests/yerlesim.js`.
   Tüpler kartuştan bağımsız görünür (etiketli). Tüp yoksa toplama rafındaki akış rafa gider (`e.kayip`), başka örneğin tüpüyse
   `e.yanlisTup`; ikisi de "toplama" kritik hatası. Kartuş şeritlerinde kurutma süresi ve ortalama basınç ("kuruyor 04:30 · 19,8 psi"). Kullanıcı kararları: makale protokolü aynen (ders protokolü farklı:
   1×3 mL, 15 dk; görev makaleye göre), 3 örnek / 3 kartuş. Görevde: HLB ve MCX kutuları (`CB2`, `takeCart(tip)`), kartuş etiketi
@@ -261,6 +268,7 @@ Testler `tests/` klasöründe; ayrıntı `tests/README.md`. İlk kullanımda bir
 | `cihaz_ders.js` ortak kısmı, `anamenu.js`, `egitim_cubugu.js` | `node tests/dersler.js` (hepsi, uzun sürer: arka planda çalıştır) |
 | Geri al (`geri_al.js`, ders dosyalarındaki geri al kısmı, bir sayfanın durumu) | `GERI=1 node tests/dersler.js <sayfa>` · HS-GC-MS: `node tests/hs_geri.js` |
 | Zincir (tam protokol: `kendini_dene.js` ZİNCİR, `zincirCikti`, `cihaz_ders.js` `ZQ`) | `node tests/zincir.js` (TL-01: ana sayfadan başlatır, santrifüj ve pipeti yapar, raporu denetler; şimdilik SPE adımı sahte sonuçla biter) |
+| SPE Kendini Dene yerleşimi (`LAY`, `PIP_PARCA`) | `node tests/yerlesim.js` |
 | Kendini Dene (`kendini_dene*.js`, santrifüj/pipet/terazi/SPE görev kısmı) | `node tests/kendini_dene.js [TL-02-T …]` (tek görevleri `&tek=1` ile açar; 11 görev, doğru + hatalı yol; `YOL=dogru\|hatali`; SPE görevi ~3 dk; TL-01-S hatalı yol pH penceresini kapatma kurallarını da denetler) |
 
 - Sonucu kullanıcıya bildir; başarısız test varsa nedenini incele (simülasyon hatası mı, test robotunun eksiği mi) ve açıkça söyle.
