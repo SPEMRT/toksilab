@@ -2286,6 +2286,8 @@ const kdF1 = v => (Math.round(v * 10) / 10).toLocaleString('tr-TR', { maximumFra
 const kn = t => { if (KDL) KDL.not = { t, z: Date.now() }; };
 function kdHata(id, ayr) { if (!KDL) return; let h = KDL.hata.find(x => x.id === id); if (!h) { h = { id, ayr: [] }; KDL.hata.push(h); } if (ayr && h.ayr.indexOf(ayr) < 0) h.ayr.push(ayr); }
 function kdEkleme(c, src, v, tas) {
+  /* zincirde bulanık (partiküllü) örnek kartuşu tıkar: geçirgenlik düşer, akış yavaşlar (bir kez) */
+  if (src.liq === 'sample' && src.tikanma && !c.kdTik) { c.kdTik = 1; c.C *= 0.45; }
   c.kdEk.push({ liq: src.liq, id: src.id, j: src.j ?? -1, v: +v.toFixed(3), tas: +tas.toFixed(3), t: S.time, fT: 0, fV: 0, atk: 0, top: 0, raf: S.wasteT > 0.5 ? 'atik' : 'top',
     asit: src.liq === 'sample' ? src.asit || 0 : undefined, ek: src.liq === 'sample' ? kdEkTop(src) : undefined, ph: src.liq === 'sample' ? kdPhGercek(src) : undefined, kar: src.liq === 'sample' ? src.kdKar !== false : undefined });
   if (tas > 0.02) { kdHata('tasma', `${kdKAd(c)}: ${kdF1(tas)} mL ${LIQ[src.liq].name}`); kn('Kartuş taştı! Örnek/reaktif kaybedildi.'); }
@@ -2763,6 +2765,9 @@ function kdKur(g) {
   CB2.visible = true;
   SRC.filter(q => q.liq === 'sample').forEach(q => {
     const o = !q.spare && B.ornekler[q.j];
+    /* zincir (tam protokol): örnek önceki adımlardan bıraktığı hâliyle gelir (hacim, bulanıklık → kartuş tıkanır) */
+    const z = o && g.zincir && g.zincir.ornek[o.etiket]; if (z && z.ml != null) o.ml = Math.round(z.ml * 10) / 10;
+    q.tikanma = !!(z && z.tikanma);
     q.sprite.parent.visible = !!o; q.vol = o ? o.ml : 0; q._shown = -1;
     if (o) { q.title = o.etiket; q.dirt = 0.05; q.asit = 0; q.fa = 0; q.baz = 0; q.kdKar = true; q.kdVtxN = 0; q.ph0 = o.ph || 7; q.asitEtki = o.asitEtki || 0; q.yanlis = 0; }
   });
@@ -2808,7 +2813,7 @@ function kdDegerlendir() {
   const g = KDG, H = g.hedef, CS = carts.slice(0, S.nCart), A = CS.map(c => ({ c, a: kdAnaliz(c) })), hata = id => KDL.hata.find(x => x.id === id), OK = {}, AY = {};
   const ad = c => kdKAd(c), kul = A.filter(x => x.c.kdEk.length), ayr = (f) => A.map(x => f(x)).filter(Boolean).join(' · ');
   /* yüklenecek hacim: TL-01'de (porsiyonlu asit) örneğin tamamı = makaledeki hacim + eklenen asit */
-  const yukH = c => H.yukle.ml + (H.asit && H.asit.porsiyon ? ((SRC.find(q => q.liq === 'sample' && !q.spare && q.j === c.k) || {}).asit || 0) : 0);
+  const yukH = c => (g.zincir ? (g.baslangic.ornekler[c.k] || {}).ml || H.yukle.ml : H.yukle.ml) + (H.asit && H.asit.porsiyon ? ((SRC.find(q => q.liq === 'sample' && !q.spare && q.j === c.k) || {}).asit || 0) : 0);
   OK.kartus = kul.length > 0 && kul.every(x => x.c.tip === H.kartus); AY.kartus = ayr(x => x.c.kdEk.length && x.c.tip !== H.kartus ? `${ad(x.c)}: ${(x.c.tip || '?').toUpperCase()}` : '');
   OK.kosul = A.every(x => kdUyar(x.a.kos, H.kosul)); AY.kosul = ayr(x => kdUyar(x.a.kos, H.kosul) ? '' : `${ad(x.c)}: ${x.a.kos.length ? x.a.kos.map(r => kdSivi(r, x.c) + ' ' + kdHacimYaz(r)).join(' → ') : 'yok'}`);
   OK.yukHacim = A.every(x => Math.abs(x.a.yuk - yukH(x.c)) <= 0.3); AY.yukHacim = ayr(x => Math.abs(x.a.yuk - yukH(x.c)) <= 0.3 ? '' : `${ad(x.c)}: ${kdF1(x.a.yuk)} mL (beklenen ${kdF1(yukH(x.c))} mL)`);
@@ -2929,7 +2934,34 @@ function kdDegerlendir() {
   const gor = `${top} / ${A.length} toplama tüpünde elüat var.` + (A.some(x => kirli(x) >= 0.05) ? ' Bazı tüplerde elüata başka sıvılar karışmış (bulanık).' : '') + ' Sıradaki iş (bu görevde yok): elüatları azot altında uçurup mobil fazda çözmek.';
   return { gorev: g.id, makale: m, ders: d, kritik, satir, ozet: oz, svg, gorunum: gor, ekHtml: ek, sure: Math.round((Date.now() - KDL.t0) / 60000) };
 }
-window.KD_CIHAZ = { kur: kdKur, degerlenir: kdDegerlenir, degerlendir: kdDegerlendir, tup: () => null, kapakSik: () => { }, kapakGevset: () => { },
+/* zincir çıktısı: her örneğin SPE sonu durumu (kartuş k = örnek k) */
+function kdZincirCikti() {
+  if (!KDG || !KDG.zincir) return null;
+  const H = KDG.hedef, B = KDG.baslangic, CS = carts.slice(0, S.nCart), orn = {};
+  const ilkYuk = j => { let r = null; carts.forEach(c => c.kdEk.forEach(e => { if (e.liq === 'sample' && e.j === j && (!r || e.t < r.t)) r = e; })); return r; };
+  B.ornekler.forEach((o, k) => {
+    const c = CS[k], a = kdAnaliz(c), q = SRC.find(x => x.liq === 'sample' && !x.spare && x.j === k), ol = [], U = m => ol.push({ d: 'uyari', m }), G = m => ol.push({ d: 'gecersiz', m });
+    if (CS.some(cc => cc.kdEk.some(e => e.liq === 'sample' && ((cc.k === k && e.j !== k) || (cc.k !== k && e.j === k))))) G('Örnek başka bir örnekle karıştı (yanlış kartuş)');
+    if (c.kdEk.length && c.tip && c.tip !== H.kartus) G(`Yanlış kartuş (${c.tip.toUpperCase()}): analitler makaledeki gibi tutunmadı`);
+    if (a.iS < 0) G('Kartuşa yüklenmedi');
+    else if (!a.elu) G('Elüsyon yapılmadı');
+    if (a.yik.some(r => H.yasakYikama.includes(r.liq))) G('Yıkamada güçlü çözücü kullanıldı: analitler kartuştan yıkandı');
+    if (a.elu) {
+      if (a.elu.kayip > 0.1) G(`Altında tüp yoktu: ${kdF1(a.elu.kayip)} mL elüat rafa aktı`);
+      else if (a.elu.atk > 0.1) G(`Elüat atığa aktı (${kdF1(a.elu.atk)} mL)`);
+      if (a.elu.yanlisTup > 0.05) G('Elüat başka örneğin tüpüne toplandı');
+      if (a.elu.liq !== H.elu.liq) U('Elüsyon çözücüsü makaledekinden farklı: geri kazanım belirsiz');
+      if (!a.kuru) U('Kartuş kurutulmadan elüe edildi: elüata su karıştı');
+    }
+    if (a.iS >= 0 && q && q.vol > 0.3) U(`Örneğin ${kdF1(q.vol)} mL'si yüklenmedi: sonuç düşük çıkar`);
+    const ak = a.yr ? a.yr.akis : null; if (ak != null && ak > 2) U(`Yükleme hızlı (${kdF1(ak)} mL/dk): analitler kartuşa tam tutunmadı`);
+    const e = ilkYuk(k);
+    if (H.asit && H.asit.ph && e && (e.ph < H.asit.ph[0] || e.ph > H.asit.ph[1])) U(`Yüklemede pH ${e.ph} (${H.asit.ph[0]}–${H.asit.ph[1]} olmalı): bazı analitlerin geri kazanımı düşük`);
+    orn[o.etiket] = { eluat: a.elu ? +a.elu.top.toFixed(2) : 0, olay: ol };
+  });
+  return { ornek: orn };
+}
+window.KD_CIHAZ = { kur: kdKur, zincirCikti: kdZincirCikti, degerlenir: kdDegerlenir, degerlendir: kdDegerlendir, tup: () => null, kapakSik: () => { }, kapakGevset: () => { },
   bekleMetni: 'Önce kartuşlara ekleme yapın',
   durum: () => { if (!KDL || !KDG) return ''; const n = carts.slice(0, S.nCart).reduce((a, c) => a + c.kdEk.length, 0), nt = KDL.not && Date.now() - KDL.not.z < 7000 ? `<br><b style="color:#FFC9A8">⚠ ${KDL.not.t}</b>` : ''; return `<b>${n}</b> ekleme kaydedildi.` + nt; },
   kosuSay: () => carts.reduce((a, c) => a + c.kdEk.length, 0) };
