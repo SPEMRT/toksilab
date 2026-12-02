@@ -249,6 +249,7 @@ function kilitMesaj(cid,el){var c=cihaz(cid);if(!c)return;var d=durum(c);stil();
    sayfaya görevi g.zincir.ornek ile verir. Açılış: zincirdeki bütün tek cihaz görevleri en az bir kez "tamamlandı". */
 var LZ='toksilab_zincir_v1';
 function zk(){var o=oku(LZ);o.z=o.z||{};o.en=o.en||{};return o}
+function zOad(Z,n){return (Z.ornekAd||{})[n]||n}
 function zincirVeri(zid){return (V.zincirler||{})[zid]||null}
 function zincirDurum(zid){var Z=zincirVeri(zid);if(!Z)return null;var g=kd().g,k=zk().z[zid]||null,od=oku(LD);
  /* tekGizli: zincirdeki cihazların bütün dersleri bitmeli; değilse tek cihaz görevlerinin tamamlanmış olması */
@@ -260,7 +261,7 @@ function zincirSerit(zid,gid,ek){stil();var Z=zincirVeri(zid),k=zk().z[zid],i0=k
  return '<ol class="zS'+(ek?' '+ek:'')+'">'+Z.adimlar.map(function(a,i){var c=cihaz(a.cihaz),cl=a.gorev===gid?'simdi':i<i0?'bitti':'';
   return '<li class="'+cl+'"><span>'+(i<i0&&a.gorev!==gid?'✓':i+1)+'</span>'+(c?c.ic+' ':'')+esc(a.ad)+'</li>'}).join('')+'<li class="'+(k&&k.bitti&&!gid?'simdi':'')+'"><span>📋</span>Sonuç</li></ol>'}
 /* zincir paneli 2a: dikey yol; sıradaki adım açık, düğmeleri içinde (data-* kancaları aynı) */
-var ZIS={santrifuj:'Atık suda partikül ayırma: süpernatantı al.',pipet:'Otomatik pipetle iç standart ekle.',spe:'Katı faz ekstraksiyonu: şartlandır, yükle, yıka, elüe et.'};
+var ZIS={terazi:'Referans standardı tart, stok çözeltiyi hazırla.',santrifuj:'Atık suda partikül ayırma: süpernatantı al.',pipet:'Otomatik pipetle iç standart ekle.',spe:'Katı faz ekstraksiyonu: şartlandır, yükle, yıka, elüe et.'};
 function zincirYol(zid,d){var Z=d.Z,k=d.kayit,bitti=!!(k&&k.bitti),i0=bitti?Z.adimlar.length:d.adim>=0?d.adim:0,
   L=Z.adimlar.concat([{ad:'Sonuç',sonuc:1}]);
  var dug=function(i){if(i===Z.adimlar.length)return '<div class="kdZb"><button class="y" data-rp>Son raporu gör ›</button><button data-bs>↺ Baştan başla</button></div>';
@@ -269,7 +270,7 @@ function zincirYol(zid,d){var Z=d.Z,k=d.kayit,bitti=!!(k&&k.bitti),i0=bitti?Z.ad
   var dr=cl==='bitti'?(a.sonuc?'✓ Rapor hazır':'✓ Bitti · puan sonda'):cl==='simdi'?(a.sonuc?'Hazır':'Sıradaki'):'Bekliyor';
   return '<li class="'+cl+'"><span class="zN"><b>'+(cl==='bitti'?'✓':a.sonuc?'📋':i+1)+'</b><i></i></span><div class="zK"><div class="zB">'+(c?'<span>'+c.ic+'</span>':'')+
    '<strong>'+esc(a.ad)+'</strong>'+(a.gorev?'<code>'+a.gorev+'</code>':'')+'<em>'+dr+'</em></div><p>'+esc(a.sonuc?'Uygulama puanı ve örneklerin sonucu tek raporda.':(a.is||ZIS[a.cihaz]||''))+'</p>'+(cl==='simdi'?dug(i):'')+'</div></li>'}).join('')+'</ol>';
- var orn=Z.ornekler.map(function(n){var e=k&&k.ornek&&k.ornek[n];return '<div><b>'+esc(n)+'</b><span>'+(bitti?'rapora işlendi':e&&e.ml?e.ml+' mL':'hazır')+'</span></div>'}).join('');
+ var orn=Z.ornekler.map(function(n){var e=k&&k.ornek&&k.ornek[n];return '<div><b>'+esc(zOad(Z,n))+'</b><span>'+(bitti?'rapora işlendi':e&&e.ml?String(+e.ml.toFixed(2)).replace('.',',')+' mL':'hazır')+'</span></div>'}).join('');
  return '<div class="zY">'+h+'<aside class="zYan"><div class="kdTanit">'+maskot('dogru')+'<div>Bu bir <b>final sınavı</b>. Örneklerin bir tezgâhtan ötekine <b>bıraktığın hâliyle</b> gider. Puan en sonda.</div></div>'+
   '<div class="zOrn"><h4>ÖRNEKLER</h4>'+orn+'</div></aside></div>'}
 /* cihaz seçimi ekranında "Tam protokol" bölümü */
@@ -285,7 +286,7 @@ function zincir(zid,op){op=op||{};var d=zincirDurum(zid);if(!d)return;var Z=d.Z,
  var h='<div class="kdK"><div class="kdUst">'+(op.geri?'<button class="kdGeri" data-g>‹ Kendini Dene</button>':'')+'<span class="bos"></span><button class="kdGeri" data-x>✕ Kapat</button></div>'+
   '<div class="kdBas"><span class="kk">TAM PROTOKOL · '+zid+'</span><h2>'+esc(Z.ad)+'</h2><div class="alt">'+esc(Z.alt||m.tr.title)+'</div></div>';
  if(d.acik)h+=zincirYol(zid,d);
- else{h+='<div class="kdTanit">'+maskot('bekle')+'<div><p>Bu bir <b>final sınavı</b>: makaledeki bütün adımları <b>aynı örneklerle</b> ('+Z.ornekler.join(', ')+') sırayla yaparsın. Örneklerin bir tezgâhtan ötekine <b>nasıl bıraktıysan öyle</b> gider; bir adımdaki hata sonraki adımları da etkiler.</p>'+
+ else{h+='<div class="kdTanit">'+maskot('bekle')+'<div><p>Bu bir <b>final sınavı</b>: makaledeki bütün adımları <b>aynı örneklerle</b> ('+Z.ornekler.map(function(n){return zOad(Z,n)}).join(', ')+') sırayla yaparsın. Örneklerin bir tezgâhtan ötekine <b>nasıl bıraktıysan öyle</b> gider; bir adımdaki hata sonraki adımları da etkiler.</p>'+
   '<p>Adımlar arasında puan görmezsin. Hepsi bitince tek raporda <b>uygulama puanını</b> ve örneklerinin <b>sonucunu</b> görürsün. Bir adımı bitirince ara verebilirsin; kaldığın adımdan devam edersin.</p></div></div>'+
   zincirSerit(zid,null);
  if(V.tekGizli){h+='<div class="kdZk"><b>🔒 Önce bu cihazların derslerini bitir:</b><div class="kdListe">'+Z.adimlar.map(function(a){var c=cihaz(a.cihaz),dd=durum(c),ok=dd.biten===dd.toplam;
@@ -314,7 +315,7 @@ function zincirAdimBitti(zid,gid,r,cikti){var Z=zincirVeri(zid),o=zk(),k=o.z[zid
  k.adim=i+1;k.bitti=k.adim>=Z.adimlar.length;yaz(LZ,o);
  if(k.bitti){zincirRapor(zid);return}
  var s=Z.adimlar[k.adim],c=cihaz(s.cihaz);
- var h='<div class="kdT">'+maskot('dogru')+'<h2>Adım '+(i+1)+' tamam ✓</h2><p><b>'+esc(Z.adimlar[i].ad)+'</b> bitti. Örneklerin ('+Z.ornekler.join(', ')+') bir sonraki tezgâha, <b>bıraktığın hâliyle</b> gidiyor.</p>'+
+ var h='<div class="kdT">'+maskot('dogru')+'<h2>Adım '+(i+1)+' tamam ✓</h2><p><b>'+esc(Z.adimlar[i].ad)+'</b> bitti. Örneklerin ('+Z.ornekler.map(function(n){return zOad(Z,n)}).join(', ')+') bir sonraki tezgâha, <b>bıraktığın hâliyle</b> gidiyor.</p>'+
   '<p>Puanını zincirin sonunda göreceksin.</p>'+zincirSerit(zid,null,'dikey')+
   '<div class="r-bt"><button data-h>Daha sonra devam et</button><button class="y" data-e>Sıradaki: '+(c?c.ic+' ':'')+esc(s.ad)+' ›</button></div></div>';
  var ov=goster(h,false);ov.querySelector('[data-h]').onclick=function(){location.href='index.html#kendini'};ov.querySelector('[data-e]').onclick=function(){location.href=zincirAdres(Z,k.adim)}}
@@ -333,11 +334,11 @@ function zincirRapor(zid){var Z=zincirVeri(zid),o=zk(),k=o.z[zid];if(!Z||!k)retu
  var et=function(st){return '<span class="r-et '+(st.tur==='kritik'?'k':'c')+'">'+(st.tur==='kritik'?'KRİTİK':'KÜÇÜK')+'</span><span class="r-et s">'+(st.kaynak==='makale'?'📄 Makale':'🎓 Uygulama')+'</span>'};
  /* örneğin yolculuğu: her adımda o örneğe ne oldu */
  var tab='<div class="r-def"><table><thead><tr><th>Örnek</th>'+A.map(function(y){return '<th>'+(y.c?y.c.ic+' ':'')+esc(y.a.ad)+'</th>'}).join('')+'<th>Sonuç</th></tr></thead><tbody>'+
-  Z.ornekler.map(function(n){var e=k.ornek[n]||{olay:[]};return '<tr><td><b>'+esc(n)+'</b></td>'+A.map(function(y,i){var ol=e.olay.filter(function(x){return x.a===i});
+  Z.ornekler.map(function(n){var e=k.ornek[n]||{olay:[]};return '<tr><td><b>'+esc(zOad(Z,n))+'</b></td>'+A.map(function(y,i){var ol=e.olay.filter(function(x){return x.a===i});
    if(!y.k||!y.k.cikti)return '<td class="zN">izlenmedi</td>';
    return '<td class="'+(ol.some(function(x){return x.d==='gecersiz'})?'no':ol.length?'zU':'ok')+'">'+(ol.length?ol.map(function(x){return (x.d==='gecersiz'?'✗ ':'⚠ ')+esc(x.m)}).join('<br>'):'✓')+'</td>'}).join('')+
    '<td class="'+(hk[n]==='ok'?'ok':hk[n]==='gecersiz'?'no':'zU')+'"><b>'+HUKUM[hk[n]]+'</b></td></tr>'}).join('')+
-  '</tbody><caption>Örnekler bir adımdan ötekine bıraktığın hâliyle taşındı. ⚠ sonucu şüpheli yapar, ✗ örneği geçersiz kılar. "İzlenmedi": bu adımın örnek takibi henüz hazır değil.</caption></table></div>';
+  '</tbody><caption>Örnekler bir adımdan ötekine bıraktığın hâliyle taşındı. ⚠ sonucu şüpheli yapar, ✗ örneği geçersiz kılar.</caption></table></div>';
  var bol=A.map(function(y,i){if(!y.k)return '<details class="zD"><summary><b>Adım '+(i+1)+' · '+(y.c?y.c.ic+' ':'')+esc(y.a.ad)+'</b> <span>yapılmadı</span></summary></details>';var r=y.k.r,kot=r.satir.filter(function(st){return !st.ok});
   return '<details class="zD"'+(kot.length?' open':'')+'><summary><b>Adım '+(i+1)+' · '+(y.c?y.c.ic+' ':'')+esc(y.a.ad)+'</b> <span>📄 '+r.makale.ok+'/'+r.makale.top+' · 🎓 '+r.ders.ok+'/'+r.ders.top+(r.kritik?' · <i class="zKr">kritik hata</i>':'')+'</span></summary>'+
    '<div class="r-oz">'+esc(r.ozet)+'</div>'+(kot.length?'<ul>'+kot.map(function(st){return '<li class="no"><i>✗</i><span>'+et(st)+esc(st.metin)+(st.ayrinti?'<span class="r-ay">'+esc(st.ayrinti)+'</span>':'')+dk(st,y.c)+'</span></li>'}).join('')+'</ul>':'<p class="zT">Bu adımda hata yok. ✓</p>')+'</details>'}).join('');

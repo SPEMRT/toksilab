@@ -741,7 +741,22 @@ function kdPanel(){if(!KDG||!S.kd)return;['#iVi','#iEr','#iVo'].forEach(i=>{cons
 function kdSync(){if(!K.kd||!S.kd)return;S.kd.sise.forEach(v=>{const o=K.kd.sise[v.id];if(!o||!o.cap)return;if(v.kapali){o.cap.position.set(0,5.2,0);o.cap.rotation.set(0,0,0)}else{o.cap.position.set(0,.6,2.7);o.cap.rotation.set(0,0,0)}});
  S.kd.balon.forEach(b=>{const o=K.kd.balon[b.id];if(!o)return;const m=Object.values(b.ic).reduce((p,q)=>p+q,0);o.pow.visible=m>0;if(m>0){const q=.4+Math.sqrt(m)*.35;o.pow.scale.set(q,q*.3,q)}});
  K.kd.kir.forEach((s,i)=>s.visible=i<Math.min(4,S.kd.kirli))}
-window.KD_CIHAZ={kur:kdKur,degerlenir:kdDegerlenir,degerlendir:kdDegerlendir,tup:()=>null,kapakSik:()=>{},kapakGevset:()=>{},
+/* zincir (tam protokol) çıktısı: stok çözeltinin gerçek durumu bütün örneklere yazılır (kalibrasyon ve QC bu stoktan hazırlanır).
+   Balon jojedeki gerçek madde (S.akt ic) hedeften ≤ %2 saparsa sorun yok, %2–10 ⚠, > %10 ❌; dara yok, yanlış balon, aynı kayıkta
+   iki madde ya da aktarılmamış madde ❌ (kullanıcı kararı). */
+function kdZincirCikti(){if(!KDG||!KDG.zincir)return null;const H=KDG.hedef,hata=id=>KDL.hata.find(x=>x.id===id),ol=[],G=m=>ol.push({d:'gecersiz',m}),U=m=>ol.push({d:'uyari',m});
+ const f2=v=>fmt(v,2),stok={};
+ H.tartim.forEach(w=>{const Aw=S.akt.filter(a=>a.ic[w.std]>0&&a.balon===w.balon);
+  if(!Aw.length){G(`Stok hazırlanmadı: ${w.ad} doğru balon jojeye aktarılmadı`);return}
+  const mg=Aw.reduce((t,a)=>t+a.ic[w.std],0),sap=(mg-w.mg)/w.mg*100,rec=Aw[0].kayit!=null?S.kayit[Aw[0].kayit]:null;stok[w.std]={mg:+mg.toFixed(3),sap:+sap.toFixed(1)};
+  if(hata('dara')||(rec&&!rec.dara))G('Dara alınmadan tartıldı: kaydedilen kütle yanlış, stok derişimi bilinmiyor');
+  else if(Math.abs(sap)>10)G(`Stok ${f2(w.mg)} mg yerine ${f2(mg)} mg ile hazırlandı (%${fmt(Math.abs(sap),0)} ${sap>0?'fazla':'eksik'}): sonuçlar güvenilmez`);
+  else if(Math.abs(sap)>2)U(`Stok ${f2(mg)} mg ile hazırlandı (%${fmt(Math.abs(sap),1)} ${sap>0?'derişik':'seyreltik'}): bütün sonuçlar yaklaşık %${fmt(Math.abs(sap),0)} ${sap>0?'düşük':'yüksek'} çıkar`)});
+ if(hata('balon'))G('Madde yanlış balon jojeye aktarıldı: stok çözeltiler karıştı');
+ if(hata('kayikYeni'))G('İki madde aynı kayıkta tartıldı: stoklar karıştı');
+ const orn={};Object.keys(KDG.zincir.ornek).forEach(n=>{orn[n]={stok,olay:ol.map(o=>Object.assign({},o))}});
+ return {ornek:orn}}
+window.KD_CIHAZ={kur:kdKur,zincirCikti:kdZincirCikti,degerlenir:kdDegerlenir,degerlendir:kdDegerlendir,tup:()=>null,kapakSik:()=>{},kapakGevset:()=>{},
  bekleMetni:'Önce tartıp balon jojeye aktarın',
  durum:()=>{if(!KDL||!S.kayit)return '';const nt=KDL.not&&Date.now()-KDL.not.z<7000?`<br><b style="color:#FFC9A8">⚠ ${KDL.not.t}</b>`:'';return `<b>${S.kayit.length}</b> kayıt · <b>${S.akt.length}</b> balon jojeye aktarım.`+nt},
  kosuSay:()=>S.akt?S.akt.length:0};

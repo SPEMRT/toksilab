@@ -244,7 +244,7 @@ body{overflow-x:hidden}button{font:inherit;color:inherit;cursor:pointer;border:0
    <button class="bk kucuk" data-p="egitim" style="--a:#5B9BFF"><span class="ic">🎓</span><div><h2>Eğitimler</h2>
     <p>Temel becerilerden cihazlara ve baştan sona analiz modüllerine: 5 adımlık öğrenme yolu.</p><span class="go">Eğitimi seç ›</span></div></button>
    <button class="bk kucuk kdBk" id="kdAna" style="--a:#F2C230"><span class="ic">📝</span><div><h2>Kendini Dene</h2>
-    <p>Bir makalenin örnek hazırlama protokolünü baştan sona uygula: santrifüjden SPE’ye, aynı örneklerle, ipucusuz.</p><span class="go">Kendini dene ›</span></div></button>
+    <p>Bir makalenin örnek hazırlama protokolünü baştan sona uygula: tartımdan santrifüje, SPE’ye; aynı örneklerle, ipucusuz.</p><span class="go">Kendini dene ›</span></div></button>
    <a class="bk kucuk" href="vakalar.html" style="--a:#FF6B7A"><span class="ic">🕵️</span><div><h2>Adli Vakalar</h2>
     <p>Vaka dosyasını incele, doğru analizi seç, sonucu yorumla.</p><span class="go">Vakalara git ›</span></div></a>
   </div>
@@ -469,7 +469,7 @@ const NS_T=[['bas','🚀','Başlarken','4 adımda siteyi tanı','#2BD9C0'],['isa
 const NS_A=[['#2BD9C0','🏛️','Laboratuvarı tanı','Koridoru ve odaları gez; cihazların yerini gör. Cihaza dokununca kısa bilgi kartı açılır.'],
  ['#5B9BFF','🎓','Öğrenme yolunu seç','Eğitimler’de 5 adımlık yol var. Sıradaki konu sarı etiketle işaretli; istediğin konuya da atlayabilirsin.'],
  ['#F2B632','👆','Sarı halkayı izle','Derslerde yanıp sönen sarı halka nereye dokunacağını gösterir. Maskotun ipucu verir; hata yapmak serbest.'],
- ['#F2C230','📝','Kendini dene','Santrifüj, pipet ve SPE derslerini bitirince Kendini Dene açılır: bir makalenin protokolünü baştan sona ipucusuz uygula, raporunu gör. Sonra Adli Vakalar’da öğrendiklerini sına.']];
+ ['#F2C230','📝','Kendini dene','Cihaz derslerini bitirince Kendini Dene açılır: bir makalenin protokolünü baştan sona ipucusuz uygula, raporunu gör. Sonra Adli Vakalar’da öğrendiklerini sına.']];
 const NS_I=[['💾','İlerleme','Bitirdiğin bölümler bu tarayıcıda saklanır; aynı cihazdan kaldığın yerden devam edersin.'],['⌨️','3B kontroller','Sürükle: bak · W A S D: yürü · tekerlek: yakınlaş. Telefonda dokun ve kaydır.'],['⚡','Performans','Ekran takılıyorsa üstteki Performans modunu aç: gölgeler kapanır, akıcılık artar.']];
 const NS_F=[['💾','İlerlemem nerede saklanıyor?','Bu tarayıcıda. Hesap ya da giriş gerekmez, kişisel bilgi toplanmaz. Başka tarayıcıda, başka bilgisayarda ya da gizli pencerede ilerleme görünmez; tarayıcı verilerini silersen ilerleme de silinir.'],
  ['🧪','Yanlış yaparsam ne olur?','Hiçbir şey bozulmaz. Maskot ne yanlış gittiğine dair ipucu verir; tekrar denersin. Son yaptığını <b>↶ Geri al</b> ile geri alabilirsin (art arda basınca adım adım geriye gider). Bir bölümü baştan almak için <b>☰ Bölümler</b>’den seçmen yeterli.'],
@@ -477,7 +477,7 @@ const NS_F=[['💾','İlerlemem nerede saklanıyor?','Bu tarayıcıda. Hesap ya 
  ['🐢','Ekran takılıyor ya da 3B sahne yavaş','Üstteki <b>⚡ Performans</b> modunu aç: gölgeler kapanır, sahne akıcılaşır. Mümkünse bilgisayardan ve güncel bir tarayıcıdan (Chrome, Edge, Firefox) kullan.'],
  ['📱','Telefonda kullanabilir miyim?','Evet. Ders paneli ekranın altına geçer; 3B sahnede dokunup kaydırarak bakarsın. En rahat deneyim bilgisayarda.'],
  ['⌨️','3B sahnede nasıl gezerim?','Sürükleyerek etrafına bak; <b>W A S D</b> ile yürü; fare tekerleğiyle yakınlaş. Telefonda dokun ve kaydır.'],
- ['🎓','Rehberli ders ile Kendini Dene farkı ne?','Rehberli derste her adım sırayla ve açıklamalıdır; sarı halka yol gösterir. <b>Kendini Dene</b> santrifüj, pipet ve SPE dersleri bitince açılır: kurgusal bir makalenin örnek hazırlama protokolünü (santrifüj → iç standart → SPE) aynı örneklerle ipucusuz uygularsın. Sonunda uygulama puanını ve örneklerinin sonucunu (güvenilir, şüpheli, geçersiz) görürsün.']];
+ ['🎓','Rehberli ders ile Kendini Dene farkı ne?','Rehberli derste her adım sırayla ve açıklamalıdır; sarı halka yol gösterir. <b>Kendini Dene</b>’de her makalenin protokolü, içindeki cihazların dersleri bitince açılır (TL-01: santrifüj, pipet, SPE · TL-02: terazi, pipet, santrifüj). Kurgusal makalenin örnek hazırlama adımlarını aynı örneklerle ipucusuz uygularsın. Sonunda uygulama puanını ve örneklerinin sonucunu (güvenilir, şüpheli, geçersiz) görürsün.']];
 function nasilCiz(sek){const M=window.MASKOT,sp=d=>M?M.span(d,'','toksi'):'';
  const NS_S=[['<span class="halka"></span>','Sarı halka','Derste dokunman gereken yer. Yanıp söner.'],['<span class="fo">C₁V₁</span>','Sarı çerçeveli formül','Bu soruda kullanacağın formül.'],
   ['<span class="tik">✓</span>','Yeşil tik','Bitirdiğin konu ya da bölüm.'],['<span class="sr">SIRADAKİ</span>','Sıradaki','Öğrenme yolunda senin için önerilen konu.'],

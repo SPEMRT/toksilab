@@ -373,7 +373,7 @@ function setLayers(t,o){const key=t.st+'|'+t.kind+'|'+t.info+'|'+t.leak;if(o.use
 /* olaylar */
 function onHot(h){if(window.__izin&&!window.__izin(h)){if(window.__izinUyari)window.__izinUyari(h);return}
  if(h==='key:knob'&&S.mode==='use'){knobPop();return}const [a,b]=h.split(':');
- if(a==='lid')toggleLid();else if(a==='key')devBtn(b);else if(a==='slot')slot(+b);else if(a==='tube'){const t=S.tray.find(x=>x.id===b);if(t)pickTube(b)}else if(a==='rack'&&S.sel)S.sel=null,render()}
+ if(a==='lid')toggleLid();else if(a==='key')devBtn(b);else if(a==='slot')slot(+b);else if(a==='tube'){const t=S.tray.find(x=>x.id===b);if(t)pickTube(b)}else if(a==='rack'&&S.sel)S.sel=null,render();else if(a==='vortex'&&window.__kdVtx)window.__kdVtx()}
 /* kamera */
 let camAnim=null;const camDir=new THREE.Vector3(.28,.78,1).normalize();
 function camGoal(){const nar=box.clientWidth<600;if(S.mode==='use'&&S.lid!=='open'&&S.phase!=='idle'){const c=new THREE.Vector3(RC.x,RC.y+2,RC.z+1),dir=new THREE.Vector3(.12,1.9,1).normalize(),rad=nar?13:15;const asp=box.clientWidth/Math.max(1,box.clientHeight),v=THREE.MathUtils.degToRad(30)/2,hf=Math.atan(Math.tan(v)*asp);const d=rad/Math.sin(Math.min(v,hf));return {t:c,p:c.clone().add(dir.multiplyScalar(d))}}const close=S.mode==='use'&&S.lid==='open';const dir=close?new THREE.Vector3(.35,1.45,1).normalize():camDir;const c=close?(nar?new THREE.Vector3(4,9,2):new THREE.Vector3(8,9,1)):nar?new THREE.Vector3(6,8,4):new THREE.Vector3(9,8,3);const rad=close?(nar?20:25):nar?28:31;
@@ -407,7 +407,9 @@ let lastSy=performance.now();function sync(t){const nw=performance.now(),dt=Math
  if(K.spill)K.spill.visible=!!S.spill;
  S.tray.forEach((tb,i)=>{const o=tubeObj(tb);setLayers(tb,o);{const c=o.userData.cap;if(c){const ac=tb.cap===false;c.position.y=o.userData.capY+(ac?(o.userData.micro?.28:.45):0);c.rotation.z=ac?.32:0}}
   if(tb.where!=null&&S.slots[tb.where]===tb){const s=K.slotHot[S.rotor][tb.where],par=s.par||rg;if(o.parent!==par)par.add(o);const sink=(s.par||o.userData.big)?0:o.userData.micro?1.6:3.0;o.position.copy(s.E).addScaledVector(s.d,-sink);o.quaternion.setFromUnitVectors(Y,s.d)}
+  else if(S.vtx&&S.vtx.id===tb.id&&K.vtx){if(o.parent!==R3.scene)R3.scene.add(o);const w=Math.sin(t/16)*.12,p=K.vtx.position;o.position.set(p.x+w,3.0,p.z+Math.cos(t/21)*.1);o.quaternion.identity()}
   else{if(o.parent!==R3.scene)R3.scene.add(o);const [x,z]=rackPos(i);o.position.set(x,S.sel===tb.id?3.4:1.0,z);o.quaternion.identity()}});
+ if(S.vtx&&performance.now()-S.vtx.t0>1600&&window.__kdVtxBitti)window.__kdVtxBitti();
  drawLcd(t);
  curWarn.forEach(o=>{const k=.55+.45*Math.sin(t/160);o.material.opacity=k;o.children[0].material.opacity=.06+.12*k})}
 function drawLcd(t){const v=S.phase==='idle'?S.rpm:Math.round(S.cur/10)*10;const tm=mmss(S.phase==='idle'?S.sec:S.left);const blink=S.msg&&Math.floor(t/450)%2;const val=S.msg?(blink?'':S.msg):S.sel2==='c'&&S.phase==='idle'?Math.round(S.tset)+'°C':String(Math.min(99999,v));const key=[S.prog,val,tm,S.sel2,S.phase].join('|');if(key===lastLcd)return;lastLcd=key;
@@ -585,15 +587,18 @@ let KDG=null,KDL=null;
 /* görevde maskot susar; cihazın kendisinden gelen yalın geri bildirim (ipucu değil) panelde kısa süre görünür */
 const kn=t=>{if(KDL)KDL.not={t,z:Date.now()}};
 const kdKutle=t=>t.kutle||(t.kind==='ww'?6.8+t.ml*1.01:t.kind==='wf'?6.8+t.ml:t.kind==='epp'?1.0+t.ml*(t.yog||1):t.kind==='wm'?1.0+t.ml:6.5+t.ml*(t.yog||1));
-function kdKur(g){if(S.phase!=='idle')return;KDG=g;const b=g.baslangic;SETS.kd={n:g.id+' · '+g.ad,rotor:g.hedef.rotor,intro:'',tubes:()=>[],bal:[]};
+function kdKur(g){if(S.phase!=='idle')return;KDG=g;const b=Object.assign({},g.baslangic);
+ /* zincir: tüpler önceki adımdan bıraktığı hacimle gelir (kütle ve denge buna göre) */
+ if(g.zincir)b.tupler=b.tupler.map(t=>{const z=g.zincir.ornek[t.id];return z&&z.ml!=null?Object.assign({},t,{ml:z.ml}):t});SETS.kd={n:g.id+' · '+g.ad,rotor:g.hedef.rotor,intro:'',tubes:()=>[],bal:[]};
  S.slots.fill(null);reset('bos');S.mode='use';S.set='kd';S.task='kd';S.rotor=b.rotor;S.slots=Array(ROTORS[b.rotor].N).fill(null);S.temp=b.temp;S.tset=b.tset;S.cool=false;S.rpm=13000;S.sec=600;S.prog=2;
- S.tray=b.tupler.map(t=>({id:t.id,lab:t.lab,n:t.ad,kind:t.kind,tur:t.tur,m:kdKutle(t),info:fmt(t.ml,t.ml<1?1:0)+' mL',where:null,st:null,cap:t.cap!==false,leak:false,vent:t.gaz?false:true}));
+ S.tray=b.tupler.map(t=>({id:t.id,lab:t.lab,n:t.ad,kind:t.kind,tur:t.tur,m:kdKutle(t),info:fmt(t.ml,t.ml<1?1:0)+' mL',where:null,st:null,cap:t.cap!==false,leak:false,vent:t.gaz?false:true,kar:g.hedef.vorteks&&!BAL(t.kind)?false:undefined}));
+ S.vtx=null;if(g.hedef.vorteks)kdVtxKur();else if(K.vtx)K.vtx.visible=false;
  clearTubes();KDL={t0:Date.now(),kosu:[],sinir:0,uymaz:0};window.__kdOlay=kdOlay;render()}
 /* hedefe göre ayrım: hız ve süre makaledekinin %95'i ve üstü → tam; %60–70 → kısmi */
 function kdKalite(k){const T=KDG.hedef,r=k.rpm/T.rpm,m=k.gecen/60/T.dk;return r>=.95&&m>=.95?'ok':r>=.7&&m>=.6?'mid':'bad'}
 function kdOlay(tip){if(!KDL)return;
  if(tip==='start'){const v=imb();KDL.kosu.push({rotor:S.rotor,rn:R().n,rpm:S.rpm,sec:S.sec,tset:S.tset,t0:S.t0,imb:v.m,tol:R().tol,
-   tup:S.slots.filter(Boolean).map(t=>({id:t.id,kind:t.kind,n:t.n,info:t.info})),
+   tup:S.slots.filter(Boolean).map(t=>({id:t.id,kind:t.kind,n:t.n,info:t.info,kar:t.kar!==false})),
    risk:S.slots.filter(Boolean).map(t=>GAZLI(t)&&!t.vent?{id:t.id,neden:'gaz'}:t.cap===false?{id:t.id,neden:'kapak'}:null).filter(Boolean),bitti:false,hata:false,gecen:0});return}
  const k=KDL.kosu[KDL.kosu.length-1];if(!k)return;k.gecen=S.elapsed;k.hata=tip==='hata';k.bitti=!k.hata;k.tamam=k.bitti&&S.elapsed>=k.sec-1;
  if(k.bitti){const q=kdKalite(k);S.tray.forEach(t=>{if(t.where!=null)t.st=q})}}
@@ -601,15 +606,16 @@ function kdDegerlenir(){return !!KDL&&KDL.kosu.some(k=>k.tamam)}
 function kdDegerlendir(){if(!kdDegerlenir())return null;const g=KDG,T=g.hedef,ks=KDL.kosu,k=ks.filter(x=>x.tamam).pop();
  const numuneler=S.tray.filter(t=>!BAL(t.kind)).map(t=>t.id),risk=n=>ks.some(x=>x.risk.some(r=>r.neden===n));
  const OK={rotor:k.rotor===T.rotor,hiz:Math.abs(k.rpm-T.rpm)<=T.rpm*.05,sure:Math.abs(k.sec-T.dk*60)<=T.dk*60*.05,sicaklik:Math.abs(k.tset-T.c)<=1,
-  onsogutma:k.t0<=T.c+2,kapak:!risk('kapak'),gaz:!risk('gaz'),denge:!ks.some(x=>x.hata),numune:numuneler.every(id=>k.tup.some(t=>t.id===id))};
+  onsogutma:k.t0<=T.c+2,kapak:!risk('kapak'),gaz:!risk('gaz'),denge:!ks.some(x=>x.hata),numune:numuneler.every(id=>k.tup.some(t=>t.id===id)),
+  vorteks:k.tup.filter(t=>!BAL(t.kind)).every(t=>t.kar)};
  const AY={rotor:'Kullanılan: '+k.rn,hiz:'Ayarlanan: '+fmt(k.rpm)+' rpm',sure:'Ayarlanan: '+mmss(k.sec),sicaklik:'Ayarlanan: '+fmt(k.tset)+' °C',
   onsogutma:'Başlarken hazne '+fmt(k.t0,1)+' °C',denge:ks.filter(x=>x.hata).length?'Dengesizlikten duran çalıştırma: '+ks.filter(x=>x.hata).length:'',
-  kapak:'',gaz:'',numune:k.tup.filter(t=>numuneler.indexOf(t.id)>=0).length+' / '+numuneler.length+' numune'};
+  vorteks:k.tup.filter(t=>!BAL(t.kind)&&!t.kar).map(t=>t.id).join(', ')?'Vortekslenmeyen: '+k.tup.filter(t=>!BAL(t.kind)&&!t.kar).map(t=>t.n.split(' · ')[0]).join(', '):'',kapak:'',gaz:'',numune:k.tup.filter(t=>numuneler.indexOf(t.id)>=0).length+' / '+numuneler.length+' numune'};
  const satir=g.kontroller.map(c=>({id:c.id,kaynak:c.kaynak,tur:c.tur,ok:!!OK[c.id],metin:OK[c.id]?c.iyi:c.kotu,ayrinti:AY[c.id]||'',ders:c.ders}));
  if(KDL.sinir)satir.push({id:'sinir',kaynak:'ders',tur:'kritik',ok:false,metin:'Takılı rotorun hız sınırının üstünde başlatma denendi ('+KDL.sinir+' kez); cihaz izin vermedi. Rotor ya da tüpler zarar görebilirdi.',ayrinti:'',ders:'senepp'});
  const say=s=>({ok:satir.filter(x=>x.kaynak===s&&x.ok).length,top:satir.filter(x=>x.kaynak===s).length}),kritik=satir.some(x=>!x.ok&&x.tur==='kritik');
  const KISA={rotor:'yanlış rotor kullandın',hiz:'hızı makaledeki gibi ayarlamadın',sure:'süreyi makaledeki gibi ayarlamadın',sicaklik:'sıcaklığı makaledeki gibi ayarlamadın',onsogutma:'cihazı önceden soğutmadın',
-  kapak:'bir tüpün kapağı gevşek kaldı ve tüp sızdırdı',gaz:'tüplerin gaz basıncını boşaltmadın',denge:'rotoru dengesiz yükledin',numune:'numunelerin hepsini santrifüjlemedin',sinir:'rotorun hız sınırını aştın'};
+  kapak:'bir tüpün kapağı gevşek kaldı ve tüp sızdırdı',gaz:'tüplerin gaz basıncını boşaltmadın',denge:'rotoru dengesiz yükledin',numune:'numunelerin hepsini santrifüjlemedin',vorteks:'tüpleri santrifüjden önce vortekslemedin',sinir:'rotorun hız sınırını aştın'};
  const SONUC={onsogutma:'Gerçek bir çalışmada bu, analitlerin kararlılığını etkileyebilirdi.',kapak:'Gerçekte numune kaybolur, hazne kirlenir.',gaz:'Gerçekte numune kaybolur, çözücü buharı yayılır.',denge:'Gerçekte bu, rotora ve cihaza zarar verir.',rotor:'Sonuçlar makaledekiyle karşılaştırılamaz.',sinir:'Gerçekte rotor ya da tüpler zarar görebilir.'};
  const m=say('makale'),d=say('ders'),yan=satir.filter(x=>!x.ok);
  let oz=m.ok===m.top?'Makaledeki protokole tam uyum sağladın ('+m.ok+'/'+m.top+').':'Makaledeki koşulların '+(m.top-m.ok)+' tanesine uymadın ('+m.ok+'/'+m.top+').';
@@ -624,15 +630,32 @@ function kdDegerlendir(){if(!kdDegerlenir())return null;const g=KDG,T=g.hedef,ks
  return {gorev:g.id,makale:m,ders:d,kritik,satir,ozet:oz,svg,gorunum:gor,kosu:{rpm:k.rpm,sec:k.sec,rotor:k.rn,tset:k.tset,t0:k.t0},sure:Math.round((Date.now()-KDL.t0)/60000)}}
 /* görev sırasında seçili tüp için kapak işlemleri (her tüpte aynı düğmeler: ipucu vermez) */
 function kdTup(){const t=S.tray.find(x=>x.id===S.sel);return t?{id:t.id,n:t.n,info:t.info,vida:GAZLI(t)||BIG(t.kind),cap:t.cap!==false}:null}
+/* ---------- vorteks (TL-02: makalede "1 dakika vortekslenmiştir"; hedef.vorteks) ----------
+   Tüpe tıkla (seçilir, rafta yukarı kalkar) → vortekse tıkla → ~1,6 sn karışır, tüp rafa döner (t.kar = true). Kapağı açık tüp
+   vortekslenirse örnek sıçrar (t.vtxSiz; zincirde uyarı). Değerlendirme: koşulan tüplerin hepsi vortekslenmiş mi (vorteks). */
+function kdVtxKur(){if(K.vtx){K.vtx.visible=true;return}const g=new THREE.Group();g.position.set(37,0,8);R3.scene.add(g);
+ const wm=new THREE.MeshStandardMaterial({color:'#EEF1F3',roughness:.45}),dk=new THREE.MeshStandardMaterial({color:'#2A3138',roughness:.6}),rb=new THREE.MeshStandardMaterial({color:'#1C1F22',roughness:.9});
+ addF(new THREE.BoxGeometry(4.4,1.8,4.2),wm,0,.9,0,g);addF(new THREE.CylinderGeometry(1.5,1.9,.6,28),wm,0,2.1,-.15,g);addF(new THREE.CylinderGeometry(1.0,1.1,.5,28),rb,0,2.6,-.15,g);
+ addF(new THREE.CylinderGeometry(.42,.42,.35,18),dk,1.2,.95,2.15,g).rotation.x=Math.PI/2;addF(new THREE.BoxGeometry(1.0,.4,.15),dk,-1.0,.95,2.12,g);
+ hot(addF(new THREE.BoxGeometry(5,4,5),new THREE.MeshBasicMaterial({visible:false}),0,2,0,g,false),'vortex');K.vtx=g}
+function kdVtx(){if(S.mode!=='use'||!KDG||!KDG.hedef.vorteks)return;if(S.vtx)return;
+ const t=S.tray.find(x=>x.id===S.sel);if(!t){kn('Önce bir tüpe tıkla (tüp seçilir), sonra vortekse tıkla.');return}
+ if(t.where!=null){kn('Tüp rotorda: önce rotordan al.');return}
+ if(t.cap===false){t.vtxSiz=true;kn('Kapak açıkken vortekslendi: örnek sıçradı!')}
+ S.vtx={id:t.id,t0:performance.now()};render()}
+function kdVtxBitti(){const t=S.tray.find(x=>x.id===S.vtx.id);if(t)t.kar=true;S.vtx=null;S.sel=null;render()}
+window.__kdVtx=kdVtx;window.__kdVtxBitti=kdVtxBitti;
 /* zincir (tam protokol): örneklerin bu adımdan çıkış hâli (kendini_dene.js ZİNCİR). Değerlendirilen çalıştırmaya göre:
    ayrım (ok | mid | bad | yok), sızıntı (~1 mL kayıp), 4 °C'de tutulmadıysa uyarı. */
 function kdZincirCikti(){if(!KDL||!KDG||!KDG.zincir)return null;const T=KDG.hedef,ks=KDL.kosu,k=ks.filter(x=>x.tamam).pop(),orn={};
  Object.keys(KDG.zincir.ornek).forEach(n=>{const e=KDG.zincir.ornek[n],ol=[],ic=!!k&&k.tup.some(t=>t.id===n),ay=ic?kdKalite(k):'yok';
-  const siz=ks.some(x=>x.risk.some(r=>r.id===n)),ml=Math.max(0,(e.ml||10)-(siz?1:0));
-  if(siz)ol.push({d:'uyari',m:'Kapak gevşekti, tüp santrifüjde sızdı: ~1 mL örnek kaybı ('+fmt(ml,1)+' mL kaldı)'});
+  const t0=(KDG.baslangic.tupler.find(t=>t.id===n)||{}).ml||10,ml0=e.ml!=null?e.ml:t0,siz=ks.some(x=>x.risk.some(r=>r.id===n)),kay=+(ml0*.1).toFixed(2),ml=+Math.max(0,ml0-(siz?kay:0)).toFixed(2),d=ml0<2?2:1;
+  if(siz)ol.push({d:'uyari',m:'Kapak gevşekti, tüp santrifüjde sızdı: ~'+fmt(kay,d)+' mL örnek kaybı ('+fmt(ml,d)+' mL kaldı)'});
+  const tk=ic&&k.tup.find(t=>t.id===n);if(T.vorteks&&tk&&!tk.kar)ol.push({d:'uyari',m:'Vortekslenmeden santrifüjlendi: proteinler tam çökmedi, süpernatan bulanık'});
+  const tr=S.tray.find(t=>t.id===n);if(tr&&tr.vtxSiz)ol.push({d:'uyari',m:'Kapağı açıkken vortekslendi: örneğin bir kısmı sıçradı'});
   if(ay==='yok')ol.push({d:'uyari',m:'Santrifüjlenmedi: partiküller ayrılmadı, süpernatan bulanık'});
   else if(ay!=='ok')ol.push({d:'uyari',m:'Ayrım tam olmadı (hız ya da süre düşük): süpernatan bulanık'});
-  if(ic&&(k.tset>T.c+1||k.t0>T.c+2))ol.push({d:'uyari',m:'Örnek 4 °C’de tutulmadı (hazne '+fmt(Math.max(k.t0,k.tset),0)+' °C): kokain bozunmuş olabilir'});
+  if(ic&&(k.tset>T.c+1||k.t0>T.c+2))ol.push({d:'uyari',m:'Örnek 4 °C’de tutulmadı (hazne '+fmt(Math.max(k.t0,k.tset),0)+' °C): '+(T.sicakNot||'analit bozunmuş olabilir')});
   orn[n]={ml,ayrim:ay,bulanik:ay!=='ok',sizinti:siz,olay:ol}});
  return {ornek:orn}}
 window.KD_CIHAZ={kur:kdKur,degerlenir:kdDegerlenir,degerlendir:kdDegerlendir,tup:kdTup,zincirCikti:kdZincirCikti,kapakSik:id=>kapakSik(id),kapakGevset:id=>kapakGevset(id),

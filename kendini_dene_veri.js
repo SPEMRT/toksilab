@@ -38,7 +38,14 @@ window.KD_VERI={
    alt:'Makale: TL-2026-001 · Atık su temelli epidemiyoloji',
    ornekler:['CUM','CMT','PAZ'],ml:10,
    metin:'Makalede fosforlu kalemle işaretlenen adımları sırayla uygulayın: önce santrifüj, sonra süpernatana iç standart, en son katı faz ekstraksiyonu. Örnekleriniz (CUM, CMT, PAZ) her adımda bir önceki adımda bıraktığınız hâliyle gelir.',
-   adimlar:[{gorev:'TL-01',cihaz:'santrifuj',ad:'Santrifüj'},{gorev:'TL-01-P',cihaz:'pipet',ad:'İç standart'},{gorev:'TL-01-S',cihaz:'spe',ad:'SPE'}]}},
+   adimlar:[{gorev:'TL-01',cihaz:'santrifuj',ad:'Santrifüj'},{gorev:'TL-01-P',cihaz:'pipet',ad:'İç standart'},{gorev:'TL-01-S',cihaz:'spe',ad:'SPE'}]},
+  /* TL-02: tartımdan başlar; stok derişimi bütün sonuçları etkiler (terazi çıktısı her örneğe yazılır). ornekAd: ekranda gösterilen ad */
+  'TL-02':{id:'TL-02',makale:'TL-02',ad:'Plazmada sentetik kannabinoid',alt:'Makale: TL-2026-002 · Akut zehirlenme olgusu',
+   ornekler:['HASTA','QCL','QCH'],ornekAd:{QCL:'QC-L',QCH:'QC-H'},
+   metin:'Makalede fosforlu kalemle işaretlenen adımları sırayla uygulayın: önce referans standardı tartıp stok çözeltiyi hazırlayın, sonra plazma örneklerine soğuk asetonitril ekleyin, en son vortekslenen tüpleri santrifüjleyin. Örnekleriniz (HASTA, QC-L, QC-H) her adımda bir önceki adımda bıraktığınız hâliyle gelir.',
+   adimlar:[{gorev:'TL-02-T',cihaz:'terazi',ad:'Stok tartımı',is:'1,00 mg MDMB-4en-PINACA tart, balon jojeye aktar.'},
+    {gorev:'TL-02-P',cihaz:'pipet',ad:'Plazma + ACN',is:'Plazmayı mikrotüplere al, soğuk asetonitril ekle.'},
+    {gorev:'TL-02',cihaz:'santrifuj',ad:'Vorteks + santrifüj',is:'Karıştır ve proteinleri çöktür: süpernatantı ayır.'}]}},
 
  /* makaleler: santrifüj ve pipet görevlerinde ortak; yöntem parçasındaki hl, o cümlenin hangi cihaz görevinde fosforlu
     kalemle vurgulanacağını söyler ('santrifuj' | 'pipet' | 'terazi'; yoksa vurgusuz). Yöntem birden çok alt bölümden oluşabilir:
@@ -156,7 +163,7 @@ window.KD_VERI={
   baslangic:{rotor:'mic',temp:22,tset:20,
    tupler:[{id:'CUM',lab:'CUM',ad:'CUM · atık su',kind:'ww',ml:10},{id:'CMT',lab:'CMT',ad:'CMT · atık su',kind:'ww',ml:10},{id:'PAZ',lab:'PAZ',ad:'PAZ · atık su',kind:'ww',ml:10},
     {id:'D1',lab:'D',ad:'Denge · su',kind:'wf',ml:10},{id:'D2',lab:'D',ad:'Denge · su',kind:'wf',ml:6}]},
-  hedef:{rotor:'buc',rpm:3500,dk:10,c:4},
+  hedef:{rotor:'buc',rpm:3500,dk:10,c:4,sicakNot:'kokain bozunmuş olabilir'},
   kontroller:[
    {id:'rotor',kaynak:'makale',tur:'kritik',iyi:'Dönen (swing-out) rotor kullanıldı',kotu:'Makalede dönen (swing-out) rotor yazıyor; santrifüj başka bir rotorla yapıldı.',ders:'senepp'},
    {id:'hiz',kaynak:'makale',tur:'kucuk',iyi:'Hız makaledeki gibi: 3.500 rpm',kotu:'Ayarlanan hız makaledekiyle uyuşmuyor. Partiküller tam çökmemiş olabilir.',ders:'senkan'},
@@ -173,7 +180,7 @@ window.KD_VERI={
   baslangic:{rotor:'buc',temp:22,tset:20,
    tupler:[{id:'HASTA',lab:'H',ad:'HASTA · plazma + ACN',kind:'epp',ml:.8,yog:.86},{id:'QCL',lab:'L',ad:'QC-L · plazma + ACN',kind:'epp',ml:.8,yog:.86},{id:'QCH',lab:'Q',ad:'QC-H · plazma + ACN',kind:'epp',ml:.8,yog:.86,cap:false},
     {id:'D1',lab:'D',ad:'Denge mikrotüpü · su',kind:'wm',ml:.8},{id:'D2',lab:'D',ad:'Denge mikrotüpü · su',kind:'wm',ml:.5}]},
-  hedef:{rotor:'mic',rpm:13000,dk:10,c:4},
+  hedef:{rotor:'mic',rpm:13000,dk:10,c:4,vorteks:true,sicakNot:'analit bozunmuş olabilir'},
   kontroller:[
    {id:'rotor',kaynak:'makale',tur:'kritik',iyi:'1,5 mL mikrotüplere uygun rotor (mikrotüp rotoru) kullanıldı',kotu:'1,5 mL tüpler bu rotora uygun değil; makalede mikrotüp rotoru yazıyor.',ders:'senepp'},
    {id:'hiz',kaynak:'makale',tur:'kucuk',iyi:'Hız makaledeki gibi: 13.000 rpm',kotu:'Ayarlanan hız makaledekiyle uyuşmuyor. Proteinler tam çökmemiş olabilir.',ders:'senepp'},
@@ -182,6 +189,7 @@ window.KD_VERI={
    {id:'onsogutma',kaynak:'ders',tur:'kucuk',iyi:'Cihaz tüpler konmadan önce 4 °C’ye soğutuldu',kotu:'Cihaz soğumadan başlatıldı. Örnek sıcaklığı 4 °C’nin üzerine çıkmış olabilir.',ders:'sensic'},
    {id:'kapak',kaynak:'ders',tur:'kritik',iyi:'Bütün mikrotüp kapakları sıkıca kapalıydı',kotu:'Bir tüpün kapağı açık! Asetonitril buharlaştı ya da sızdı. Olgu örneği kaybedildi.',ders:'sensic'},
    {id:'denge',kaynak:'ders',tur:'kritik',iyi:'Rotor dengeliydi (120° yerleşim ya da aynı hacimde denge tüpü)',kotu:'Rotor dengesiz! Santrifüj durduruldu.',ders:'senepp'},
+   {id:'vorteks',kaynak:'makale',tur:'kucuk',iyi:'Tüpler santrifüjden önce vortekslendi',kotu:'Tüpler vortekslenmeden santrifüjlendi: plazma ile asetonitril karışmadan proteinler tam çökmez, süpernatan bulanık kalır.',ders:'vorlle'},
    {id:'numune',kaynak:'ders',tur:'kucuk',iyi:'Hasta ve iki kalite kontrol örneğinin hepsi santrifüjlendi',kotu:'Örneklerin hepsi santrifüjlenmedi: hasta örneği kalite kontrol örnekleriyle birlikte çalışılır.',ders:'senepp'}]},
 
  'TL-03':{id:'TL-03',cihaz:'santrifuj',zorluk:3,ad:'Sıvı-sıvı ekstraksiyon: faz ayırma',
@@ -213,7 +221,7 @@ window.KD_VERI={
    {id:'CMT',etiket:'CMT',tur:'tup15',liq:'atiksu',v:10000,rol:'hedef',numune:'CMT',cokelti:true},
    {id:'PAZ',etiket:'PAZ',tur:'tup15',liq:'atiksu',v:10000,rol:'hedef',numune:'PAZ',cokelti:true},
    {id:'IS',etiket:'IS mix 1 µg/mL · MeOH',kisa:'IS mix',tur:'sise',liq:'ismix',v:5000,rol:'reaktif'}]},
-  hedef:{tupler:['CUM','CMT','PAZ'],bilesen:[{id:'is',ad:'iç standart karışımı',kaynak:'IS',hacim:50,pip:'P200',teknik:'ters'}],sira:['is']},
+  hedef:{tupler:['CUM','CMT','PAZ'],bilesen:[{id:'is',ad:'iç standart karışımı',kaynak:'IS',hacim:50,pip:'P200',teknik:'ters',etki:'ters'}],sira:['is']},
   kontroller:[
    {id:'hacim:is',kaynak:'makale',tur:'kucuk',iyi:'Her tüpe 50 µL iç standart eklendi',kotu:'Hacim makaledekiyle uyuşmuyor (50 µL).',ders:'pipsu'},
    {id:'eksiksiz',kaynak:'makale',tur:'kritik',iyi:'Üç örneğin hepsine iç standart eklendi',kotu:'Bir veya daha fazla örneğe iç standart eklenmedi. Bu örnekler ölçülemez.',ders:'pipsu'},
@@ -234,7 +242,7 @@ window.KD_VERI={
    {id:'T-QCL',etiket:'QC-L',tur:'epp',liq:null,v:0,rol:'hedef',numune:'QCL'},
    {id:'T-QCH',etiket:'QC-H',tur:'epp',liq:null,v:0,rol:'hedef',numune:'QCH'},
    {id:'ACN',etiket:'ACN + IS (buzda)',kisa:'ACN + IS',tur:'sise',liq:'acn',v:8000,rol:'reaktif',buz:true}]},
-  hedef:{tupler:['T-HASTA','T-QCL','T-QCH'],bilesen:[{id:'plazma',ad:'plazma',kaynak:'es',hacim:200,pip:'P200',teknik:'serbest'},{id:'acn',ad:'asetonitril (ACN + IS)',kaynak:'ACN',hacim:600,pip:'P1000',teknik:'ters'}],sira:['plazma','acn']},
+  hedef:{tupler:['T-HASTA','T-QCL','T-QCH'],bilesen:[{id:'plazma',ad:'plazma',kaynak:'es',hacim:200,pip:'P200',teknik:'serbest',etki:'dogru'},{id:'acn',ad:'asetonitril (ACN + IS)',kaynak:'ACN',hacim:600,pip:'P1000',teknik:'ters',etki:'ters'}],sira:['plazma','acn']},
   kontroller:[
    {id:'hacim:plazma',kaynak:'makale',tur:'kucuk',iyi:'Her tüpe 200 µL plazma aktarıldı',kotu:'Plazma hacmi makaledekiyle uyuşmuyor (200 µL).',ders:'pipkan'},
    {id:'hacim:acn',kaynak:'makale',tur:'kucuk',iyi:'Her tüpe 600 µL asetonitril eklendi',kotu:'Asetonitril hacmi makaledekiyle uyuşmuyor (600 µL).',ders:'pipsu'},
@@ -419,7 +427,7 @@ window.KD_VERI={
  },
  /* ilgili derslerin adları (rapordaki kısayollar için) */
  /* başka sayfadaki dersler (rapordaki kısayol o sayfayı açar) */
- dersSayfa:{phtani:'ph_pilot.html',pholc:'ph_pilot.html',phuyg:'ph_pilot.html'},
- dersAd:{pholc:'pH şeridi: ölçüm adımları',phuyg:'pH şeridi: üç çözelti',spetani:'Cihazı tanıma (SPE)',spesart:'Kartuş takma ve şartlandırma',speyuk:'Numune yükleme',speelu:'Yıkama, kurutma ve elüsyon',terani:'Cihazı tanıma (terazi)',terkal:'Seviye ve iç kalibrasyon',ter10:'10,00 mg referans standart tartımı',piptani:'Cihazı tanıma (pipet)',pipsu:'İleri pipetaj: 150 µL su',pipkan:'Ters pipetaj: 200 µL kan',pipstok:'Küçük hacim: 5 µL ara stok (P10)',pipdcm:'Organik çözücü: 100 µL DCM, ön ıslatma',senkan:'Kan: plazma ayırma',senlle:'Sıvı-sıvı ekstraksiyon',senepp:'Eppendorf: protein çöktürme',sensic:'Sıcaklık, ön soğutma ve kapak kontrolü',sentani:'Cihazı tanıma'}
+ dersSayfa:{vorlle:'vorteks_pilot.html',phtani:'ph_pilot.html',pholc:'ph_pilot.html',phuyg:'ph_pilot.html'},
+ dersAd:{vorlle:'Vorteks: sıvı-sıvı ekstraksiyon',pholc:'pH şeridi: ölçüm adımları',phuyg:'pH şeridi: üç çözelti',spetani:'Cihazı tanıma (SPE)',spesart:'Kartuş takma ve şartlandırma',speyuk:'Numune yükleme',speelu:'Yıkama, kurutma ve elüsyon',terani:'Cihazı tanıma (terazi)',terkal:'Seviye ve iç kalibrasyon',ter10:'10,00 mg referans standart tartımı',piptani:'Cihazı tanıma (pipet)',pipsu:'İleri pipetaj: 150 µL su',pipkan:'Ters pipetaj: 200 µL kan',pipstok:'Küçük hacim: 5 µL ara stok (P10)',pipdcm:'Organik çözücü: 100 µL DCM, ön ıslatma',senkan:'Kan: plazma ayırma',senlle:'Sıvı-sıvı ekstraksiyon',senepp:'Eppendorf: protein çöktürme',sensic:'Sıcaklık, ön soğutma ve kapak kontrolü',sentani:'Cihazı tanıma'}
 };
 })();
