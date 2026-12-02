@@ -232,9 +232,40 @@ body.cders .hint { display: none; }
 #raporK h2 { color: #16242A; text-transform: none; letter-spacing: .01em; }
 body.cders .lane.gizli { display: none; }
 body.cders.sbk #side { width: auto !important; box-sizing: border-box; }
+/* Kendini Dene SPE ekranı (tasarım: design_handoff_spe_kendini_dene): adım çubuğu, sağ panel tam boy, açılır kontrol paneli */
+body.cders.kdSpe .app { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "top top" "adim adim" "stage right" "dock right"; }
+body.kdSpe .mlz, body.kdSpe .views, body.kdSpe #btnReset { display: none !important; }
+#kdAdim { grid-area: adim; display: flex; gap: 6px; padding: 10px 18px; background: #0f151b; border-bottom: 1px solid #222c35; }
+#kdAdim .ad { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; border: 1px solid #222c35; background: transparent; color: #e6ebef; }
+#kdAdim .ad i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #25303a; color: #94a1ad; font: 700 13px var(--font-mono); font-style: normal; }
+#kdAdim .ad span { display: flex; flex-direction: column; min-width: 0; }
+#kdAdim .ad b { font: 600 14px var(--font-body); color: #94a1ad; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#kdAdim .ad small { font: 400 12px var(--font-body); color: #8794a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#kdAdim .ad.bitti i { background: #3fbfa9; color: #0d1217; } #kdAdim .ad.bitti b { color: #c2ccd4; }
+#kdAdim .ad.simdi { border-color: #f5c84b; background: #1b2a33; } #kdAdim .ad.simdi i { background: #f5c84b; color: #0d1217; } #kdAdim .ad.simdi b { color: #fff; }
+body.kdSpe #side { background: #121920; display: flex; flex-direction: column; gap: 12px; padding-top: 16px; padding-bottom: 0; }
+body.kdSpe #kdPhB { min-height: 44px; border-radius: 8px; background: #7046e0; font-size: 15px; margin: 0; flex: none; }
+#kpBas { flex: none; width: 100%; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 0; background: #2b7fd9; color: #fff; font: 700 15px var(--font-body); cursor: pointer; }
+#kpBas:hover { background: #3a8ce3; } #kpBas small { font: 600 13px var(--font-mono); }
+#kpGovde { display: flex; flex-direction: column; gap: 14px; } #kpGovde[hidden] { display: none; }
+#kpGovde > section { margin: 0; padding: 0 0 12px; border-bottom: 1px solid #222c35; }
+body.kdSpe #kpGovde > section > h2 { font: 600 12px var(--font-mono); letter-spacing: .08em; color: #8794a0; margin: 0 0 8px; }
+body.kdSpe #sbEk { margin-top: auto; position: sticky; bottom: 0; background: #121920; padding: 10px 0 12px; border-top: 1px solid #222c35; }
+body.kdSpe #sbEk #kdMakB { display: none; }
+#kdMakS { position: absolute; top: 14px; right: 14px; z-index: 6; height: 36px; padding: 0 14px; border-radius: 8px; border: 0; background: #fff6d6; color: #2a2100; font: 600 14px var(--font-body); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+#kdMakK { position: absolute; top: 58px; right: 14px; z-index: 6; width: 340px; max-width: calc(100% - 28px); max-height: calc(100% - 80px); overflow: auto; padding: 16px; border-radius: 10px; background: #fffdf5; color: #2a2a2a; box-shadow: 0 8px 24px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 8px; }
+#kdMakK[hidden] { display: none; }
+#kdMakK > b { font: 600 12px var(--font-mono); letter-spacing: .06em; color: #7a6a2a; }
+#kdMakK ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; font: 400 13.5px/1.45 var(--font-body); }
+#kdMakK button { align-self: flex-start; border: 0; background: none; color: #0f5c70; font: 600 13px var(--font-body); padding: 0; cursor: pointer; border-bottom: 1px dashed #0f5c70; }
+body.kdSpe .lane .od.kdH { color: #94a1ad; grid-column: 1 / -1; white-space: normal; }
+@media (max-width: 980px) {
+  #kdAdim { overflow-x: auto; } #kdAdim .ad { min-width: 140px; }
+}
 @media (max-width: 980px) {
   body.cders .app, body.cders:not(.serbest) .app { grid-template-columns: 1fr; grid-template-areas: "top" "stage" "dock" "right"; margin-right: 0; }
   body.cders:not(.serbest):not(.dk) .app { padding-bottom: 46dvh; }
+  body.cders.kdSpe .app { grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: "top" "adim" "stage" "dock" "right"; }
   body.cders #dersK { width: auto !important; }
 }
 </style>
@@ -1068,6 +1099,8 @@ function cihazKutu() {
   return { l, r: rr, t, b };
 }
 function toast(msg, good) {
+  /* Kendini Dene (kullanıcı kararı): onay mesajları gösterilmez; bir işin neden olmadığını söyleyen engel mesajları kalır */
+  if (KDG && good) return;
   toastEl.textContent = msg; toastEl.hidden = false;
   const yer = sonTik && performance.now() - sonTik.t < 1500;
   toastEl.className = 'toast' + (good ? ' good' : '') + (yer ? ' yer' : '');
@@ -1891,7 +1924,7 @@ const STAGE_TXT = [
 ];
 
 function updateUI() {
-  if (KDG) { phCiz(); kdTezgahCiz(); }
+  if (KDG) { phCiz(); kdTezgahCiz(); kdArayuz(); }
   const pl = placed();
   el.P.innerHTML = S.p.toFixed(1) + '<small>psi</small>';
   el.F.innerHTML = S.flow.toFixed(1) + '<small>L/dk</small>';
@@ -1935,6 +1968,7 @@ function updateUI() {
     const pill = $('#lsS' + c.k); pill.textContent = lbl; pill.className = 'pill ' + cls;
     const od = $('#lsO' + c.k);
     od.textContent = !sz && c.overDryTotal > 1 ? `istenmeyen kuruma ${(c.overDryTotal / 60).toFixed(1)} dk` : '';
+    if (KDG) { const q = srcById['n' + (c.k + 1)]; od.textContent = `Örnek tüpü ${kdF1(q ? q.vol : 0)} mL · Kartuş ${kdF1(v)} / ${CART_CAP} mL`; od.classList.add('kdH'); }
     od.classList.toggle('hot', c.overDryTotal > 30);
     const act = $('#lsA' + c.k);
     act.hidden = !(c.where === 'rack' && used(c) && v < 0.02) && c.where !== 'stand';
@@ -2490,6 +2524,61 @@ function kdTezgahKur() {
   }
   ETR.visible = VTX.visible = true;
   ETR.tup.forEach((t, j) => { t.j = j; kdTupEtiket(t, (KDG.baslangic.ornekler[j] || {}).etiket || ''); });
+}
+/* ---------- Kendini Dene ekran yerleşimi (tasarım: design_handoff_spe_kendini_dene/README.md) ----------
+   Yalnız görevde: üst barın altında adım çubuğu (#kdAdim; görev verisindeki adimCubugu; öğrencinin o an hangi aşamada olduğunu
+   gösterir, doğru/yanlış söylemez, tıklanmaz), sağ panelde en üstte pH ölç, altında varsayılan kapalı "Kontrol paneli" (#kpBas;
+   önce Cihaz, sonra Kartuş: mevcut düğmeler aynen taşınır), en altta sabit Kendini Dene parçası (#sbEk: Bu adımı bitir, zincir
+   şeridi). "Makaleyi göster" sahnenin sağ üstünde (#kdMakS): makalenin SPE bölümü numaralı cümleler (#kdMakK) + makalenin tamamı.
+   Kaldırılanlar: 🧰 Tezgâh çipleri, kamera düğmeleri, "Numune tüpleri · 3 mL çek" bölümü, Yeni deneme; onay mesajları (toast). */
+let KDA = null;
+/* öğrencinin o anki aşaması (0–5): yaptıklarından çıkarılır, doğruluğu değerlendirmez; geri gitmez */
+function kdAsama() {
+  const C = carts.slice(0, S.nCart);
+  let n = 0;
+  const yuk = C.some(c => c.kdEk.some(e => e.liq === 'sample'));
+  if (C.some(c => c.kdEk.length && c.kdEk[0].liq !== 'sample')) n = 1;
+  if (yuk) n = 2;
+  if (C.some(c => { const i = c.kdEk.findIndex(e => e.liq === 'sample'); return i >= 0 && c.kdEk.slice(i + 1).some(e => e.liq !== 'sample' && e.raf === 'atik'); })) n = 3;
+  if (n >= 2 && (S.gm === 'max' || C.some(c => Object.values(c.kdKuru || {}).some(k => k && k.t > 60)))) n = Math.max(n, 4);
+  if (n >= 2 && (S.wasteT <= 0.5 || C.some(c => c.kdEk.some(e => e.raf === 'top')))) n = 5;
+  if (KDL) n = KDL.asama = Math.max(KDL.asama || 0, n);
+  return n;
+}
+function kdMakaleKutu() {
+  const V = window.KD_VERI, m = V && V.makaleler[KDG.makale]; if (!m) return '';
+  const t = m.tr, B = (t.on || []).concat([{ sub: t.sub, method: t.method }], t.son || []).filter(b => b.method.some(p => p.hl === 'spe'));
+  const cumle = B.flatMap(b => b.method.map(p => p.text).join('').split(/(?<=\.)\s+(?=[A-ZÇĞİÖŞÜ%0-9])/)).map(x => x.trim()).filter(Boolean);
+  return `<b>MAKALE · ${KDG.makale} · SPE PROTOKOLÜ</b><ol>${cumle.map(c => `<li>${c.replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch])}</li>`).join('')}</ol><button type="button" id="kdMakTam">Makalenin tamamı ›</button>`;
+}
+function kdArayuz() {
+  if (!KDG) return;
+  if (!KDA) {
+    const ek = $('#sbEk'); if (!ek || !ek.querySelector('#kdDegB')) return; /* cihaz_ders.js görev parçasını henüz eklemedi */
+    KDA = {}; document.body.classList.add('kdSpe');
+    const side = $('#side'), app = document.querySelector('.app');
+    /* adım çubuğu */
+    const nav = document.createElement('nav'); nav.id = 'kdAdim'; nav.setAttribute('aria-label', 'SPE adımları');
+    nav.innerHTML = (KDG.adimCubugu || []).map((a, i) => `<div class="ad" data-i="${i}"><i>${i + 1}</i><span><b>${a[0]}</b><small>${a[1]}</small></span></div>`).join('');
+    app.insertBefore(nav, app.children[1]);
+    /* sağ panel: pH ölç → Kontrol paneli (Cihaz, Kartuş) → görev parçası */
+    const num = $('#samples') && $('#samples').closest('section'); if (num) num.hidden = true;
+    const cih = $('#btnL').closest('section'), kar = $('#btnTake').closest('section');
+    const bas = document.createElement('button'); bas.type = 'button'; bas.id = 'kpBas'; bas.innerHTML = '<span>Kontrol paneli</span><small>Aç ▾</small>';
+    const gov = document.createElement('div'); gov.id = 'kpGovde'; gov.hidden = true; gov.append(cih, kar);
+    bas.onclick = () => { gov.hidden = !gov.hidden; bas.querySelector('small').textContent = gov.hidden ? 'Aç ▾' : 'Kapat ▴'; bas.setAttribute('aria-expanded', String(!gov.hidden)); };
+    bas.setAttribute('aria-expanded', 'false');
+    const ph = $('#kdPhB'); side.insertBefore(bas, ph ? ph.nextSibling : side.firstChild); side.insertBefore(gov, bas.nextSibling); side.appendChild(ek);
+    /* makale: sahnenin sağ üstü */
+    const mb = document.createElement('button'); mb.type = 'button'; mb.id = 'kdMakS'; mb.textContent = 'Makaleyi göster';
+    const mk = document.createElement('div'); mk.id = 'kdMakK'; mk.hidden = true; mk.innerHTML = kdMakaleKutu();
+    mb.onclick = () => { mk.hidden = !mk.hidden; mb.textContent = mk.hidden ? 'Makaleyi göster' : 'Makaleyi gizle'; };
+    const tam = mk.querySelector('#kdMakTam'); if (tam) tam.onclick = () => { const eski = ek.querySelector('#kdMakB'); if (eski) eski.click(); };
+    stage.append(mb, mk);
+    dispatchEvent(new Event('resize'));
+  }
+  const n = kdAsama();
+  if (KDA.n !== n) { KDA.n = n; document.querySelectorAll('#kdAdim .ad').forEach((d, i) => { d.className = 'ad' + (i < n ? ' bitti' : i === n ? ' simdi' : ''); d.querySelector('i').textContent = i < n ? '✓' : i + 1; }); }
 }
 /* ---------- yerleşim (kullanıcı isteği; yalnız Kendini Dene) ----------
    "✋ Yerleşim" açıkken tezgâhtaki malzemeler sürüklenip bırakılır; kamera dönmez, tıklamalar iş yapmaz. Nesneler tezgâh
