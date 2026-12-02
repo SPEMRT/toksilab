@@ -290,6 +290,8 @@ window.KD_VERI={
     > 3 kritik (analit kaçağı). Görevde çözeltiler de P5000 ile (3 mL) alınır; kartuşa boş yer kadar verilir (taşma yok) ve bir
     adımda makaledeki toplamdan fazlası verilemez (kullanıcı kararı; kosul/yikama/elu ml'si sınırdır). */
  'TL-01-S':{id:'TL-01-S',makale:'TL-01',cihaz:'spe',zorluk:2,ad:'HLB: atık suda yasa dışı maddeler',
+  /* SPE ekranının üstündeki adım çubuğu (yalnız ad + kısa etiket; nasıl yapılacağı yazmaz) */
+  adimCubugu:[['pH ayarı','pH 6–7'],['Şartlandırma','MeOH → Su'],['Yükleme','örneğin tamamı'],['Yıkama','Su → Su:MeOH 4:1'],['Kurutma','basınçlı gaz'],['Elüsyon','MeOH']],
   baslangic:{ornekler:[{etiket:'CUM',ml:10,ph:9,asitEtki:2},{etiket:'CMT',ml:10,ph:8,asitEtki:2},{etiket:'PAZ',ml:10,ph:9,asitEtki:2}],siseler:['meoh','water','mix','fa','amo','h3po4','naoh'],adj:15},
   hedef:{kartus:'hlb',asit:{liq:'h3po4',porsiyon:0.5,ph:[6,7]},kosul:[{liq:'meoh',ml:9,por:3},{liq:'water',ml:9,por:3}],yukle:{ml:10},yikama:[{liq:'water',ml:9,por:3},{liq:'mix',ml:1.5}],
    yasakYikama:['meoh','amo'],kurutma:{psi:[15,30],dk:[8,15]},elu:{liq:'meoh',ml:3},
@@ -319,6 +321,7 @@ window.KD_VERI={
     Asit → pH: 0 mL 5, ~0,5 mL 3, ≥ 1 mL 2. Elüsyon 2 × 1,5 mL (porsiyon: bir seferde en fazla 1,5 mL verilir); 3 gün önce
     hazırlanmış amonyaklı metanol (amo3) tuzak. */
  'TL-04-S':{id:'TL-04-S',makale:'TL-04',cihaz:'spe',zorluk:3,ad:'MCX: idrarda opioidler',
+  adimCubugu:[['Asitlendirme','%4 H₃PO₄ · pH ≈ 2'],['Şartlandırma','MeOH → Su'],['Yükleme','örneğin tamamı'],['Yıkama','Formik asit → MeOH'],['Kurutma','basınçlı gaz'],['Elüsyon','MeOH/NH₃ 2 × 1,5 mL']],
   baslangic:{ornekler:[{etiket:'VAKA',ml:2,ph:5},{etiket:'BLANK',ml:2,ph:5},{etiket:'QC',ml:2,ph:5}],siseler:['meoh','water','fa','amo','amo3','mix','h3po4'],adj:15},
   hedef:{kartus:'mcx',asit:{liq:'h3po4',ml:1},kosul:[{liq:'meoh',ml:3},{liq:'water',ml:3}],yukle:{ml:3},yikama:[{liq:'fa',ml:3},{liq:'meoh',ml:3}],
    yasakYikama:['amo'],kurutma:{psi:[15,30],dk:[8,15]},elu:{liq:'amo',ml:3,por:2,porsiyon:1.5},

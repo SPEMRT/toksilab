@@ -138,6 +138,15 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   z −1,3: cihazın arkasına gidilmez), engeller `LAY_ENGEL` (cihaz, önündeki raf çıkış yolu, rafların park yerleri); çakışırsa en yakın
   boş yere oturur. MLZ çerçeve/yazıları nesneyle kayar; pipet parçaları ayrılınca ortak "Pipet ve uçlar" çerçevesi gizlenir.
   Kayıt: localStorage `toksilab_spe_yerlesim_v1` {kimlik: [x, z]}; puanı etkilemez. Test: `node tests/yerlesim.js`.
+  **Görev ekranı yerleşimi** (kullanıcının tasarım teslimi `design_handoff_spe_kendini_dene`; yalnız Kendini Dene, `kdArayuz`, gövde
+  sınıfı `kdSpe`): üst barın altında adım çubuğu `#kdAdim` (görev verisinde `adimCubugu`: TL-01-S pH ayarı · Şartlandırma · Yükleme ·
+  Yıkama · Kurutma · Elüsyon; TL-04-S ilk adım Asitlendirme; `kdAsama` öğrencinin yaptıklarından o anki aşamayı çıkarır, geri gitmez,
+  doğru/yanlış söylemez, tıklanmaz); sağ panel tam boy 340 px: en üstte 🧪 pH ölç, altında varsayılan kapalı "Kontrol paneli"
+  (`#kpBas`/`#kpGovde`: önce Cihaz, sonra Kartuş bölümü; mevcut düğmeler aynen taşındı), en altta sabit görev parçası (`#sbEk`: Bu
+  adımı bitir, zincir şeridi); "Makaleyi göster" sahnenin sağ üstünde (`#kdMakS`, kutu `#kdMakK`: makalenin `hl:'spe'` bölümü
+  numaralı cümleler + "Makalenin tamamı ›" eski makale paneli). Kaldırılanlar: 🧰 Tezgâh çipleri, kamera düğmeleri, "Numune
+  tüpleri · 3 mL çek" bölümü, Yeni deneme; onay mesajları (`toast(msg, true)` görevde gösterilmez, engel mesajları kalır). Alt
+  kartlarda ayrıca "Örnek tüpü x mL · Kartuş y / 3 mL"; akış ve kuruma bilgisi duruyor (üst göstergeler gizli).
   Tüpler kartuştan bağımsız görünür (etiketli). Tüp yoksa toplama rafındaki akış rafa gider (`e.kayip`), başka örneğin tüpüyse
   `e.yanlisTup`; ikisi de "toplama" kritik hatası. Kartuş şeritlerinde kurutma süresi ve ortalama basınç ("kuruyor 04:30 · 19,8 psi"). Kullanıcı kararları: makale protokolü aynen (ders protokolü farklı:
   1×3 mL, 15 dk; görev makaleye göre), 3 örnek / 3 kartuş. Görevde: HLB ve MCX kutuları (`CB2`, `takeCart(tip)`), kartuş etiketi
