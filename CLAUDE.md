@@ -239,9 +239,19 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   (`ruh`/`canli` canlı günceller), panelde yalnız ilerleme (`yukDurum`: K1 ← N1 x / 10 mL). Test için sayfa işlevleri
   `window.__speTest` (aspirate, dispense, togglePull, pipetAl, ucTak, ucAt, setReg). `tests/dersler.js` speyuk bu
   makinede koç adımında takılıyor (değişiklikten önce de; 3B yavaşlığı).
-- SPE dispenser ayarlanabilir (1 · 2 · 3 mL, `S.dispVol`, üstteki `#dvol` kutusu, izin anahtarı `dvol`). Dispenser
-  ayarlı hacmi verir; kartuşta yer yoksa taşar ("kartuş taştı" kaydı, raporda −5). Şartlandırma, yıkama ve elüsyonda
-  da kartuş boşalmadan (≥ 1 mL yer) eklenebilir; koç dispenseri yere göre ayarlatır (halka `#dv1..3`).
+- **SPE'de dispenser kaldırıldı** (kullanıcı isteği; derslerde de Kendini Dene'deki gibi): çözeltiler (MeOH, su, su:MeOH 4:1,
+  elüsyon MeOH) P5000 ile alınır: pipet al → uç tak → şişeye tıkla (3 mL çeker) → kartuşa tıkla (sığan kadarı verilir) → artan
+  şişesine. Dispenser başlıkları gizli (`dg.visible = false`), `aspirate`'teki dispenser yolu kalktı; şişe etiketi "… şişesi: pipetle
+  3 mL çekmek için tıkla". Derste uç kuralı: aynı çözeltide aynı uç, başka çözeltiye geçerken yeni uç (`h.uc.kaynak`; derste
+  `uyar` ile engellenir, serbestte kayıt). Her SPE dersinde pipet tezgâhta (`mlzKur` listeleri). Koç (`speKoc`) çözeltide
+  pipet → uç → şişe → kartuş → uç atığa/pipet standa yönlendirir. `spetani` "Çözelti şişeleri" ve pipet anlatımı; `spesart` MeOH
+  adımları (pipet al, uç tak, MeOH çek, K1, yeniden çek K2, elleri boşalt). Eski `S.dispVol`/`#dvol` kodu duruyor ama kullanılmıyor.
+- SPE pipet görünüşü (kullanıcı isteği; ders ve görev): elde pipet 1,6 kat büyük; uç açık mavi tonlu, kenar çizgili, daha büyük
+  (`tipGeoP`); uç yokken gri metal burun (`pipBurun`); uçtaki sıvı her sıvıda ayrı canlı renk (`UC_RENK`: MeOH mor, su mavi, 4:1
+  turkuaz, elüsyon pembe-mor, numune kahve, asit sarı, formik turuncu, NH₃ pembe, NaOH yeşil) ve hacimle ucu doldurur; derste
+  pipetin yanında ekran boyutunda yazı "3,0 mL MeOH" (`pipEtk`; Kendini Dene'de yok).
+  Test notu: `tests/dersler.js` `speelu` 2. adımda (koç, su yıkaması) takılıyor; değişiklikten önceki `main` de aynı (karşılaştırıldı).
+  Koçun pipetle yıkamayı doğru yönlendirdiği elle (speKoc adımları izlenerek) doğrulandı.
 - SPE yanlış numune: derste `uyar()` ile engellenir (yanlış kartuşa ekleme, pipetteki numuneyi başka tüpe boşaltma,
   kullanılmış uçla başka tüpe girme); Toksi kırmızı "⛔ Dur!" der (`log` kaydında `ciddi`). Serbest kullanımda izin
   verilir, kaydedilir ve puandan düşülür (numuneler karıştı −30, numune tüpü kontamine −30).

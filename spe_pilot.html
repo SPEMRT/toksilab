@@ -347,7 +347,7 @@ html.dersOn body::after{content:"";position:fixed;z-index:19;top:0;right:0;botto
       <h2 id="numBas">Numune tüpleri (N1–N5) · 3 mL çek</h2>
       <div class="stack">
         <div class="samples" id="samples"></div>
-        <p class="note" id="numNot">Çözücüler için şişelerin dispenserine tıkla. Numune için önce pipet standından pipeti al, uç kutusundan yeni uç tak. Dökülen sıvıya tıklayıp kurula.</p>
+        <p class="note" id="numNot">Çözeltiler ve numuneler pipet standındaki P5000 ile (3 mL) alınır: pipeti al, uç kutusundan yeni uç tak, şişeye ya da tüpe tıkla, sonra kartuşa. Dökülen sıvıya tıklayıp kurula.</p>
       </div>
     </section>
     <section>
@@ -846,7 +846,7 @@ const erlenGeo = new THREE.LatheGeometry(erlenProfile, 40);
 const ERLEN_FILL = 0.48, rAt = y => 0.41 - (y - 0.1) / 0.85 * 0.27;
 const erlenLiqGeo = new THREE.LatheGeometry([[0.001, 0.02], [0.385, 0.02], [0.395, 0.1], [rAt(ERLEN_FILL) - 0.01, ERLEN_FILL], [0.001, ERLEN_FILL]].map(([r, y]) => new THREE.Vector2(r, y)), 40);
 SRC.filter(s => !s.j && s.j !== 0).forEach(s => {
-  const a = 'src:' + s.id, l = `${s.title} şişesi ve dispenseri: tıkla, dispenseri seç (1–3 mL ayarlanır)`;
+  const a = 'src:' + s.id, l = `${s.title} şişesi: pipetle 3 mL çekmek için tıkla`;
   const g = new THREE.Group(); g.position.set(s.x, 0, -0.8);
   const e = mesh(erlenGeo, M.glass, 0, 0, 0, l, a); e.renderOrder = 6; e.castShadow = false; g.add(e);
   const lm = mesh(erlenLiqGeo, new THREE.MeshStandardMaterial({ color: LIQ[s.liq].color, roughness: 0.1, transparent: true, opacity: 0.75 }), 0, 0, 0, l, a);
@@ -861,7 +861,7 @@ SRC.filter(s => !s.j && s.j !== 0).forEach(s => {
   dg.add(mesh(cyl(0.1, 0.1, 0.06, 20), dmb, 0, 0.44, 0, dl, a));
   dg.add(mesh(box(0.035, 0.035, 0.3), dm, 0, 0.33, 0.17, dl, a));
   dg.add(mesh(cyl(0.012, 0.018, 0.09, 10), dm, 0, 0.29, 0.31, dl, a));
-  s.disp = dg;
+  s.disp = dg; dg.visible = false; /* dispenser kaldırıldı (kullanıcı isteği): çözeltiler de pipetle alınır */
   s.sprite = sp; bench.add(g);
 });
 // sample tube rack
@@ -918,17 +918,30 @@ function p5Model(label, action) {
   g.add(mesh(cyl(0.022, 0.03, 0.12, 12), gri, 0, 0.2, 0, label, action));
   return g;
 }
-const tipGeoP = cyl(0.03, 0.008, 0.32, 14);
-const P5 = { tipMat: new THREE.MeshStandardMaterial({ color: 0xf2f5f7, roughness: 0.2, transparent: true, opacity: 0.6, depthWrite: false }) };
+/* kullanıcı isteği: uç ve uçtaki sıvı belirgin olsun. Uç daha büyük, açık mavi tonlu, kenarları koyu çizgili; uç yokken pipetin
+   metal burnu görünür. Uçtaki sıvı her çözeltide ayrı, canlı renkte (UC_RENK) ve çekilen miktar kadar ucu doldurur. */
+const tipGeoP = cyl(0.042, 0.011, 0.42, 18);
+const P5 = { tipMat: new THREE.MeshStandardMaterial({ color: 0xbfe3ff, roughness: 0.25, transparent: true, opacity: 0.55, depthWrite: false }) };
+const UC_RENK = { meoh: 0x8e44ff, water: 0x1f7bff, mix: 0x0fb5a5, elu: 0xc026d3, sample: 0x8a5a2b, h3po4: 0xf2b705, fa: 0xf97316, amo: 0xec4899, naoh: 0x16a34a };
 const handObj = new THREE.Group(); handObj.visible = false; scene.add(handObj);
 const heldCart = cartMesh(); handObj.add(heldCart.g); heldCart.g.position.y = 0;
 const tissue = mesh(new THREE.IcosahedronGeometry(0.09, 1), M.white, 0, 0.05, 0); tissue.scale.set(1.5, 0.55, 1.2); handObj.add(tissue);
-const pip = new THREE.Group(); handObj.add(pip);
+const pip = new THREE.Group(); handObj.add(pip); pip.scale.setScalar(1.6); /* elde daha büyük: uç ve uçtaki sıvı seçilsin (kullanıcı isteği) */
 const pipBody = p5Model(); pipBody.position.y = 0.16; pip.add(pipBody);
-const pipTip = new THREE.Mesh(tipGeoP, P5.tipMat); pipTip.position.y = 0.14; pipTip.renderOrder = 6; pip.add(pipTip);
+const pipTip = new THREE.Mesh(tipGeoP, P5.tipMat); pipTip.position.y = 0.09; pipTip.renderOrder = 6; pip.add(pipTip);
+pipTip.add(new THREE.LineSegments(new THREE.EdgesGeometry(tipGeoP, 30), new THREE.LineBasicMaterial({ color: 0x1d4f8c })));
+{ const sil = new THREE.Mesh(cyl(0.043, 0.012, 0.42, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0x1d4f8c, wireframe: true, transparent: true, opacity: 0.25 })); pipTip.add(sil); }
+/* uç yokken görünen metal burun */
+const pipBurun = new THREE.Mesh(cyl(0.024, 0.016, 0.07, 14), new THREE.MeshStandardMaterial({ color: 0x4b5560, metalness: 0.6, roughness: 0.35 })); pipBurun.position.y = 0.31; pip.add(pipBurun);
 /* uçtaki sıvı belirgin olsun (kullanıcı isteği): ucu dolduracak genişlikte, sıvının renginden koyu ve doygun tonda, saydam ucun önünde çizilir */
 const pipLiqMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.15, transparent: true, opacity: 0.97, emissive: 0x000000 });
-const pipLiq = mesh(cyl(0.027, 0.0075, 1, 14).translate(0, 0.5, 0), pipLiqMat, 0, -0.02, 0); pipLiq.renderOrder = 7; pip.add(pipLiq);
+const pipLiq = mesh(cyl(0.036, 0.0095, 1, 16).translate(0, 0.5, 0), pipLiqMat, 0, -0.12, 0); pipLiq.renderOrder = 7; pip.add(pipLiq);
+/* derste pipetin yanında küçük yazı: "3,0 mL MeOH" (Kendini Dene'de yok: öğrenci kendisi takip eder) */
+const pipEtk = (() => { const c = document.createElement('canvas'); c.width = 320; c.height = 80; const tx = new THREE.CanvasTexture(c);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false, sizeAttenuation: false })); sp.scale.set(0.14, 0.035, 1); sp.center.set(-0.08, 0.5); sp.position.set(0.06, 0.25, 0); sp.renderOrder = 20; sp.visible = false;
+  sp.userData.yaz = t => { if (sp.userData.t === t) return; sp.userData.t = t; const g = c.getContext('2d'); g.clearRect(0, 0, 320, 80); rrect(g, 4, 4, 312, 72, 16); g.fillStyle = 'rgba(255,255,255,.95)'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#1d4f8c'; g.stroke();
+    g.fillStyle = '#12232f'; g.font = 'bold 34px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 160, 42); tx.needsUpdate = true; };
+  return sp; })(); pip.add(pipEtk);
 handObj.children.forEach(o => o.traverse(m => { if (m.isMesh) m.castShadow = false; }));
 const handTarget = V3(0, 3, 2), handPos = V3(0, 3, 2);
 
@@ -1222,7 +1235,7 @@ function returnToRack(c) {
   placeCart(holeFree(c.lastHole) ? c.lastHole : nextHole());
   S.hand = once;
 }
-/* çözücüler şişe başı dispenserle (seçilir, her kartuş tıklamasında 3 mL), numuneler otomatik pipetle ve her numuneye yeni uçla alınır */
+/* çözeltiler ve numuneler otomatik pipetle (P5000, 3 mL) alınır; her numuneye ve her çözeltiye yeni uç (aynı çözeltide aynı uç olur) */
 function aspirate(id) {
   const s = srcById[id], h = S.hand;
   /* görevde elde pH şeridi varken örnek tüpüne tıklamak şeridi o tüpe daldırır: pipet yokken her zaman, elde boş pipet varken
@@ -1233,15 +1246,8 @@ function aspirate(id) {
   if (KDG && h && h.type === 'ntup') return h.id === s.id ? kdNtupBirak() : toast(`Elinde ${srcById[h.id].title} tüpü var: vortekse götür ya da yerine koy (kendi yerine tıkla).`);
   if (KDG && h && h.type === 'etup') return toast('Elinde temiz elüsyon tüpü var: toplama rafına koy ya da tüp rafına geri bırak.');
   if (KDG && !h && s.liq === 'sample') return kdNtupAl(s);
-  if (s.liq !== 'sample' && !KDG) {
-    if (h && h.type === 'pip') return toast('Çözücüler şişe başı dispenserle verilir. Önce pipetin ucunu at ve pipeti standına koy.');
-    if (!mlzVar(s.id)) return toast(`${s.title} tezgâhta değil: üstteki 🧰 Tezgâh düğmelerinden getir.`);
-    if (h && h.type === 'disp' && h.src === s) { S.hand = null; return toast(`${s.title} dispenseri bırakıldı.`); }
-    if (s.vol < 0.01) return toast(`${s.title} boş.`);
-    S.hand = { type: 'disp', src: s };
-    return toast(`${s.title} dispenseri seçildi: kartuşa tıklayınca ${S.dispVol} mL verir (hacmi üstteki kutudan 1–3 mL ayarla).`, true);
-  }
-  if (!h || h.type !== 'pip') return toast(KDG ? 'Önce pipet standındaki P5000’i al (3 mL çeker).' : 'Numune otomatik pipetle alınır: önce pipet standındaki P5000’i al.');
+  /* kullanıcı isteği: derslerde de çözeltiler dispenser yerine pipetle (P5000, 3 mL) alınır; dispenser yolu kaldırıldı */
+  if (!h || h.type !== 'pip') return toast('Önce pipet standındaki P5000’i al (3 mL çeker).');
   if (!h.uc) return toast('Pipette uç yok: önce uç kutusundan yeni uç tak.');
   if (h.vol > 0.005) {
     if (h.src === s) { s.vol += h.vol; h.vol = 0; return toast(`Pipetteki ${s.title} ${s.liq === 'sample' ? 'tüpüne' : 'şişesine'} geri bırakıldı.`); }
@@ -1256,14 +1262,20 @@ function aspirate(id) {
   if (s.liq === 'sample' && !mlzVar('num')) return toast('Numune tüpleri tezgâhta değil: üstteki 🧰 Tezgâh düğmelerinden getir.');
   if (s.liq !== 'sample' && !mlzVar(s.id)) return toast(`${s.title} tezgâhta değil.`);
   if (KDG) kdUc(h.uc, s);
+  /* derste: başka çözeltiye geçerken yeni uç (aynı çözeltide aynı uç olur); numuneler arası kural aşağıda */
+  else if (s.liq !== 'sample' && h.uc.kaynak && h.uc.kaynak !== s.id) {
+    const once = srcById[h.uc.kaynak];
+    if (S.ders) return uyar(`⛔ Dur! Bu uçla ${once ? once.title : 'başka bir sıvı'} çekildi. Başka çözeltiye geçerken ucu uç atık kutusuna at, yeni uç tak: şişe kirlenmesin.`);
+    log(`${s.title} şişesine başka bir sıvının ucuyla girildi.`);
+  }
   else if (h.uc.j != null && h.uc.j !== s.j) {
     if (S.ders) return uyar(`⛔ Dur! Bu uç N${h.uc.j + 1} numunesine girdi: N${s.j + 1} tüpüne girersen çapraz kontaminasyon olur. Bu ciddi bir hata, izin veremem. Ucu uç atık kutusuna at, yeni uç tak.`);
     log(`K${s.j + 1}: N${h.uc.j + 1} numunesinin ucuyla N${s.j + 1} tüpüne girildi (çapraz kontaminasyon).`);
   }
   if (s.vol < 0.01) return toast(`${s.title} boş.`);
   const v = Math.min(3, s.vol); s.vol -= v;
-  h.src = s; h.vol = v; h.uc.j = s.j;
-  pipLiqMat.color.setHex(LIQ[s.liq].color);
+  h.src = s; h.vol = v; h.uc.j = s.j; h.uc.kaynak = s.id;
+  pipLiqMat.color.setHex(UC_RENK[s.liq] ?? LIQ[s.liq].color);
 }
 function pipetAl() {
   const h = S.hand;
@@ -1292,8 +1304,8 @@ function dispense(k) {
   const c = carts[k];
   if (c.where !== 'rack') return toast(`K${k + 1} rafta değil.`);
   const hh = S.hand, dsp = hh && hh.type === 'disp';
-  if (!hh || (hh.type !== 'pip' && !dsp)) return toast('Önce bir şişenin dispenserini seç ya da pipetle numune çek.');
-  if (!dsp && hh.vol < 0.005) return toast('Pipet boş: önce numune tüpünden çek.');
+  if (!hh || (hh.type !== 'pip' && !dsp)) return toast('Önce pipeti al, uç tak ve bir şişeden ya da numune tüpünden çek.');
+  if (!dsp && hh.vol < 0.005) return toast('Pipet boş: önce bir şişeden ya da numune tüpünden çek.');
   if (dsp && hh.src.vol < 0.01) return toast(`${hh.src.title} bitti.`);
   if (!canTouch()) return toast('Kartuşlara çözelti eklemek için kafayı kaldır.');
   if (!rafOnde()) return toast(ONE);
@@ -1888,12 +1900,13 @@ function frame(now) {
   heldCart.g.visible = !!S.hand && S.hand.type === 'cart';
   pip.visible = !!S.hand && S.hand.type === 'pip';
   pipStandModel.visible = !pip.visible;
-  if (pip.visible) pipTip.visible = !!S.hand.uc;
+  if (pip.visible) { pipTip.visible = !!S.hand.uc; pipBurun.visible = !S.hand.uc; }
   tissue.visible = !!S.hand && S.hand.type === 'tissue';
   if (S.hand) {
     if (!handObj.visible) handPos.copy(handTarget);
     handPos.lerp(handTarget, Math.min(1, dt * 14)); handObj.position.copy(handPos);
-    if (pip.visible) { pipLiq.visible = S.hand.vol > 0.01; pipLiq.scale.y = Math.max(0.001, S.hand.vol / 3 * 0.28); if (pipLiq.visible && S.hand.src) { pipLiqMat.color.setHex(LIQ[S.hand.src.liq].color).offsetHSL(0, 0.35, -0.24); pipLiqMat.emissive.copy(pipLiqMat.color).multiplyScalar(0.25); } }
+    if (pip.visible) { pipLiq.visible = S.hand.vol > 0.01 && !!S.hand.uc; pipLiq.scale.y = Math.max(0.001, S.hand.vol / 3 * 0.38); if (pipLiq.visible && S.hand.src) { pipLiqMat.color.setHex(UC_RENK[S.hand.src.liq] ?? LIQ[S.hand.src.liq].color); pipLiqMat.emissive.copy(pipLiqMat.color).multiplyScalar(0.35); }
+      pipEtk.visible = !KDG && pipLiq.visible; if (pipEtk.visible) pipEtk.userData.yaz(`${S.hand.vol.toFixed(1).replace('.', ',')} mL ${S.hand.src.title}`); }
   }
   handObj.visible = !!S.hand;
 
@@ -2014,7 +2027,7 @@ function updateUI() {
   const hk = S.hand && S.hand.type === 'cart';
   $('#btnHPlace').hidden = !hk;
   $('#btnDrop').textContent = hk ? (used(carts[S.hand.k]) ? 'Standa koy' : 'Kutuya bırak') : S.hand && S.hand.type === 'pip' ? 'Standa koy' : 'Bırak';
-  if (S.hand) el.handTxt.textContent = S.hand.type === 'ntup' ? (S.kdVtx ? `${srcById[S.hand.id].title} vortekslendi…` : `Elinde: ${srcById[S.hand.id].title} örnek tüpü. Vortekse tıkla ya da`) : S.hand.type === 'etup' ? `Elinde: ${KDG.baslangic.ornekler[S.hand.j].etiket} temiz elüsyon tüpü. Toplama rafında bir deliğe ya da raftaki kartuşa tıkla ya da` : S.hand.type === 'cart' ? `Elinde: K${S.hand.k + 1} kartuşu. Rafın ön sırasındaki yeşil halkalardan birine tıkla ya da` : S.hand.type === 'tissue' ? 'Elinde peçete. Dökülen sıvıya tıkla' : S.hand.type === 'disp' ? `Dispenser: ${S.hand.src.title} (3 mL). Kartuşa tıkla; bırakmak için şişeye yeniden tıkla` : !S.hand.uc ? 'Otomatik pipet (P5000), uç yok. Uç kutusundan yeni uç tak' : S.hand.vol > 0.005 ? `Otomatik pipet: ${S.hand.vol.toFixed(1)} mL ${S.hand.src.title}. Kendi kartuşuna tıkla` : S.hand.uc.j == null ? 'Otomatik pipet, yeni uç takılı. Numune tüpüne tıkla' : `Otomatik pipet, N${S.hand.uc.j + 1} ucu takılı. Aynı numuneden çek ya da ucu at`;
+  if (S.hand) el.handTxt.textContent = S.hand.type === 'ntup' ? (S.kdVtx ? `${srcById[S.hand.id].title} vortekslendi…` : `Elinde: ${srcById[S.hand.id].title} örnek tüpü. Vortekse tıkla ya da`) : S.hand.type === 'etup' ? `Elinde: ${KDG.baslangic.ornekler[S.hand.j].etiket} temiz elüsyon tüpü. Toplama rafında bir deliğe ya da raftaki kartuşa tıkla ya da` : S.hand.type === 'cart' ? `Elinde: K${S.hand.k + 1} kartuşu. Rafın ön sırasındaki yeşil halkalardan birine tıkla ya da` : S.hand.type === 'tissue' ? 'Elinde peçete. Dökülen sıvıya tıkla' : S.hand.type === 'disp' ? `Dispenser: ${S.hand.src.title} (3 mL). Kartuşa tıkla; bırakmak için şişeye yeniden tıkla` : !S.hand.uc ? 'Otomatik pipet (P5000), uç yok. Uç kutusundan yeni uç tak' : S.hand.vol > 0.005 ? `Otomatik pipet: ${S.hand.vol.toFixed(1).replace('.', ',')} mL ${S.hand.src.title}. ${S.hand.src.liq === 'sample' ? 'Kendi kartuşuna' : 'Bir kartuşa'} tıkla` : !S.hand.uc.kaynak ? 'Otomatik pipet, yeni uç takılı. Bir şişeye ya da numune tüpüne tıkla' : S.hand.uc.j != null ? `Otomatik pipet, N${S.hand.uc.j + 1} ucu takılı. Aynı numuneden çek ya da ucu at` : `Otomatik pipet, ${(srcById[S.hand.uc.kaynak] || {}).title} ucu takılı. Aynı şişeden çek ya da ucu at`;
   el.bRack.textContent = S.wasteT > 0.5 ? 'Toplama rafına geç' : 'Atık rafına geç';
   el.bRack.disabled = S.busy;
   const bp = $('#btnPull'); bp.textContent = S.pulled ? 'Rafı kafanın altına it' : 'Rafı öne çek'; bp.disabled = S.busy;
@@ -2068,7 +2081,7 @@ function dersReset(g) {
   if (S.busy) { tweens.length = 0; S.busy = false; }
   reset();
   S.ders = !!g && g !== 'free'; S.nCart = S.ders ? 2 : 5; S.hizOnce = 0;
-  mlzKur({ bos: ['kutu', 'stand', 'meoh', 'water'], sart: ['stand', 'num', 'pip'], yuk: ['stand', 'water', 'mix', 'elu'], free: [] }[g]);
+  mlzKur({ bos: ['kutu', 'stand', 'meoh', 'water', 'pip'], sart: ['stand', 'num', 'pip'], yuk: ['stand', 'water', 'mix', 'elu', 'pip'], free: [] }[g]); /* çözeltiler de pipetle: her derste pipet ve uçlar tezgâhta */
   setSpeed(10); setMode('off'); setReg('max', 0); /* MAX açılışta sıfır: yalnız kurutmada öğrenci kendisi 20 psi yapar */
   if (S.ders) {
     carts.forEach(c => { freshCart(c, false); c.gen = 0; c.Pth0 = 0.8; c.C = 0.3; });
@@ -2164,7 +2177,7 @@ function speKoc(t) {
     const acik = rack.filter(c => need(c) && dolu(c) && yer(c) >= (t === 2 ? 1.5 : 1));
     if (acik.length) { const c = acik[0], y = yer(c).toFixed(1).replace('.', ','), u = uygun(c);
       if (t === 2) { const kl = 10 - c.yuk; return { is: `Kartuşlar akıyor. ${ad(c)}’de ${y} mL yer açıldı (N${c.k + 1}’den ${kl.toFixed(1).replace('.', ',')} mL kaldı). İstersen şimdi ekle: gazı kapat (OFF), kafayı kaldır, rafı öne çek. Ya da boşalmasını bekle.`, h: null, ops: true }; }
-      return { is: `Kartuşlar akıyor. ${ad(c)}’de ${y} mL yer açıldı. İstersen şimdi ekle: gazı kapat (OFF), kafayı kaldır, rafı öne çek ve dispenseri <b>${u} mL</b>’ye ayarla${u < 3 ? ' (3 mL verirsen taşar)' : ''}. Ya da boşalmasını bekle.`, h: null, ops: true }; }
+      return { is: `Kartuşlar akıyor. ${ad(c)}’de ${y} mL yer açıldı. İstersen şimdi ekle: gazı kapat (OFF), kafayı kaldır, rafı öne çek; pipet kartuşa sığan kadarını verir. Ya da boşalmasını bekle.`, h: null, ops: true }; }
     return { is: `Kartuşlar akıyor (${rack.map(c => ad(c) + ' ' + c.flow.toFixed(1).replace('.', ',')).join(' · ')} mL/dk). Bekleyin…`, h: null };
   }
   if (S.headDown) {
@@ -2191,10 +2204,10 @@ function speKoc(t) {
   if (S.busy) return { is: 'Raf hareket ediyor…', h: null };
   if (hp && hp.vol > 0.005) {
     if (!rafOnde()) return { is: 'Numuneyi vermek için rafı öne çekin: rafın ön yüzüne tıklayın.', h: H('pull', 50) };
-    const hedef = bekleyen.find(c => hp.src.liq === 'sample' && hp.src.j === c.k);
+    const hedef = bekleyen.find(c => hp.src.liq === 'sample' ? hp.src.j === c.k : t !== 2 && hp.src.id === KAYNAK[t]);
     if (hedef) return { is: `Pipette ${hp.vol.toFixed(1).replace('.', ',')} mL ${hp.src.title}: ${ad(hedef)} kartuşuna tıklayıp verin.`, h: H('cart:' + hedef.k, 40) };
     if (t === 2 && hp.src.liq === 'sample') { const c = rack.find(q => q.k === hp.src.j); if (c && need(c)) return { is: `${ad(c)} doldu, pipette ${hp.vol.toFixed(1).replace('.', ',')} mL ${hp.src.title} kaldı: ${hp.src.title} tüpüne tıklayıp geri bırakın; ${ad(c)}’de yer açılınca yeniden alırsınız.`, h: H('src:' + hp.src.id, 50) }; }
-    return { is: `Pipetteki ${hp.src.title} şimdi kullanılmıyor: kendi tüpüne tıklayıp geri bırakın.`, h: H('src:' + hp.src.id, 50) };
+    return { is: `Pipetteki ${hp.src.title} şimdi kullanılmıyor: kendi ${hp.src.liq === 'sample' ? 'tüpüne' : 'şişesine'} tıklayıp geri bırakın.`, h: H('src:' + hp.src.id, 50) };
   }
   if (bekleyen.length) {
     if (t === 2) {
@@ -2205,16 +2218,14 @@ function speKoc(t) {
       return { is: `${q.title} tüpüne tıklayıp ${ad(c)} için numune çekin.`, h: H('src:' + q.id, 50) };
     }
     const c = bekleyen[0], q = srcById[KAYNAK[t]];
-    if (hp) return hp.uc ? { is: 'Çözücüler dispenserle verilir: önce pipetin ucunu uç atık kutusuna atın.', h: H('tipwaste', 50) } : { is: 'Çözücüler dispenserle verilir: pipeti standına geri koyun.', h: H('pipstand', 50) };
-    if (hd && hd.src.id === q.id) {
-      const u = uygun(c), y = yer(c);
-      if (S.dispVol > y + 0.02 || (S.dispVol > kal(c) + 0.02 && S.dispVol > u)) return { is: `${ad(c)}’de ${y.toFixed(1).replace('.', ',')} mL yer var${kal(c) < y - 0.02 ? `, bu adımda ${kal(c).toFixed(1).replace('.', ',')} mL kaldı` : ''}; dispenser ${S.dispVol} mL’ye ayarlı${S.dispVol > y + 0.02 ? ': taşar' : ''}. Üstteki kutudan dispenseri <b>${u} mL</b>’ye ayarlayın.`, h: ['#dv' + u, 0, 0] };
-      return { is: `${q.title} dispenseri seçili (${S.dispVol} mL): ${ad(c)} kartuşuna tıklayın.`, h: H('cart:' + c.k, 40) };
-    }
-    return { is: `${q.title} şişesinin dispenserine tıklayın.`, h: H('disp:' + q.id, 44) };
+    /* kullanıcı isteği: çözeltiler de pipetle verilir (P5000 3 mL çeker; kartuşa sığan kadarı verilir) */
+    if (!hp) return { is: `${q.title} pipetle verilir: pipet standındaki P5000’i alın.`, h: H('pipstand', 50) };
+    if (!hp.uc) return { is: 'Uç kutusuna tıklayıp pipete yeni uç takın.', h: H('tipbox', 50) };
+    if (hp.uc.kaynak && hp.uc.kaynak !== q.id) return { is: `Bu uçla ${srcById[hp.uc.kaynak].title} çekildi: başka çözeltiye geçerken ucu uç atık kutusuna atın, yeni uç takın.`, h: H('tipwaste', 50) };
+    return { is: `${q.title} şişesine tıklayın: pipet 3 mL çeker; sonra ${ad(c)} kartuşuna verin.`, h: H('src:' + q.id, 50) };
   }
   /* numune bitti: rafı itmeden ve kafayı indirmeden önce eller boşalır (uç atığa, pipet standa) */
-  if (hp && rack.some(dolu)) return hp.uc ? { is: 'Numuneler kartuşlarda: önce pipetin ucunu uç atık kutusuna atın.', h: H('tipwaste', 50) } : { is: 'Pipeti standına geri koyun; sonra rafı kafanın altına iteceksiniz.', h: H('pipstand', 50) };
+  if (hp && rack.some(dolu)) return hp.uc ? { is: `${t === 2 ? 'Numuneler' : 'Çözeltiler'} kartuşlarda: önce pipetin ucunu uç atık kutusuna atın.`, h: H('tipwaste', 50) } : { is: 'Pipeti standına geri koyun; sonra rafı kafanın altına iteceksiniz.', h: H('pipstand', 50) };
   if (rack.some(dolu)) {
     if (S.pullT > 0.001) return { is: 'Rafı kafanın altına geri itin: rafın ön yüzüne tıklayın.', h: H('pull', 50) };
     return { is: 'Kartuşlar dolu: kafayı indirin, iki anahtara birlikte basın (paneldeki ✋✋ düğmesi).', h: DG };
