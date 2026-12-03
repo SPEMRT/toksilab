@@ -469,19 +469,22 @@ function kdDegerlendir(){if(!kdDegerlenir())return null;const g=KDG,H=g.hedef,T=
  return {gorev:g.id,makale:m,ders:d,kritik,satir,ozet:oz,svg,gorunum:gor,sure:Math.round((Date.now()-KDL.t0)/60000)}}
 /* görev panelinde: pipetin altındaki kap ve kapak düğmesi */
 function kdTup(){const c=kdCur();return c?{id:c.id,n:(c.rol==='reaktif'?'Şişe ':c.rol==='hedef'?'Tüp ':'Numune ')+c.etiket,info:fmt(c.v)+' µL · '+KTUR[c.tur].ad,cap:c.kapali,baslik:'Pipetin altındaki kap',etiket:['🔒 Kapağı kapat','🔓 Kapağı aç']}:null}
-/* zincir çıktısı: her örneğe eklenen iç standart, çökeltiye değme, aynı uçla örnekler arası geçiş, karışma */
+/* zincir çıktısı: her hedef tüpe eklenen bileşenler (TL-01: iç standart; TL-02: plazma + ACN/İS), karışma, aynı uç, çökelti.
+   Bileşen eksikse ❌; ±%10 dışıysa ⚠ "derişim %x yüksek/düşük çıkar" (etki 'ters': iç standart taşıyan bileşen, sonuç hacimle ters
+   orantılı; 'dogru': örneğin kendisi). ml: tüpteki toplam sıvı (sonraki adımda tüpün kütlesi buna göre). */
 function kdZincirCikti(){if(!KDG||!KDG.zincir)return null;const ZO=KDG.zincir.ornek,orn={},hata=id=>KDL.hata.find(x=>x.id===id),ayr=id=>(hata(id)||{ayr:[]}).ayr;
- const hedef=(KDG.hedef.bilesen.find(b=>b.kaynak==='IS')||{}).hacim||50;
- S.kap.filter(c=>c.numune&&ZO[c.numune]).forEach(c=>{const n=c.numune,e=ZO[n],ol=[],U=m=>ol.push({d:'uyari',m}),G=m=>ol.push({d:'gecersiz',m});
-  const is=Math.round(S.akt.filter(a=>a.to===c.id&&a.bil==='is').reduce((t,a)=>t+a.del,0)*10)/10;
-  if(is<5)G('İç standart eklenmedi: örnek ölçülemez');
-  else if(Math.abs(is-hedef)>hedef*.1)U(`İç standart ${is.toString().replace('.',',')} µL (${hedef} µL olmalı): hesaplanan derişim yaklaşık %${Math.round(Math.abs(hedef/is-1)*100)} ${is<hedef?'yüksek':'düşük'} çıkar`);
-  const icinde=t=>t.split(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9-]+/).indexOf(c.etiket)>=0;
+ const B=KDG.hedef.bilesen,yuz=v=>String(v).replace('.',',');
+ S.kap.filter(c=>c.rol==='hedef'&&c.numune&&ZO[c.numune]).forEach(c=>{const n=c.numune,e=ZO[n],ol=[],U=m=>ol.push({d:'uyari',m}),G=m=>ol.push({d:'gecersiz',m}),mik={};
+  B.forEach(b=>{const v=Math.round(S.akt.filter(a=>a.to===c.id&&a.bil===b.id).reduce((t,a)=>t+a.del,0)*10)/10;mik[b.id]=v;const ad=b.ad.charAt(0).toLocaleUpperCase('tr-TR')+b.ad.slice(1);
+   if(v<5)G(`${ad} eklenmedi: örnek ölçülemez`);
+   else if(Math.abs(v-b.hacim)>b.hacim*.1){const o=b.etki==='dogru'?v/b.hacim:b.hacim/v;U(`${ad} ${yuz(v)} µL (${b.hacim} µL olmalı): hesaplanan derişim yaklaşık %${Math.round(Math.abs(o-1)*100)} ${o>1?'yüksek':'düşük'} çıkar`)}});
+  const ad=c.etiket,icinde=t=>t.split(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9-]+/).indexOf(ad)>=0;
   if(ayr('dogruTup').concat(ayr('ucNumune')).some(icinde))G('Örnek başka bir örnekle karıştı');
   if(ayr('ucReaktif').some(t=>/aynı uçla/.test(t)&&icinde(t)))U('Aynı uçla başka örneğe de girildi: taşınma riski');
-  if(ayr('ucReaktif').some(t=>/şişesine/.test(t)))U('İç standart şişesi kullanılmış uçla kirletildi');
-  const cok=ayr('cokelti').indexOf(c.etiket)>=0;if(cok)U('Uç çökeltiye değdi: partiküller süpernatana karıştı');
-  orn[n]={is,bulanik:!!(e.bulanik||cok),tikanma:!!(e.bulanik||cok),olay:ol}});
+  if(ayr('ucReaktif').some(t=>/şişesine/.test(t)))U('Reaktif şişesi kullanılmış uçla kirletildi');
+  const cok=ayr('cokelti').indexOf(ad)>=0;if(cok)U('Uç çökeltiye değdi: partiküller süpernatana karıştı');
+  const ml=Math.round(Object.values(c.ic).reduce((t,v)=>t+v,0))/1000;
+  orn[n]=Object.assign({ml,bulanik:!!(e.bulanik||cok),tikanma:!!(e.bulanik||cok),olay:ol},mik.is!=null?{is:mik.is}:{},{eklenen:mik})});
  return {ornek:orn}}
 window.KD_CIHAZ={kur:kdKur,zincirCikti:kdZincirCikti,degerlenir:kdDegerlenir,degerlendir:kdDegerlendir,tup:kdTup,kapakSik:id=>{const c=kdKap(id);if(c&&!c.kapali)kdKapak(id)},kapakGevset:id=>{const c=kdKap(id);if(c&&c.kapali)kdKapak(id)},
  bekleMetni:'Önce pipetleme işlemini yapın',

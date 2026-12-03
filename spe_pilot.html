@@ -2766,7 +2766,7 @@ function kdKur(g) {
   SRC.filter(q => q.liq === 'sample').forEach(q => {
     const o = !q.spare && B.ornekler[q.j];
     /* zincir (tam protokol): örnek önceki adımlardan bıraktığı hâliyle gelir (hacim, bulanıklık → kartuş tıkanır) */
-    const z = o && g.zincir && g.zincir.ornek[o.etiket]; if (z && z.ml != null) o.ml = Math.round(z.ml * 10) / 10;
+    const z = o && g.zincir && g.zincir.ornek[o.etiket]; if (z && z.ml != null) o.ml = Math.round(z.ml * 100) / 100;
     q.tikanma = !!(z && z.tikanma);
     q.sprite.parent.visible = !!o; q.vol = o ? o.ml : 0; q._shown = -1;
     if (o) { q.title = o.etiket; q.dirt = 0.05; q.asit = 0; q.fa = 0; q.baz = 0; q.kdKar = true; q.kdVtxN = 0; q.ph0 = o.ph || 7; q.asitEtki = o.asitEtki || 0; q.yanlis = 0; }

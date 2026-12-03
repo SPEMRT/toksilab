@@ -1302,7 +1302,7 @@ function kdAc(el){if(!KDC)return;var d=window.KD.durum(KDC);if(d.acik)window.KD.
 function kdDugme(){if(!KDC)return;var d=window.KD.durum(KDC),b=document.getElementById('mKD');
  if(!b){b=document.createElement('button');b.id='mKD';b.onclick=function(){kdAc(b)};var nav=document.querySelector('.snav');if(nav)nav.appendChild(b);else{b.classList.add('yuzen');document.body.appendChild(b)}}
  b.className='kdNav '+(d.yakinda?'yakinda':d.acik?'acik':'kilit')+(b.classList.contains('yuzen')?' yuzen':'');b.title=d.yakinda?'Kendini Dene: makale görevleri yakında':d.acik?'Kendini Dene: gerçek bir makaledeki adımı tezgâhta uygula':'Kendini Dene: dersleri bitirince açılır ('+d.biten+'/'+d.toplam+')';
- b.innerHTML='<span>'+(d.acik?'📝':'🔒')+'</span>Kendini Dene'+(d.yakinda?'<small>Yakında</small>':d.acik?'':'<small>'+d.biten+'/'+d.toplam+'</small>')}
+ b.innerHTML='<span>'+(d.acik?'📝':'🔒')+'</span>Kendini Dene'+(d.yakinda?'<small>Yakında</small>':d.acik?'':'<small>'+(d.zincir&&d.biten===d.toplam?'öteki dersler':d.biten+'/'+d.toplam)+'</small>')}
 function kdKart(){if(!KDC)return '';var d=window.KD.durum(KDC);
  return '<button class="kdLK '+(d.yakinda?'yakinda':d.acik?'acik':'kilit')+'" id="dKD"><span class="ki">'+(d.acik?'📝':'🔒')+'</span><span><b>Kendini Dene</b><small>Gerçek bir makaledeki adımı tezgâhta uygula</small><em>'+
   (d.yakinda?'Yakında: makale görevleri hazırlanıyor':d.zincir?(d.acik?'🔗 Tam protokol · '+(d.gBiten?'✓ tamamlandı':'açık'):d.biten<d.toplam?'Tüm dersleri tamamlayınca açılır ('+d.biten+'/'+d.toplam+')':'Tam protokol: öteki cihazların dersleri de bitmeli'):d.acik?d.gBiten+'/'+d.gToplam+' makale tamamlandı':'Tüm dersleri tamamlayınca açılır ('+d.biten+'/'+d.toplam+')')+'</em></span></button>'}

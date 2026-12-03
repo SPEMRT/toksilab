@@ -192,7 +192,17 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   güçlü yıkama, elüat rafa/atığa/yanlış tüpe (❌), elüsyon çözücüsü farklı, kurutmasız elüsyon, yüklenmeyen örnek, hızlı yükleme
   (> 2 mL/dk), yüklemede pH hedef dışı (⚠). TL-01 zincirinde artık "izlenmedi" kalmadı. Test: `node tests/zincir.js` (santrifüjde
   CMT sızar, pipette PAZ'a iç standart eklenmez, SPE gerçek yapılır: CUM güvenilir, CMT şüpheli, PAZ geçersiz; ~10 dk). SPE test
-  yardımcıları ortak dosyada: `tests/spe_yardim.js`.
+  yardımcıları ortak dosyada: `tests/spe_yardim.js`; pipet ve terazi yardımcıları `tests/yardim.js`.
+  **TL-02 zinciri** ("Plazmada sentetik kannabinoid"): Terazi TL-02-T (stok tartımı) → Pipet TL-02-P (plazma + ACN) → Santrifüj TL-02
+  (vorteks + santrifüj); örnekler HASTA, QCL, QCH (ekranda `ornekAd`: QC-L, QC-H; `zOad`), adım açıklamaları adımın `is` alanında.
+  Terazi `kdZincirCikti`: balon jojedeki gerçek madde hedeften ≤ %2 sapar sorun yok, %2–10 ⚠ ("sonuçlar ~%x düşük/yüksek çıkar":
+  stok derişikse sonuçlar düşük), > %10 ❌; dara yok, yanlış balon, aynı kayıkta iki madde, aktarılmamış ❌; olay bütün örneklere yazılır
+  (`stok` alanı). Pipet çıktısı genel: hedef tüplerdeki her bileşen (`bilesen.etki`: 'ters' iç standart taşıyan → sonuç hacimle ters,
+  'dogru' örneğin kendisi), eksik ❌, ±%10 dışı ⚠; `ml` = tüpteki toplam sıvı (santrifüjde tüp kütlesi/denge buna göre). Santrifüjde
+  **vorteks** (`hedef.vorteks`, yalnız TL-02; rafın sağında `K.vtx`): tüpe tıkla → vortekse tıkla (~1,6 sn, `S.vtx`, `t.kar`);
+  kapağı açıkken vortekslenirse sıçrar (`vtxSiz`); TL-02 santrifüj görevine `vorteks` denetimi (makale, küçük); zincirde
+  vortekssiz tüp ⚠ "proteinler tam çökmedi". Sızıntı kaybı tüp hacminin %10'u; 4 °C notu `hedef.sicakNot`. Kilit (tekGizli): terazi,
+  pipet ve santrifüj dersleri. Not (kullanıcıya söylendi): terazi görevi ±0,10 mg'ı doğru sayar, zincirde ise %2 üstü ⚠.
 - Vorteks, ultrasonik banyo ve ultra saf su Kendini Dene'de yok (kullanıcı kararı; ileride zincir görevlerin adımı): cihaz
   listesinden çıkarıldı, bu yüzden sayfalarında Kendini Dene düğmesi/kartı da çıkmaz.
 - Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince
@@ -283,7 +293,7 @@ Testler `tests/` klasöründe; ayrıntı `tests/README.md`. İlk kullanımda bir
 | `lab_giris.html` veya `gaz_pilot.html` | `node tests/labtur.js` |
 | `cihaz_ders.js` ortak kısmı, `anamenu.js`, `egitim_cubugu.js` | `node tests/dersler.js` (hepsi, uzun sürer: arka planda çalıştır) |
 | Geri al (`geri_al.js`, ders dosyalarındaki geri al kısmı, bir sayfanın durumu) | `GERI=1 node tests/dersler.js <sayfa>` · HS-GC-MS: `node tests/hs_geri.js` |
-| Zincir (tam protokol: `kendini_dene.js` ZİNCİR, `zincirCikti`, `cihaz_ders.js` `ZQ`) | `node tests/zincir.js` (TL-01: ana sayfadan başlatır, üç adımı gerçekten yapar, örneklerin taşınmasını ve raporu denetler; ~10 dk, arka planda) |
+| Zincir (tam protokol: `kendini_dene.js` ZİNCİR, `zincirCikti`, `cihaz_ders.js` `ZQ`) | `node tests/zincir.js [TL-01\|TL-02]` (ana sayfadan başlatır, adımları gerçekten yapar, örneklerin taşınmasını ve raporu denetler; TL-01 ~10 dk, TL-02 ~6 dk; arka planda) |
 | SPE Kendini Dene yerleşimi (`LAY`, `PIP_PARCA`) | `node tests/yerlesim.js` |
 | Kendini Dene (`kendini_dene*.js`, santrifüj/pipet/terazi/SPE görev kısmı) | `node tests/kendini_dene.js [TL-02-T …]` (tek görevleri `&tek=1` ile açar; 11 görev, doğru + hatalı yol; `YOL=dogru\|hatali`; SPE görevi ~3 dk; TL-01-S hatalı yol pH penceresini kapatma kurallarını da denetler) |
 
@@ -336,8 +346,8 @@ Testler `tests/` klasöründe; ayrıntı `tests/README.md`. İlk kullanımda bir
    çekip HeyGen'de seslendirecek; 20–40 sn, alt yazılı, kendiliğinden açılmasın).
 5. Siteyi Cloudflare Pages'te şifreli yayınlamak (kullanıcı adı + şifre ya da Cloudflare Access).
 6. `lab_giris.html`'de `viewport` etiketi yok; telefonda tur küçük görünüyor (kullanıcıya sorulmadı).
-7. **Zincir (tam protokol) Kendini Dene**: TL-01 zinciri tamam (üç adımın örnek taşıması dahil). Sıradaki: TL-02 zinciri (kullanıcı
-   onayladı): Terazi (MDMB 1,00 mg stok) → Pipet (200 µL plazma + 600 µL ACN/IS; HASTA, QC-L, QC-H) → Santrifüj (mikrotüp rotoru,
+7. **Zincir (tam protokol) Kendini Dene**: TL-01 ve TL-02 zincirleri tamam. Sırada (kullanıcıya sorulacak): TL-03, TL-04 ya da
+   TL-01'in başına tartım. TL-02 planı (yapıldı): Terazi (MDMB 1,00 mg stok) → Pipet (200 µL plazma + 600 µL ACN/IS; HASTA, QC-L, QC-H) → Santrifüj (mikrotüp rotoru,
    13.000 rpm, 10 dk, 4 °C); santrifüj tezgâhına vorteks (vortekslenmeden santrifüj → ⚠ protein çöktürme eksik); tartım sapması
    stoku ve bütün sonuçları kaydırır: ≤ %2 sorun yok, %2–10 ⚠, > %10 ❌ (dara yok / yanlış balon → hepsi ❌). Eski not: Tek makalede (önce TL-01)
    baştan sona örnek hazırlama: terazi (stok) → pipet (örnek) → santrifüj → pipet (iç standart) → SPE → ileride uçurma/vorteks.
