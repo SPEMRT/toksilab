@@ -758,6 +758,29 @@ const COLR_L = 'Kolon rafı: elindeki kartuşu bir deliğe yerleştir';
 const colRack = new THREE.Group(); dev.add(colRack);
 const cTop = holedPlate(2.3, 0.9, 0.04, '#1e2024', '#050506', '#3a3d42', M.anod); cTop.position.y = 0.79; /* kartuş başı (flanş) bu plakaya oturur */
 cTop.userData = { label: COLR_L, action: 'rackTop' }; colRack.add(cTop);
+/* kullanıcı isteği: kartuşlar yalnız ön sıraya (delik 0–11) takılır. Elde kartuş varken (raf önde, kafa yukarıda) ön sıradaki boş
+   deliklerde yeşil halka belirir; fare üstüne gelince parlar; halkaya tıklayınca kartuş o deliğe oturur (eylem yine 'rackTop',
+   userData.hole = delik). Halkanın tıklama alanı deliği ve çevresini kapsar (deliğin ortasına tıklamak da tutar). */
+const HALKA = [], halkaMat = new THREE.MeshBasicMaterial({ color: 0x2dbe5b, transparent: true, opacity: 0.95, depthWrite: false });
+let halkaUst = -1;
+for (let c = 0; c < NX; c++) {
+  const g = new THREE.Group(); g.position.set(holeX(c), 0.818, holeZ(0)); g.visible = false; colRack.add(g);
+  const rm = new THREE.Mesh(new THREE.RingGeometry(0.052, 0.078, 28), halkaMat.clone()); rm.rotation.x = -Math.PI / 2; rm.renderOrder = 9; g.add(rm);
+  /* uzaktan da görünsün: deliğin üstünde yarı saydam yeşil "kartuş yeri" (kartuş boyunda) */
+  const gh = new THREE.Mesh(cyl(0.062, 0.062, 0.56, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0x2dbe5b, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide })); gh.position.y = 0.29; gh.renderOrder = 8; g.add(gh);
+  const hit = new THREE.Mesh(cyl(0.085, 0.085, 0.7, 12), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 0.3;
+  hit.userData = { label: 'Boş delik: kartuşu buraya takmak için tıkla', action: 'rackTop', hole: c }; g.add(hit);
+  HALKA.push({ g, rm, gh, c });
+}
+/* raf plakasına (halkanın biraz dışına) tıklanınca: tıklanan noktaya en yakın boş ön sıra deliği (en çok 1,5 delik uzaklıkta) */
+function onYakin(p) { if (!rafOnde() || !canTouch()) return null; const l = colRack.worldToLocal(p.clone()); let en = null, ed = 1.5 * SX;
+  for (let c = 0; c < NX; c++) { if (!holeFree(c)) continue; const d = Math.hypot(l.x - holeX(c), l.z - holeZ(0)); if (d < ed) { ed = d; en = c; } } return en; }
+function halkaCiz() {
+  const on = !!S.hand && S.hand.type === 'cart' && rafOnde() && canTouch(), t = performance.now();
+  HALKA.forEach(h => { const v = on && holeFree(h.c); h.g.visible = v; if (!v) return; const ust = halkaUst === h.c;
+    h.rm.material.color.setHex(ust ? 0x7cff9e : 0x2dbe5b); h.rm.material.opacity = ust ? 1 : 0.6 + 0.3 * Math.sin(t / 260);
+    h.gh.material.opacity = ust ? 0.5 : 0.22; h.rm.scale.setScalar(ust ? 1.3 : 1); });
+}
 const cMid = holedPlate(2.3, 0.9, 0.03, '#1e2024', '#050506', '#3a3d42', M.anod); cMid.position.y = 0.14; cMid.userData.label = '48 pozisyonlu kolon rafı'; colRack.add(cMid);
 colRack.add(mesh(box(2.3, 0.22, 0.03), M.anod, 0, 0.66, 0.44, 'Raf ön yüzü: tıkla, rafı öne çek / geri it', 'pull'));
 for (let c = 0; c < NX; c++) { const h = mesh(cyl(0.035, 0.035, 0.035, 14), M.rubber, holeX(c), 0.66, 0.452); h.rotation.x = Math.PI / 2; colRack.add(h); }
@@ -1145,7 +1168,7 @@ const ONE = 'Önce rafı öne çek: rafın ön yüzüne tıkla. Kafanın altınd
 const canTouch = () => S.headT <= 0.001 && S.colLift <= 0.001 && !S.busy;
 const holeFree = h => h >= 0 && !carts.some(c => c.where === 'rack' && c.hole === h);
 const SUGGEST = [2, 4, 6, 8, 10];
-const nextHole = () => SUGGEST.find(holeFree) ?? [...Array(48).keys()].find(holeFree);
+const nextHole = () => SUGGEST.find(holeFree) ?? [...Array(NX).keys()].find(holeFree);
 
 function takeCart(tip) {
   if (S.hand) return toast(S.hand.type === 'pip' ? 'Önce pipeti bırak.' : S.hand.type === 'tissue' ? 'Önce peçeteyi bırak.' : 'Elinde zaten bir kartuş var.');
@@ -1161,6 +1184,7 @@ function placeCart(hole) {
   if (!canTouch()) return toast('Kartuş takmak için kafanın yukarıda olması gerekir.');
   if (!rafOnde()) return toast(ONE);
   if (!holeFree(hole)) return toast('Bu delik dolu. Başka bir delik seç.');
+  if (hole >= NX) return toast('Kartuşları rafın ön sırasına tak: yeşil halkalardan birine tıkla.');
   const c = carts[S.hand.k];
   colRack.add(c.g);
   c.where = 'rack'; c.hole = hole; c.lastHole = hole; c.dropT = 1;
@@ -1505,7 +1529,7 @@ function aimHand(h) {
   if (!S.hand) return;
   const a = h.o && h.o.userData.action || '';
   if (S.hand.type === 'cart' && a === 'rackTop') {
-    const hole = holeAt(h.point);
+    const hole = h.o.userData.hole != null ? h.o.userData.hole : holeAt(h.point);
     if (hole >= 0) { handTarget.copy(colRack.localToWorld(V3(holeX(hole % NX), 0.75, holeZ(Math.floor(hole / NX))))); return; }
   }
   if ((S.hand.type === 'pip' || S.hand.type === 'disp') && a.startsWith('cart:')) {
@@ -1521,6 +1545,7 @@ renderer.domElement.addEventListener('pointermove', e => {
   if (h.o) { tip.textContent = h.o.userData.label; tip.style.left = (e.clientX - h.r.left) + 'px'; tip.style.top = (e.clientY - h.r.top) + 'px'; tip.hidden = false; }
   else tip.hidden = true;
   renderer.domElement.style.cursor = h.o && h.o.userData.action ? 'pointer' : 'grab';
+  halkaUst = h.o && h.o.userData.hole != null ? h.o.userData.hole : -1;
 });
 renderer.domElement.addEventListener('pointerleave', () => tip.hidden = true);
 let down = null;
@@ -1582,7 +1607,7 @@ stage.addEventListener('wheel', e => {
 renderer.domElement.addEventListener('pointerdown', e => down = { x: e.clientX, y: e.clientY });
 renderer.domElement.addEventListener('pointerup', e => {
   if (LAY.on) return;
-  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) return;
+  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return;
   const h = pick(e);
   sonTik = { x: e.clientX - h.r.left, y: e.clientY - h.r.top, t: performance.now() };
   if (h.o) { tip.innerHTML = '<b></b>'; tip.firstChild.textContent = h.o.userData.label; tip.style.left = (e.clientX - h.r.left) + 'px'; tip.style.top = (e.clientY - h.r.top) + 'px'; tip.hidden = false; }
@@ -1621,13 +1646,13 @@ renderer.domElement.addEventListener('pointerup', e => {
     else takeCart(a === 'box2' ? 'mcx' : 'hlb');
   }
   else if (a === 'stand') { if (held) { putOnStand(held); S.hand = null; } else toast('Standdaki bir kartuşa tıklayarak onu alabilirsin.'); }
-  else if (a === 'rackTop') { if (held) { const hole = holeAt(h.point); if (hole >= 0) placeCart(hole); } else if (S.hand) toast('Pipetteki çözeltiyi bir kartuşa ekle.'); else toast('Önce kutudan bir kartuş al.'); }
+  else if (a === 'rackTop') { if (held) { const hole = h.o.userData.hole != null ? h.o.userData.hole : onYakin(h.point); if (hole != null) placeCart(hole); else if (!rafOnde()) toast(ONE); else if (!canTouch()) toast('Kartuş takmak için kafanın yukarıda olması gerekir.'); else toast('Kartuşu rafın ön sırasındaki yeşil halkalardan birine tak.'); } else if (S.hand) toast('Pipetteki çözeltiyi bir kartuşa ekle.'); else toast('Önce kutudan bir kartuş al.'); }
   else if (a.startsWith('cart:')) {
     const c = carts[+a.slice(5)];
     if (c.where === 'rack') { if (S.hand && (S.hand.type === 'pip' || S.hand.type === 'disp')) dispense(c.k); else if (!S.hand) liftFromRack(c, false); }
     else if (c.where === 'stand') { if (!S.hand || S.hand.type === 'disp') { c.where = 'hand'; S.hand = { type: 'cart', k: c.k }; } else toast('Elin dolu.'); }
   }
-  else if (a === 'pull') togglePull();
+  else if (a === 'pull') { if (held && S.pulled) toast('Elinde kartuş var: önce ön sıradaki yeşil halkalardan birine tak.'); else togglePull(); }
   else if (a === 'twoL') pressSide('L');
   else if (a === 'twoR') pressSide('R');
   else if (a === 'mode') {
@@ -1924,6 +1949,7 @@ const STAGE_TXT = [
 ];
 
 function updateUI() {
+  halkaCiz();
   if (KDG) { phCiz(); kdTezgahCiz(); kdArayuz(); }
   const pl = placed();
   el.P.innerHTML = S.p.toFixed(1) + '<small>psi</small>';
@@ -1988,7 +2014,7 @@ function updateUI() {
   const hk = S.hand && S.hand.type === 'cart';
   $('#btnHPlace').hidden = !hk;
   $('#btnDrop').textContent = hk ? (used(carts[S.hand.k]) ? 'Standa koy' : 'Kutuya bırak') : S.hand && S.hand.type === 'pip' ? 'Standa koy' : 'Bırak';
-  if (S.hand) el.handTxt.textContent = S.hand.type === 'ntup' ? (S.kdVtx ? `${srcById[S.hand.id].title} vortekslendi…` : `Elinde: ${srcById[S.hand.id].title} örnek tüpü. Vortekse tıkla ya da`) : S.hand.type === 'etup' ? `Elinde: ${KDG.baslangic.ornekler[S.hand.j].etiket} temiz elüsyon tüpü. Toplama rafında bir deliğe ya da raftaki kartuşa tıkla ya da` : S.hand.type === 'cart' ? `Elinde: K${S.hand.k + 1} kartuşu. Rafta bir deliğe tıkla ya da` : S.hand.type === 'tissue' ? 'Elinde peçete. Dökülen sıvıya tıkla' : S.hand.type === 'disp' ? `Dispenser: ${S.hand.src.title} (3 mL). Kartuşa tıkla; bırakmak için şişeye yeniden tıkla` : !S.hand.uc ? 'Otomatik pipet (P5000), uç yok. Uç kutusundan yeni uç tak' : S.hand.vol > 0.005 ? `Otomatik pipet: ${S.hand.vol.toFixed(1)} mL ${S.hand.src.title}. Kendi kartuşuna tıkla` : S.hand.uc.j == null ? 'Otomatik pipet, yeni uç takılı. Numune tüpüne tıkla' : `Otomatik pipet, N${S.hand.uc.j + 1} ucu takılı. Aynı numuneden çek ya da ucu at`;
+  if (S.hand) el.handTxt.textContent = S.hand.type === 'ntup' ? (S.kdVtx ? `${srcById[S.hand.id].title} vortekslendi…` : `Elinde: ${srcById[S.hand.id].title} örnek tüpü. Vortekse tıkla ya da`) : S.hand.type === 'etup' ? `Elinde: ${KDG.baslangic.ornekler[S.hand.j].etiket} temiz elüsyon tüpü. Toplama rafında bir deliğe ya da raftaki kartuşa tıkla ya da` : S.hand.type === 'cart' ? `Elinde: K${S.hand.k + 1} kartuşu. Rafın ön sırasındaki yeşil halkalardan birine tıkla ya da` : S.hand.type === 'tissue' ? 'Elinde peçete. Dökülen sıvıya tıkla' : S.hand.type === 'disp' ? `Dispenser: ${S.hand.src.title} (3 mL). Kartuşa tıkla; bırakmak için şişeye yeniden tıkla` : !S.hand.uc ? 'Otomatik pipet (P5000), uç yok. Uç kutusundan yeni uç tak' : S.hand.vol > 0.005 ? `Otomatik pipet: ${S.hand.vol.toFixed(1)} mL ${S.hand.src.title}. Kendi kartuşuna tıkla` : S.hand.uc.j == null ? 'Otomatik pipet, yeni uç takılı. Numune tüpüne tıkla' : `Otomatik pipet, N${S.hand.uc.j + 1} ucu takılı. Aynı numuneden çek ya da ucu at`;
   el.bRack.textContent = S.wasteT > 0.5 ? 'Toplama rafına geç' : 'Atık rafına geç';
   el.bRack.disabled = S.busy;
   const bp = $('#btnPull'); bp.textContent = S.pulled ? 'Rafı kafanın altına it' : 'Rafı öne çek'; bp.disabled = S.busy;
@@ -2965,7 +2991,7 @@ window.KD_CIHAZ = { kur: kdKur, zincirCikti: kdZincirCikti, degerlenir: kdDegerl
   bekleMetni: 'Önce kartuşlara ekleme yapın',
   durum: () => { if (!KDL || !KDG) return ''; const n = carts.slice(0, S.nCart).reduce((a, c) => a + c.kdEk.length, 0), nt = KDL.not && Date.now() - KDL.not.z < 7000 ? `<br><b style="color:#FFC9A8">⚠ ${KDL.not.t}</b>` : ''; return `<b>${n}</b> ekleme kaydedildi.` + nt; },
   kosuSay: () => carts.reduce((a, c) => a + c.kdEk.length, 0) };
-window.__speKD = { kdAnaliz, carts, srcById, takeCart, placeNext, swapRacks, togglePull, setReg, setMode, phSeritAl, phDaldir, phKaydet, phAt, kdPhGercek, kdTupKoy, kdNtupAl, kdVorteks, kdTupYerlestir, kdTezgahTik, LAY, layAc, layEkran, layVarsayilan };
+window.__speKD = { kdAnaliz, carts, srcById, takeCart, placeNext, swapRacks, togglePull, setReg, setMode, phSeritAl, phDaldir, phKaydet, phAt, kdPhGercek, kdTupKoy, kdNtupAl, kdVorteks, kdTupYerlestir, kdTezgahTik, LAY, layAc, layEkran, layVarsayilan, HALKA, halkaEkran: c => { const w = HALKA[c].g.getWorldPosition(V3()).project(camera), r = renderer.domElement.getBoundingClientRect(); return { x: r.left + (w.x + 1) / 2 * r.width, y: r.top + (1 - w.y) / 2 * r.height }; } };
 window.__spe = 1;
 })();
 </script>
