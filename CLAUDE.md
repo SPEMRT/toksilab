@@ -246,8 +246,8 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   `uyar` ile engellenir, serbestte kayıt). Her SPE dersinde pipet tezgâhta (`mlzKur` listeleri). Koç (`speKoc`) çözeltide
   pipet → uç → şişe → kartuş → uç atığa/pipet standa yönlendirir. `spetani` "Çözelti şişeleri" ve pipet anlatımı; `spesart` MeOH
   adımları (pipet al, uç tak, MeOH çek, K1, yeniden çek K2, elleri boşalt). Eski `S.dispVol`/`#dvol` kodu duruyor ama kullanılmıyor.
-- SPE pipet görünüşü (kullanıcı isteği; ders ve görev): elde pipet 1,6 kat büyük; uç açık mavi tonlu, kenar çizgili, daha büyük
-  (`tipGeoP`); uç yokken gri metal burun (`pipBurun`); uçtaki sıvı her sıvıda ayrı canlı renk (`UC_RENK`: MeOH mor, su mavi, 4:1
+- SPE pipet görünüşü (kullanıcı isteği; ders ve görev): elde pipet 1,6 kat büyük; uç ince, çizgisiz, açık mavi saydam, üstünde
+  mavi bilezik (`tipGeoP`; kullanıcı isteği: kalın ve çizgili uç kaba duruyor, sıvıyı örtüyordu); uç yokken gri metal burun (`pipBurun`); uçtaki sıvı her sıvıda ayrı canlı renk (`UC_RENK`: MeOH mor, su mavi, 4:1
   turkuaz, elüsyon pembe-mor, numune kahve, asit sarı, formik turuncu, NH₃ pembe, NaOH yeşil) ve hacimle ucu doldurur; derste
   pipetin yanında ekran boyutunda yazı "3,0 mL MeOH" (`pipEtk`; Kendini Dene'de yok).
   Test notu: `tests/dersler.js` `speelu` 2. adımda (koç, su yıkaması) takılıyor; değişiklikten önceki `main` de aynı (karşılaştırıldı).

@@ -918,10 +918,10 @@ function p5Model(label, action) {
   g.add(mesh(cyl(0.022, 0.03, 0.12, 12), gri, 0, 0.2, 0, label, action));
   return g;
 }
-/* kullanıcı isteği: uç ve uçtaki sıvı belirgin olsun. Uç daha büyük, açık mavi tonlu, kenarları koyu çizgili; uç yokken pipetin
+/* kullanıcı isteği: uç ve uçtaki sıvı belirgin olsun. Uç ince, çizgisiz ve çok saydam (içindeki sıvı seçilsin); uç yokken pipetin
    metal burnu görünür. Uçtaki sıvı her çözeltide ayrı, canlı renkte (UC_RENK) ve çekilen miktar kadar ucu doldurur. */
-const tipGeoP = cyl(0.042, 0.011, 0.42, 18);
-const P5 = { tipMat: new THREE.MeshStandardMaterial({ color: 0xbfe3ff, roughness: 0.25, transparent: true, opacity: 0.55, depthWrite: false }) };
+const tipGeoP = cyl(0.03, 0.008, 0.42, 18); /* ince uç (kullanıcı isteği: kaba durmasın) */
+const P5 = { tipMat: new THREE.MeshStandardMaterial({ color: 0x8cc8ff, roughness: 0.2, transparent: true, opacity: 0.5, depthWrite: false }) };
 const UC_RENK = { meoh: 0x8e44ff, water: 0x1f7bff, mix: 0x0fb5a5, elu: 0xc026d3, sample: 0x8a5a2b, h3po4: 0xf2b705, fa: 0xf97316, amo: 0xec4899, naoh: 0x16a34a };
 const handObj = new THREE.Group(); handObj.visible = false; scene.add(handObj);
 const heldCart = cartMesh(); handObj.add(heldCart.g); heldCart.g.position.y = 0;
@@ -929,13 +929,13 @@ const tissue = mesh(new THREE.IcosahedronGeometry(0.09, 1), M.white, 0, 0.05, 0)
 const pip = new THREE.Group(); handObj.add(pip); pip.scale.setScalar(1.6); /* elde daha büyük: uç ve uçtaki sıvı seçilsin (kullanıcı isteği) */
 const pipBody = p5Model(); pipBody.position.y = 0.16; pip.add(pipBody);
 const pipTip = new THREE.Mesh(tipGeoP, P5.tipMat); pipTip.position.y = 0.09; pipTip.renderOrder = 6; pip.add(pipTip);
-pipTip.add(new THREE.LineSegments(new THREE.EdgesGeometry(tipGeoP, 30), new THREE.LineBasicMaterial({ color: 0x1d4f8c })));
-{ const sil = new THREE.Mesh(cyl(0.043, 0.012, 0.42, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0x1d4f8c, wireframe: true, transparent: true, opacity: 0.25 })); pipTip.add(sil); }
+/* ucun üstünde ince mavi bilezik: uç takılı mı bir bakışta görülsün */
+{ const bil = new THREE.Mesh(cyl(0.032, 0.03, 0.035, 18), new THREE.MeshStandardMaterial({ color: 0x2f80ed, roughness: 0.4 })); bil.position.y = 0.19; pipTip.add(bil); }
 /* uç yokken görünen metal burun */
 const pipBurun = new THREE.Mesh(cyl(0.024, 0.016, 0.07, 14), new THREE.MeshStandardMaterial({ color: 0x4b5560, metalness: 0.6, roughness: 0.35 })); pipBurun.position.y = 0.31; pip.add(pipBurun);
 /* uçtaki sıvı belirgin olsun (kullanıcı isteği): ucu dolduracak genişlikte, sıvının renginden koyu ve doygun tonda, saydam ucun önünde çizilir */
 const pipLiqMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.15, transparent: true, opacity: 0.97, emissive: 0x000000 });
-const pipLiq = mesh(cyl(0.036, 0.0095, 1, 16).translate(0, 0.5, 0), pipLiqMat, 0, -0.12, 0); pipLiq.renderOrder = 7; pip.add(pipLiq);
+const pipLiq = mesh(cyl(0.025, 0.007, 1, 16).translate(0, 0.5, 0), pipLiqMat, 0, -0.12, 0); pipLiq.renderOrder = 7; pip.add(pipLiq);
 /* derste pipetin yanında küçük yazı: "3,0 mL MeOH" (Kendini Dene'de yok: öğrenci kendisi takip eder) */
 const pipEtk = (() => { const c = document.createElement('canvas'); c.width = 320; c.height = 80; const tx = new THREE.CanvasTexture(c);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false, sizeAttenuation: false })); sp.scale.set(0.14, 0.035, 1); sp.center.set(-0.08, 0.5); sp.position.set(0.06, 0.25, 0); sp.renderOrder = 20; sp.visible = false;
