@@ -245,6 +245,14 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
 - SPE yanlış numune: derste `uyar()` ile engellenir (yanlış kartuşa ekleme, pipetteki numuneyi başka tüpe boşaltma,
   kullanılmış uçla başka tüpe girme); Toksi kırmızı "⛔ Dur!" der (`log` kaydında `ciddi`). Serbest kullanımda izin
   verilir, kaydedilir ve puandan düşülür (numuneler karıştı −30, numune tüpü kontamine −30).
+- SPE kartuş takma (kullanıcı isteği, derslerde ve görevde): kartuşlar **yalnız ön sıraya** (delik 0–11) takılır. Elde kartuş varken
+  (raf önde, kafa yukarıda) ön sıradaki boş deliklerde yeşil halka ve yarı saydam yeşil "kartuş yeri" belirir (`HALKA`, `halkaCiz`;
+  hafif yanıp söner); fare üstüne gelince parlar (`halkaUst`), imleç parmak, ipucu "Boş delik…". Tıklama alanı kartuş boyunda
+  (eylem `rackTop`, `userData.hole`); plakaya biraz ıska tıklanırsa en yakın boş ön sıra deliği (`onYakin`, ≤ 1,5 delik). Elde
+  kartuş varken rafın ön yüzü rafı geri itmez (uyarı). Tıklama toleransı 10 piksel (önceden 5; titreyen tıklama kamera sürüklemesi
+  sayılıyordu). Neden: öğrenciler deliğin ortasına tıklıyordu, orası boşluk olduğu için tıklama alttaki işlevsiz plakaya gidiyordu
+  (beyaz açık el imleci). `spesart` ders metinleri yeşil halkaları anlatır. Not: `tests/dersler.js` spesart 15. adımda (su ekleme)
+  takılıyor; değişiklikten önce de aynı (3B yavaşlığı); 3. ve 6. adımda "halka ekranın dışında" uyarısı da öncesinden var.
 - SPE modeli: kolon rafının üst plakası y = 0,79'da; kartuş başı (flanş) plakaya oturur, kafa inince arada boşluk
   kalmaz. Kartuşun üstü açık (açık uçlu gövde, halka baş), sorbent açık bej (`SORB0`), fritler gri.
 - SPE akış hızı kuralı (kullanıcının laboratuvar pratiği): istenen hızda akan kartuş rafta varken tıkanan kartuş için
