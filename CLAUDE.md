@@ -260,6 +260,12 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   üstünde (y 7,6). Tanıma dersi: pipet tezgâhın önünde dik ve uçsuz (`pose` parts), uç konisi tanınınca (`S.seen.sleeve`, `partsUc`) uç
   takılı görünür; kamera standı da görür; PİSTON paneli solda soluk görünür; hacim halkasına tıklayınca hacim kutusu açılır (parts'ta
   adım geçince kapanmaz). Stand düzeni (üst üste binme) Parça 5'te (dönen stand).
+  **Parça 5 (dönen stand, öğrenci seçimi):** stand 5 yuvalı (`SLOTS` P10, P20, P200, P1000, P5000; P100 kalktı), 72° (`SA`), yarıçap
+  4,2; pipetler yüzü dışa dönük, parmak dayanağı yanda; önde duran yuva (`S.standOn`, geri al kopyasında) 0,8 öne çıkar. Standın önünde
+  ◀ ▶ okları (`stand:sol`, `stand:sag`), boş elle tabana tıklamak da çevirir (`standDon`); pipet eldeyken tabana tıklamak pipeti asar.
+  Pipet alınınca yuvası öne gelir. Derste halka istenen pipet önde değilse önce oku gösterir (`window.__standHalka(P)`). Ara stok ve DCM
+  bölümlerinde (`aktarim` `serbest:true`) görev yalnız hacmi söyler, pipeti öğrenci seçer; yanlış seçim C1 (aralığın altında kalan hacim
+  için "en az … µL" mesajı); uç kutusu seçime kadar nötr gri (`SECIM_SERBEST`, cevabı vermesin).
 - Vorteks, ultrasonik banyo ve ultra saf su Kendini Dene'de yok (kullanıcı kararı; ileride zincir görevlerin adımı): cihaz
   listesinden çıkarıldı, bu yüzden sayfalarında Kendini Dene düğmesi/kartı da çıkmaz.
 - Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince
