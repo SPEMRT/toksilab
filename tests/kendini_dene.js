@@ -172,7 +172,7 @@ async function gorevYap(tarayici, port, gid, dogru) {
   await s.evaluate(() => setInterval(() => { if (S.phase === 'run' && S.left > 2) { S.elapsed += S.left - 1; S.left = 1 } }, 300));
   const bekle = (f, ms = 300000) => s.waitForFunction(f, null, { timeout: ms, polling: 500 });
   // ortak hazırlık: kapak aç, doğru rotoru tak, 4 °C, (doğruda) ön soğutma
-  await s.evaluate(([rot, dg]) => { toggleLid(); let n = 0; while (S.rotor !== rot && n++ < 3) changeRotor(); for (let i = 0; i < 16; i++) spinStep('c', -1); if (dg) { toggleLid(); onSogutma() } }, [y.rotor, dogru]);
+  await s.evaluate(([rot, dg]) => { toggleLid(); let n = 0; while (S.rotor !== rot && n++ < 3) changeRotor(); if (window.somunSik) somunSik(); for (let i = 0; i < 16; i++) spinStep('c', -1); if (dg) { toggleLid(); onSogutma() } }, [y.rotor, dogru]);
   if (dogru) { await s.waitForTimeout(3000); await s.evaluate(() => { S.temp = S.tset + .3; toggleLid() }) }
   await s.evaluate(`(${(dogru ? y.dogru : y.hatali).toString()})()`);
   await s.evaluate(r => { if (S.lid === 'open') toggleLid(); setRpm(r); S.sec = 600; render(); start() }, y.rpm);

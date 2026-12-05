@@ -59,7 +59,7 @@ async function sahne(tarayici, port, zid, govde) {
 async function santrifujHazirla(s, rotor) {
   await s.waitForFunction(() => window.KD_CIHAZ && window.S && S.set === 'kd' && document.querySelector('#sbSes .zS'), null, { timeout: 120000 });
   await s.evaluate(() => setInterval(() => { if (S.phase === 'run' && S.left > 2) { S.elapsed += S.left - 1; S.left = 1 } }, 300));
-  await s.evaluate(r => { toggleLid(); let n = 0; while (S.rotor !== r && n++ < 3) changeRotor(); for (let i = 0; i < 16; i++) spinStep('c', -1); toggleLid(); onSogutma() }, rotor);
+  await s.evaluate(r => { toggleLid(); let n = 0; while (S.rotor !== r && n++ < 3) changeRotor(); if (window.somunSik) somunSik(); for (let i = 0; i < 16; i++) spinStep('c', -1); toggleLid(); onSogutma() }, rotor);
   await s.waitForTimeout(3000);
   await s.evaluate(() => { S.temp = S.tset + .3; toggleLid() });
 }
