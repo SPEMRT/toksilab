@@ -337,9 +337,9 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
   /* raf ile raftaki tüp aynı ışında ise tüp seçilir (rafın tıklama alanı tüplerin alt kısmını örtüyordu) */
   if(hit&&hit.object.userData.hot==='rack'){const t=hs.find(h=>h.object.userData.hot.startsWith('tube:'));if(t)hit=t}return hit?hit.object.userData.hot:null};
  renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
- renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const m=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(m<7){const h=pick(e);if(S.mode==='parts'){tipAt(h,e);return}if(h)onHot(h)}});
- renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||down){if(down)hideTip();return}const h=pick(e);renderer.domElement.style.cursor=h?'pointer':'grab';if(S.mode==='parts')tipAt(h,e)});
- renderer.domElement.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideTip()});
+ renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const m=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(m<10){const h=pick(e);if(S.mode==='parts'){tipAt(h,e);if(h&&/^key:(prog|select|knob)$/.test(h)&&(!window.__izin||window.__izin(h)))onHot(h);return}if(h)onHot(h)}});
+ renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||down){if(down)hideTip();return}const h=pick(e);renderer.domElement.style.cursor=h?'pointer':'grab';if(S.mode==='parts')tipAt(h,e);else tupTipAt(h,e)});
+ renderer.domElement.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hideTip();tupTipAt(null)}});
  animate()}
 function rackPos(i,local){const x=-6.25+(i%6)*2.5,z=i<6?-1.4:1.4;return local?[x,z]:[25+x,8+z]}
 const visibleDeep=o=>{let r=o;while(o){if(o.visible===false)return false;r=o;o=o.parent}return !!(R3&&r===R3.scene)};
@@ -372,7 +372,7 @@ function setLayers(t,o){const key=t.st+'|'+t.kind+'|'+t.info+'|'+t.leak;if(o.use
  layers(t).forEach(([f,c,op])=>{const h=Math.max(.02,H*f);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),new THREE.MeshPhysicalMaterial({color:c,transparent:true,opacity:op,roughness:.2,depthWrite:false}));m.position.y=y+h/2;L.add(m);y+=h})}
 /* olaylar */
 function onHot(h){if(window.__izin&&!window.__izin(h)){if(window.__izinUyari)window.__izinUyari(h);return}
- if(h==='key:knob'&&S.mode==='use'){knobPop();return}const [a,b]=h.split(':');
+ if(h==='key:knob'&&(S.mode==='use'||S.mode==='parts')){knobPop();return}const [a,b]=h.split(':');
  if(a==='lid')toggleLid();else if(a==='key')devBtn(b);else if(a==='slot')slot(+b);else if(a==='tube'){const t=S.tray.find(x=>x.id===b);if(t)pickTube(b)}else if(a==='rack'&&S.sel)S.sel=null,render();else if(a==='vortex'&&window.__kdVtx)window.__kdVtx()}
 /* kamera */
 let camAnim=null;const camDir=new THREE.Vector3(.28,.78,1).normalize();
@@ -441,6 +441,12 @@ function animate(t){requestAnimationFrame(animate);if(!R3)return;const ck=S.mode
 /* açıklama */
 function partOf(h){if(!h)return null;const [a,b]=h.split(':');if(a==='part')return b;if(a==='key')return b==='knob'?'knob':'k_'+b;if(a==='slot')return 'rotor';if(a==='tube')return 'T:'+b;return a}
 let tipId=null;function hideTip(){tipId=null;$('#tip').hidden=true}
+/* kullanımda (ders ve görev dahil) fare bir tüpün üstüne gelince adı, içeriği ve kapak durumu yazar; #tip derste gizli olduğu için ayrı etiket */
+function tupTipAt(h,e){let tp=$('#tupTip');if(!tp){tp=document.createElement('div');tp.id='tupTip';tp.className='tip';tp.hidden=true;$('#tip').after(tp)}
+ const t=h&&h.startsWith('tube:')&&S.mode==='use'&&S.tray.find(x=>x.id===h.slice(5)),sk=h&&h.startsWith('slot:')&&S.mode==='use'&&S.lid==='open'?+h.slice(5):null;if((!t&&sk==null)||!e){tp.hidden=true;return}
+ if(t)tp.innerHTML=`<b>${t.n}</b><span>${t.tur||KINF[t.kind]} · ${t.info} · kapak ${t.cap===false?'<b style="display:inline;font:inherit;color:#FFB4A8">gevşek</b>':'sıkı'}${t.leak?' · sızdırmış':''}</span>`;
+ else{const N=S.slots.length,o=S.slots[sk],k2=(sk+N/2)%N,o2=S.slots[k2];tp.innerHTML=`<b>Yuva ${sk+1}</b><span>${o?o.n:'boş'} · karşısı yuva ${k2+1}${o2?' ('+o2.n+')':' (boş)'}</span>`}tp.hidden=false;
+ const rc=box.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top,W=box.clientWidth,H=box.clientHeight,tw=tp.offsetWidth,th=tp.offsetHeight;let lx=x+18,ly=y+18;if(lx+tw>W-8)lx=x-tw-18;if(ly+th>H-8)ly=y-th-18;tp.style.left=Math.max(8,lx)+'px';tp.style.top=Math.max(8,ly)+'px'}
 function tipAt(h,e){const id=partOf(h);let inf=id&&INFO[id];if(id&&id.startsWith('T:')){const t=S.tray.find(x=>x.id===id.slice(2));if(t)inf=[t.n,`${t.tur||KINF[t.kind]} · ${t.info} · ${fmt(t.m,2)} g · kapak ${t.cap===false?'<b style="color:#FFB4A8">gevşek</b>':'sıkı'}${t.leak?' · <b style="color:#FFB4A8">sızdırmış</b>':''}`]}if(!inf){hideTip();return}
  const tp=$('#tip'),rc=box.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;
  if(tipId!==id){tipId=id;tp.innerHTML=`<b>${inf[0]}</b><span>${inf[1]}</span>`;tp.hidden=false;const sid=id.startsWith('k_')?'keys':id;if(PARTS.some(p=>p[0]===sid)&&!S.seen[sid]){S.seen[sid]=1;panel();if(PARTS.every(p=>S.seen[p[0]])&&!S.done.parts){S.done.parts=1;panel();say('Harika, santrifüjün bütün parçalarını tanıdın! Şimdi <b>Görevler</b>’den “Kan: plazma ayırma” ile başla.')}}}
@@ -454,7 +460,7 @@ function live(){const run=S.phase!=='idle';$('#dsp').hidden=S.mode!=='use';
  const v=imb(),bad=v.m>R().tol,N=R().N;let s=`<circle r="46" fill="#0F191D" stroke="#34454D" stroke-width="3"/>`;for(let k=0;k<N;k++){const p=POS(k),t=S.slots[k];s+=`<circle cx="${(S.rotor==='buc'?30:34)*p[0]}" cy="${(S.rotor==='buc'?30:34)*p[1]}" r="${N>12?4:6}" fill="${t?CAPC[t.kind]:'#26323A'}" stroke="#52636B"/>`}
  if(nPlaced()&&v.m>.02){const L=Math.min(30,v.m*(S.rotor==='mic'?120:22));s+=`<line x1="0" y1="0" x2="${L*v.x/v.m}" y2="${L*v.y/v.m}" stroke="${bad?'#E5484D':'#2DBE5B'}" stroke-width="5" stroke-linecap="round"/>`}
  $('#dImb').innerHTML=s+'<circle r="6" fill="#C9CFD2"/>';$('#dImbT').innerHTML=nPlaced()?`Dengesizlik<br><b style="color:${bad?'#FF6B6B':'#2DBE5B'}">${fmt(v.m,2)} g</b> / sınır ${fmt(R().tol,2)} g`:'Rotor boş';
- const hd=$('#held');const st=S.tray.find(t=>t.id===S.sel);hd.hidden=!(S.mode==='use'&&st);if(st)hd.textContent='Seçili: '+st.n+' — rotorda bir yuvaya dokun';
+ const hd=$('#held');const st=S.tray.find(t=>t.id===S.sel);hd.hidden=!(S.mode==='use'&&st);if(st)hd.textContent='Seçili: '+st.n+(S.lid==='open'?' — rotorda bir yuvaya dokun':'');
  const ae=document.activeElement;if(ae!==$('#iRpm'))$('#iRpm').value=fmt(S.rpm);if(ae!==$('#iT'))$('#iT').value=mmss(S.sec);$('#iP').value=S.prog?'P'+S.prog:'—';if(ae!==$('#iC'))$('#iC').value=fmt(S.tset)+' °C';$('#bCool').textContent=S.cool?'❄ Ön soğutmayı durdur':'❄ Ön soğutma (FAST TEMP)';$('#bCool').classList.toggle('on',!!S.cool);$('#bCool').disabled=S.mode!=='use'||run;
  $('#bStart').disabled=S.mode!=='use'||run;$('#bStop').disabled=S.mode!=='use'||!run||S.phase==='decel'||S.phase==='error';$('#bLid').textContent=S.lid==='open'?'Kapağı kapat':'Kapağı aç';$('#bLid').disabled=S.mode!=='use'||S.cur>0;
  $('#bRot').disabled=S.mode!=='use'||run||S.lid!=='open'||nPlaced()>0;document.querySelectorAll('#setCard button,#setCard input').forEach(b=>b.disabled=S.mode!=='use'||run)}
@@ -499,8 +505,10 @@ function makeBalance(v){if(S.mode!=='use')return;const sk=S.set,mic=sk==='epp';c
  const ref=S.tray.find(t=>!BAL(t.kind));say(`Su ile <b>${fmt(v,1)} mL</b> denge tüpü hazır (${fmt(m,2)} g). Karşılaştır: ${ref.n} ${fmt(ref.m,2)} g. Şimdi bu tüpü bir yuvaya yerleştir.`);checkPlaced();render()}
 function checkSet(){const min=S.sec/60;const kinds=[...new Set(S.tray.filter(t=>!BAL(t.kind)).map(t=>t.kind))];S.f.set=S.rpm<=ROTORS[SETS[S.set].rotor].max&&kinds.every(k=>verdict(k,S.rpm,min)==='ok')}
 function setRpm(r){S.rpm=Math.max(500,Math.min(DEV_MAX,Math.round(r/10)*10));S.prog=0;checkSet()}
-function spinStep(d,s){if(S.phase!=='idle'||S.mode!=='use')return;if(d==='rpm')setRpm(S.rpm+s*100);else if(d==='t'){S.sec=Math.max(30,Math.min(5940,S.sec+s*30));S.prog=0;checkSet()}else if(d==='c'){S.tset=Math.max(-9,Math.min(40,Math.round(S.tset)+s))}else if(d==='p'){S.prog=(((S.prog||1)-1+s+3)%3)+1;const p=PROGS[S.prog-1];S.rpm=p.rpm;S.sec=p.sec;checkSet()}S.msg=null;render()}
-function devBtn(id){if(S.mode!=='use')return;if(id==='start'){S.phase==='idle'?start():stop();return}if(S.phase!=='idle'){say('Çalışırken yalnızca <b>START/STOP</b> tuşu kullanılabilir.');return}
+function spinStep(d,s){if(S.phase!=='idle'||!AYARLI())return;if(d==='rpm')setRpm(S.rpm+s*100);else if(d==='t'){S.sec=Math.max(30,Math.min(5940,S.sec+s*30));S.prog=0;checkSet()}else if(d==='c'){S.tset=Math.max(-9,Math.min(40,Math.round(S.tset)+s))}else if(d==='p'){S.prog=(((S.prog||1)-1+s+3)%3)+1;const p=PROGS[S.prog-1];S.rpm=p.rpm;S.sec=p.sec;checkSet()}S.msg=null;render()}
+/* parça tanımada da PROG, SELECT ve ayar düğmesi gerçekte ne yaptığını gösterir (START yalnız kullanımda) */
+const AYARLI=id=>S.mode==='use'||(S.mode==='parts'&&(!id||/^(prog|select|knob|knobR|knobL|minus)$/.test(id)));
+function devBtn(id){if(!AYARLI(id))return;if(id==='start'){S.phase==='idle'?start():stop();return}if(S.phase!=='idle'){say('Çalışırken yalnızca <b>START/STOP</b> tuşu kullanılabilir.');return}
  if(id==='rcf'){say('Bu laboratuvarda ayarları <b>rpm</b> ile yapıyoruz; RCF tuşunu kullanmana gerek yok.')}
  else if(id==='select'){S.sel2=S.sel2==='v'?'t':S.sel2==='t'?'c':'v';knobPopYaz();say(`Ayar alanı: <b>${{v:'hız',t:'süre',c:'sıcaklık'}[S.sel2]}</b>. Sağdaki yuvarlak <b>ayar düğmesi</b>: sağa çevirince artar, sola çevirince azalır.`)}
  else if(id==='prog'){spinStep('p',1);say(`Program <b>P${S.prog}</b> yüklendi: ${fmt(S.rpm)} rpm, ${mmss(S.sec)}. Programlar hazır ayarlardır; takılı rotor ve numunen için uygun mu, kontrol et.`);return}

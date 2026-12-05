@@ -334,8 +334,8 @@ function tupHalka(tur,yk){return function(s){var L=s.tray.filter(function(t){ret
  var N=s.slots.length;if(s.sel){for(var k=0;k<N;k++){if(s.slots[k]&&!s.slots[(k+N/2)%N]){L.unshift(['slotHot.'+s.rotor+'.'+((k+N/2)%N)+'.hs',0,46]);break}}}return L.length?L:null}}
 /* ayar düğmesi açılır kutusu açıksa halka sağ/sol düğmede */
 function dugmeHalka(yon){return function(){var k=document.getElementById('kpop');return k&&!k.hidden?['#'+(yon<0?'kL':'kR'),0,0]:['keys.knob',0,54]}}
-function ac_(){return {bolum:'Hazırlık',ask:'<b>Kapağın ön kenarına</b> tıklayarak kapağı açın.',oto:1,halka:KAPAK,izin:['lid'],ok:function(s){return s.lid==='open'}}}
-function kapat_(){return {bolum:'Çalıştırma',ask:'Kapağın ön kenarına tıklayarak <b>kapağı kapatın</b>.',halka:KAPAK,izin:['lid'],ok:function(s){return s.lid==='closed'&&s.f.closed},
+function ac_(){return {bolum:'Hazırlık',ask:'<b>Kapağa</b> tıklayarak kapağı açın.',oto:1,halka:KAPAK,izin:['lid'],ok:function(s){return s.lid==='open'}}}
+function kapat_(){return {bolum:'Çalıştırma',ask:'<b>Kapağa</b> tıklayarak (sarı halkanın gösterdiği yere) <b>kapağı kapatın</b>.',halka:KAPAK,izin:['lid'],ok:function(s){return s.lid==='closed'&&s.f.closed},
   hata:function(){var s=S();return s.lid==='closed'&&!s.f.placed?'Yerleşim tamamlanmadan kapak kapandı. Kapağı yeniden açıp tüpleri dengeli yerleştirin.':''},
   b:'Kapak kapalı',html:'<p>Kapak kapandı. Çalışma sırasında kapak <b>kilitlenir</b>: rotor tamamen durmadan açılamaz. Dönen bir rotora el değmesi ciddi yaralanmaya yol açar; kapağı zorlamayın.</p>'}}
 function start_(){return {bolum:'Çalıştırma',ask:'Kırmızı <b>START/STOP</b> tuşuna basın.',halka:['keys.start',0,40],izin:['key:start'],ok:function(s){return s.phase!=='idle'||!!s.result},
@@ -348,6 +348,8 @@ function sonuc_(ok,kotu){return {bolum:'Sonuç',ask:'<b>Kapağı açın</b> ve t
   html:function(){var r=S().result,k=S().tray.filter(function(t){return t.st}).map(function(t){return t.st}),w=k.indexOf('bad')>=0?'bad':k.indexOf('mid')>=0?'mid':'ok';
    return '<p>'+rpm(r.rpm)+' rpm · '+(r.min).toFixed(1).replace('.',',')+' dakika.</p>'+(w==='ok'?ok:kotu)}}}
 var KOVA='<p>Takılı rotor <b>kovalı (swing-out) rotor</b>: dört kolun ucunda dört kova, her kovada turuncu adaptörde 4 yuva (toplam 16). En fazla <b>4500 rpm</b>. Rotor dönerken kovalar dışa doğru yatay açılır; tüpler dönme sırasında yatay durur, çöken madde tüpün tam dibinde toplanır.</p><p>Yuvalar numaralıdır: <b>1–4</b> birinci kova, <b>5–8</b> ikinci, <b>9–12</b> üçüncü, <b>13–16</b> dördüncü. Karşılıklı kovalar <b>1. ↔ 3.</b> ve <b>2. ↔ 4.</b>; bir yuvanın tam karşısı <b>8 yuva ötesidir</b> (1 ↔ 9, 5 ↔ 13).</p>';
+/* rotorun arka kovası (ekranda en üstte): öndeki kova hazne duvarının arkasında kalır; halkanın ortası görünen kovaya düşer */
+function onKova(){var en=null,y=1e9;for(var k=0;k<16;k++){try{var p=window.scrOf('slotHot.buc.'+k+'.hs');if(p[1]<y){y=p[1];en=k}}catch(e){}}return en==null?['rotorG.buc',0,170]:['slotHot.buc.'+en+'.hs',0,70]}
 var KUR=function(rot){return function(){var s=S();if(s.rotor!==rot){s.rotor=rot;s.slots=Array({buc:16,mic:24,ang:12}[rot]).fill(null);s.tray.forEach(function(t){t.where=null})}var k=document.getElementById('kpop');if(k)k.hidden=true}};
 
 var DERS={
@@ -364,14 +366,14 @@ sentani:{ad:'Cihazı tanıma',ozet:'Santrifüj ne yapar; kapak, ekran, tuşlar t
  {bolum:'Ön panel',ask:'Yanındaki <b>RCF</b> tuşuna tıklayın.',parca:['k_rcf'],halka:['keys.rcf',0,40],
   b:'RCF tuşu',ne:'Hızı g kuvveti olarak gösterir (RCF: yerçekiminin kaç katı).',neden:'Aynı rpm, büyük rotorda daha büyük kuvvet yaratır; yayınlarda bu yüzden g kuvveti verilir.',yanlis:'Bu laboratuvarda ayarlar <b>rpm</b> ile yapılır; RCF tuşunu kullanmanız gerekmez.'},
  {bolum:'Ön panel',ask:'<b>SELECT</b> tuşuna tıklayın.',parca:['k_select'],halka:['keys.select',0,40],
-  b:'SELECT tuşu',ne:'Ayar alanını <b>hız ↔ süre</b> arasında değiştirir.',neden:'Ekranda seçili alanın altı çizilidir. Ayar düğmesi yalnız seçili alanı değiştirir.',yanlis:'Değer girmeden önce altı çizili alana bakın: hızı değiştirmek isterken süreyi değiştirmek sık yapılan bir hatadır.'},
+  b:'SELECT tuşu',ne:'Ayar alanını sırayla değiştirir: <b>hız → süre → sıcaklık</b>.',neden:'Ekranda seçili alanın altı çizilidir. Ayar düğmesi yalnız seçili alanı değiştirir.',yanlis:'Değer girmeden önce altı çizili alana bakın: hızı değiştirmek isterken süreyi değiştirmek sık yapılan bir hatadır.'},
  {bolum:'Ön panel',ask:'Kırmızı <b>START/STOP</b> tuşuna tıklayın.',parca:['k_start'],halka:['keys.start',0,40],
   b:'START/STOP tuşu',ne:'Çalıştırmayı başlatır; çalışırken basılırsa durdurur.',neden:'Durdurulduğunda rotor yavaşlar; kapak ancak rotor tamamen durunca açılır.',yanlis:'Acil durumda da STOP kullanılır; kapak zorlanmaz, rotorun durması beklenir.'},
  {bolum:'Ön panel',ask:'Sağdaki büyük yuvarlak <b>ayar düğmesine</b> tıklayın.',parca:['knob'],halka:['keys.knob',0,54],
-  b:'Ayar düğmesi',ne:'SELECT ile seçilen alanı (hız ya da süre) değiştirir.',neden:'<b>Sağa çevirince artar, sola çevirince azalır.</b> Hız 100 rpm, süre 30 saniye adımlarla değişir. Simülasyonda düğmeye tıklayınca açılan kutudaki ↻ (sağa) ve ↺ (sola) ile çevirirsiniz; basılı tutunca hızlı değişir.',yanlis:'Değeri değiştirdikten sonra ekranı yeniden okuyun.'},
+  b:'Ayar düğmesi',ne:'SELECT ile seçilen alanı (hız, süre ya da sıcaklık) değiştirir.',neden:'<b>Sağa çevirince artar, sola çevirince azalır.</b> Hız 100 rpm, süre 30 saniye adımlarla değişir. Simülasyonda düğmeye tıklayınca açılan kutudaki ↻ (sağa) ve ↺ (sola) ile çevirirsiniz; basılı tutunca hızlı değişir.',yanlis:'Değeri değiştirdikten sonra ekranı yeniden okuyun.'},
  {bolum:'İç parçalar',ask:'İçini görmek için kapağı açın.',dugme:['Kapağı aç',function(){S().lid='open'}],ok:function(s){return s.lidA>.9},
   b:'Rotor haznesi açıldı',html:KOVA},
- {bolum:'İç parçalar',ask:'Kovalardan birine ya da rotorun koluna tıklayın.',parca:['rotor'],halka:['rotorG.buc',0,170],
+ {bolum:'İç parçalar',ask:'Kovalardan birine ya da rotorun koluna tıklayın.',parca:['rotor'],halka:onKova,
   b:'Rotor',ne:'Tüpleri taşıyan, motorla dönen parçadır. Bu cihazın iki rotoru var; yuvalar turuncu halkalı ve numaralıdır.',neden:'<b>Kovalı rotor</b> 4 kova × 4 yuva, en fazla <b>4500 rpm</b> (kan, ekstraksiyon ve Falkon tüpleri). <b>Mikrotüp rotoru</b> 24 × 1,5/2 mL, en fazla <b>14000 rpm</b>. Tüp tipine göre rotor seçilir.',yanlis:'Her rotorun bir <b>en yüksek hızı</b> vardır ve aşılmaz. Kovalı rotorda dört kova her zaman takılı olur; boş kova bile çıkarılmaz.'},
  {bolum:'İç parçalar',ask:'Rotorun ortasındaki <b>somuna</b> tıklayın.',parca:['hub'],halka:['rotorG.buc',-26,50],
   b:'Rotor somunu (mil)',ne:'Rotoru motor miline sabitler.',neden:'Rotor takıldıktan sonra somunun sıkıldığından emin olunur; gevşek rotor dönerken yerinden çıkabilir.',yanlis:'Rotor değiştirirken somun iyice sıkılır; çalışmadan önce rotoru elle hafifçe çevirip yerine oturduğu kontrol edilir.'},
@@ -381,9 +383,9 @@ sentani:{ad:'Cihazı tanıma',ozet:'Santrifüj ne yapar; kapak, ekran, tuşlar t
   b:'Tüpler ve denge',html:'<p>Rafta 5 kan tüpü duruyor. Santrifüjde en önemli kural: <b>tüpler rotora karşılıklı ve eşit ağırlıkta</b> dizilir.</p><p>Dengesiz bir rotor dönerken şiddetle titrer, cihazı tezgâhta yürütür, yatakları ve rotoru bozar. Bu cihaz dengesizliği algılayınca kendini durdurur.</p><p>Tek sayıda tüp varsa karşısına aynı ağırlıkta <b>su dolu bir denge tüpü</b> konur.</p>'},
  {bolum:'Kontrol',test:1}],
  soru:[
- ['Santrifüjde tüpler nasıl dizilir?',['Yan yana, aynı tarafa','Karşılıklı ve eşit ağırlıkta','Rastgele'],1,'Dengesiz rotor titrer ve cihaz durur; rotor ve yataklar zarar görür.'],
- ['Hızı ya da süreyi azaltmak için ne yapılır?',['Ayar düğmesi sola çevrilir','PROG tuşuna basılır','Cihaz kapatılıp açılır'],0,'Sağa çevirince artar, sola çevirince azalır; SELECT hangi alanın değişeceğini seçer.'],
- ['Kapak ne zaman açılabilir?',['Rotor tamamen durduktan sonra','Süre bitmeden önce','Yavaşlarken'],0,'Çalışma sırasında kapak kilitlidir; zorlanmaz.']],
+ ['Santrifüjde tüpler nasıl dizilir?',['Aynı tarafa, yan yana ve sıkı','Karşılıklı ve eşit ağırlıkta','Ağır olanlar iç yuvalara'],1,'Dengesiz rotor titrer ve cihaz durur; rotor ve yataklar zarar görür.'],
+ ['Hızı ya da süreyi azaltmak için ne yapılır?',['Ayar düğmesi sola çevrilir','PROG tuşuna bir kez basılır','RCF tuşu basılı tutulur'],0,'Sağa çevirince artar, sola çevirince azalır; SELECT hangi alanın değişeceğini seçer.'],
+ ['Kapak ne zaman açılabilir?',['Rotor tamamen durduktan sonra','Ekrandaki süre bitince hemen','Rotor yavaşlamaya başlayınca'],0,'Çalışma sırasında kapak kilitlidir; zorlanmaz.']],
  bitti:function(){S().done.parts=1;S().lid='closed'}},
 
 senkan:{ad:'Kan: plazma ayırma',ozet:'Kovalı rotor, karşılıklı dizme, denge tüpü, 4000 rpm 10 dakika.',baslik:'SANTRİFÜJ · KANDAN PLAZMA',mod:'use',gorev:'kan',kur:KUR('buc'),
@@ -417,9 +419,9 @@ senkan:{ad:'Kan: plazma ayırma',ozet:'Kovalı rotor, karşılıklı dizme, deng
  sonuc_('<p>Tüplerde altta koyu kırmızı <b>hücreler</b>, üstte berrak sarı <b>plazma</b>. Plazma, hücre tabakasına dokunulmadan pipetle alınır.</p><p>Aklınızda kalsın:</p><ul><li>Tüpler <b>karşılıklı</b>; tek kalan için <b>denge tüpü</b>.</li><li>Ekranı oku: hız rotorun <b>sınırı içinde</b> mi?</li><li>Kan için <b>4000 rpm, 10 dakika</b>.</li><li>Kapak ancak rotor <b>durunca</b> açılır.</li></ul>','<p>Plazma bulanık; hücreler tam çökmemiş. Kan için daha yüksek hız ya da daha uzun süre gerekir. Bölümü baştan deneyin.</p>'),
  {bolum:'Kontrol',test:1}],
  soru:[
- ['5 kan tüpü santrifüjlenecek. Ne yapılır?',['Beşi yan yana dizilir','Tek kalanın karşısına aynı ağırlıkta su tüpü konur','Bir tüp dışarıda bırakılır, analiz edilmez'],1,'Denge tüpü numuneyle aynı ağırlıkta olmalıdır.'],
- ['Ekranda 13000 rpm yazıyor, kovalı rotor takılı (en fazla 4500 rpm). Ne yapılır?',['Hemen başlatılır','Hız rotorun sınırı içine düşürülür','Süre kısaltılır'],1,'Rotorun en yüksek hızı aşılmaz.'],
- ['Denge tüpüne neden kanla aynı hacimde değil, aynı ağırlıkta su konur?',['Kan sudan yoğundur; eşit hacim eşit ağırlık değildir','Su daha ucuzdur','Fark etmez'],0,'Kan ≈ 1,06 g/mL; denge ağırlığa göre kurulur.']],
+ ['5 kan tüpü santrifüjlenecek. Ne yapılır?',['Beş tüp tek kovaya yan yana dizilir','Tek kalanın karşısına eş ağırlıkta su tüpü konur','Bir tüp dışarıda bırakılır, sonra ayrıca döndürülür'],1,'Denge tüpü numuneyle aynı ağırlıkta olmalıdır.'],
+ ['Ekranda 13000 rpm yazıyor, kovalı rotor takılı (en fazla 4500 rpm). Ne yapılır?',['Ekranda yazdığı gibi başlatılır','Hız, rotorun sınırı içine düşürülür','Hız kalır, süre yarıya indirilir'],1,'Rotorun en yüksek hızı aşılmaz.'],
+ ['Denge tüpüne neden kanla aynı hacimde değil, aynı ağırlıkta su konur?',['Kan sudan yoğundur; eşit hacim eşit ağırlık değildir','Su zamanla buharlaşır; hacmi azalır, ağırlığı değişmez','Kan tüpünün kapağı su tüpününkinden daha ağırdır'],0,'Kan ≈ 1,06 g/mL; denge ağırlığa göre kurulur.']],
  bitti:function(){S().done.kan=1}},
 
 senlle:{ad:'Ekstraksiyon tüplerinde faz ayırma',ozet:'Kovalı rotor, gaz alma, farklı yoğunluklu çözücüler, karşılıklı dizme.',baslik:'SANTRİFÜJ · FAZ AYIRMA',mod:'use',gorev:'lle',kur:KUR('buc'),
@@ -428,8 +430,8 @@ senlle:{ad:'Ekstraksiyon tüplerinde faz ayırma',ozet:'Kovalı rotor, gaz alma,
   html:'<p>Rafta 4 ekstraksiyon tüpü var. Vorteksten sonra içlerindeki iki sıvı (sulu faz ve organik çözücü) bulanık bir emülsiyon hâlinde. Santrifüj iki sıvıyı yeniden ayıracak.</p><ul><li><b>E1, E2</b>: etil asetat (≈ 0,90 g/mL, sudan hafif: üstte kalır)</li><li><b>D1, D2</b>: diklorometan, DCM (≈ 1,33 g/mL, sudan ağır: alta iner)</li></ul><p>İki önemli nokta: organik çözücü tüpte <b>basınç</b> yapar ve iki çözücünün tüpleri <b>aynı ağırlıkta değildir</b>.</p>'},
  ac_(),
  {bolum:'Hazırlık',b:'Kovalı rotor',html:KOVA},
- {bolum:'Hazırlık',ask:'Her tüpün kapağını çeker ocakta yavaşça açıp <b>gazını alın</b>, sonra sıkıca kapatın.',izin:[],canli:function(s){var n=s.tray.filter(function(t){return (t.kind==='ea'||t.kind==='dcm')&&t.vent}).length;return 'Gazı alınan tüp: '+n+' / 4'},
-  dugme:[['E1 gazını al',function(){window.vent('E1')}],['E2',function(){window.vent('E2')}],['D1',function(){window.vent('D1')}],['D2',function(){window.vent('D2')}]],
+ {bolum:'Hazırlık',ask:'Her tüpün kapağını çeker ocakta yavaşça açıp <b>gazını alın</b>, sonra sıkıca kapatın.',izin:[],canli:function(s){var n=s.tray.filter(function(t){return (t.kind==='ea'||t.kind==='dcm')&&t.vent}).length;return 'Gazı alınan tüp: '+n+' / 4'+(n?' ('+s.tray.filter(function(t){return t.vent}).map(function(t){return t.id}).join(', ')+')':'')},
+  dugme:['E1','E2','D1','D2'].map(function(id){return [function(s){var t=s.tray.filter(function(x){return x.id===id})[0];return t&&t.vent?'✓ '+id+' gazı alındı':'💨 '+id+' gazını al'},function(){window.vent(id)}]}),
   ok:function(s){return s.tray.filter(function(t){return t.kind==='ea'||t.kind==='dcm'}).every(function(t){return t.vent})},
   b:'Basınç alındı',html:'<p>Uçucu çözücü vorteks sırasında ısınıp buharlaşır ve tüpte basınç yapar. Gazı alınmadan santrifüje konan tüp <b>sızdırabilir</b> ya da kapağı fırlayabilir; çözücü buharı haznede yayılır.</p><p>Gaz alma her zaman <b>çeker ocakta</b> yapılır.</p>'},
  {bolum:'Yerleştirme',ask:'Dört tüpü yerleştirin: her tüpün karşısına (8 yuva ötesi) <b>aynı çözücüyü</b> taşıyan tüpü koyun (E1 ↔ E2, D1 ↔ D2).',canli:denge,izin:['tube','slot','rack'],
@@ -444,9 +446,9 @@ senlle:{ad:'Ekstraksiyon tüplerinde faz ayırma',ozet:'Kovalı rotor, gaz alma,
  sonuc_('<p>Fazlar net ayrıldı: etil asetat tüplerinde organik faz <b>üstte</b>, DCM tüplerinde <b>altta</b>. Ara yüzde emülsiyon yok.</p><p>Organik faz pipetle alınırken ara yüze dokunulmaz. DCM altta olduğu için pipet sulu fazın içinden geçirilir; bu yüzden DCM’li ekstraksiyonda dikkatli olunur.</p>','<p>Ara yüzde emülsiyon kaldı. Hızı ya da süreyi artırıp yeniden santrifüjleyin.</p>'),
  {bolum:'Kontrol',test:1}],
  soru:[
- ['Organik çözücülü tüp santrifüjden önce neden gazı alınır?',['Çözücü buharı tüpte basınç yapar; tüp sızdırabilir ya da kapak fırlayabilir','Tüp soğusun diye','Gerek yoktur'],0,'Gaz alma çeker ocakta yapılır.'],
- ['Etil asetat tüpünün karşısına ne konur?',['DCM tüpü','Aynı hacimde etil asetat tüpü','Boş tüp'],1,'DCM daha yoğundur; karşılıklı tüpler aynı ağırlıkta olmalı.'],
- ['DCM ile ekstraksiyonda organik faz nerededir?',['Üstte','Altta','Ortada'],1,'DCM sudan ağırdır (1,33 g/mL).']],
+ ['Organik çözücülü tüp santrifüjden önce neden gazı alınır?',['Çözücü buharı basınç yapar; tüp sızdırabilir','Tüp soğusun ve fazlar daha iyi ayrılsın diye','Kapak sıkıysa gaz almaya gerek yoktur'],0,'Gaz alma çeker ocakta yapılır.'],
+ ['Etil asetat tüpünün karşısına ne konur?',['Aynı hacimde DCM içeren tüp','Aynı hacimde etil asetat tüpü','Aynı hacimde su dolu denge tüpü'],1,'DCM daha yoğundur; karşılıklı tüpler aynı ağırlıkta olmalı.'],
+ ['DCM ile ekstraksiyonda organik faz nerededir?',['Üstte, sulu fazın üzerinde','Altta, sulu fazın altında','Ortada, emülsiyon tabakasında'],1,'DCM sudan ağırdır (1,33 g/mL).']],
  bitti:function(){S().done.lle=1}},
 
 senepp:{ad:'Eppendorf: protein çöktürme',ozet:'Rotor değişimi, 7 mikrotüp + denge tüpü, 13000 rpm.',baslik:'SANTRİFÜJ · PROTEİN ÇÖKTÜRME',mod:'use',gorev:'epp',kur:KUR('buc'),
@@ -468,15 +470,18 @@ senepp:{ad:'Eppendorf: protein çöktürme',ozet:'Rotor değişimi, 7 mikrotüp 
   hata:function(){var s=S(),d=s.tray.filter(function(t){return t.kind==='wm'})[0];if(!d||d.where==null)return '';return 'Hâlâ dengesiz ('+g2(window.imb().m)+' g). Denge tüpünü karşısız tüpün tam karşısına koyun.'},
   b:'Rotor dengeli',html:'<p>Sekiz tüp, dört karşılıklı çift. Yüksek hızda küçük bir ağırlık farkı bile büyük kuvvet yaratır; bu yüzden mikrotüp rotorunun sınırı daha dardır.</p>'},
  kapat_(),
- {bolum:'Ayar',ask:'Ekrandaki programı okuyun. Gerekirse <b>PROG</b> ile <b>P2</b>’yi yükleyin (13000 rpm · 10:00).',halka:['keys.prog',0,40],izin:['key:prog'],canli:ekran,ok:function(s){return s.prog===2||(s.rpm>=10000&&s.rpm<=14000&&s.sec>=300)},
+ {bolum:'Ayar',ask:'Ekrandaki programı okuyun. Gerekirse <b>PROG</b> ile <b>P2</b>’yi yükleyin (13000 rpm · 10:00). Ekranda doğru ayar varsa aşağıdaki düğmeyle <b>onaylayın</b>.',halka:function(s){var u=s.prog===2||(s.rpm>=10000&&s.rpm<=14000&&s.sec>=300);return u?['#dersP [data-dg="0"]',0,0]:['keys.prog',0,40]},izin:['key:prog'],canli:ekran,
+  dugme:['✓ Ekranı okudum: ayar uygun',function(){var s=S();s.okundu=(s.prog===2||(s.rpm>=10000&&s.rpm<=14000&&s.sec>=300))?1:-1}],
+  ok:function(s){return s.okundu===1&&(s.prog===2||(s.rpm>=10000&&s.rpm<=14000&&s.sec>=300))},
+  hata:function(){var s=S();return s.okundu===-1?'Ekrandaki ayar protein çöktürme için uygun değil. <b>PROG</b> ile <b>P2</b>’yi (13000 rpm · 10:00) yükleyip yeniden onaylayın.':''},
   b:'P2: 13000 rpm · 10:00',html:'<p>13000 rpm mikrotüp rotorunun sınırı (14000) içinde ve protein peletini sıkılaştırmaya yeter. Kovalı rotorla bu hız <b>asla</b> kullanılmaz.</p>'},
  start_(),bekle_(),
  sonuc_('<p>Dipte sıkı bir <b>protein peleti</b>, üstte berrak <b>süpernatan</b>. Süpernatan, pelete dokunulmadan pipetle alınıp analize (ör. LC-MS/MS) verilir.</p><p>Aklınızda kalsın: mikrotüp → <b>mikrotüp rotoru</b>; karşılıklı diz, tek kalana <b>denge tüpü</b>; yüksek hız ama <b>rotorun sınırı içinde</b>.</p>','<p>Pelet gevşek ya da süpernatan bulanık. Daha yüksek hız (≥ 10000 rpm) gerekir.</p>'),
  {bolum:'Kontrol',test:1}],
  soru:[
- ['Mikrotüpler kovalı rotora konabilir mi?',['Evet','Hayır; mikrotüp rotoru takılır','Yalnız düşük hızda'],1,'Mikrotüp için mikrotüp rotoru takılır; diğer rotorlarda boşta kalır ve kırılabilir.'],
- ['Rotor değiştirmeden önce ne kontrol edilir?',['Cihaz durmuş, kapak açık ve rotor boş mu','Ekran parlaklığı','Tüplerin rengi'],0,'Takılan rotorun somunu da sıkılır.'],
- ['Protein çöktürmede neden yüksek hız gerekir?',['Tüp ısınsın diye','Küçük protein parçacıkları sıkı bir pelet olarak dibe insin diye','Süre kısalsın diye'],1,'Bu laboratuvarda mikrotüp için 13000 rpm, 10 dakika.']],
+ ['Mikrotüpler kovalı rotora konabilir mi?',['Evet, kovadaki adaptörlere oturur','Hayır; mikrotüp rotoru takılır','Yalnız 3000 rpm’in altında konur'],1,'Mikrotüp için mikrotüp rotoru takılır; diğer rotorlarda boşta kalır ve kırılabilir.'],
+ ['Rotor değiştirmeden önce ne kontrol edilir?',['Cihaz durmuş, kapak açık ve rotor boş mu','Soğutma açık ve hazne 4 °C’de mi','Ekranda P1 programı yüklü mü'],0,'Takılan rotorun somunu da sıkılır.'],
+ ['Protein çöktürmede neden yüksek hız gerekir?',['Tüp ısınsın, proteinler yeniden çözünsün diye','Küçük protein parçacıkları sıkı pelet olsun diye','Kovalar yatay açılsın, fazlar ayrılsın diye'],1,'Bu laboratuvarda mikrotüp için 13000 rpm, 10 dakika.']],
  bitti:function(){S().done.epp=1}},
 sensic:{ad:'Sıcaklık, ön soğutma ve kapak kontrolü',ozet:'Sıcaklığı 4 °C’ye ayarla, cihazı önceden soğut (FAST TEMP), tüplerin kapaklarını kontrol et.',baslik:'SANTRİFÜJ · SOĞUTMA VE KAPAK',mod:'use',gorev:'fal',
  kur:function(){KUR('buc')();var s=S();s.lid='closed';s.tset=20;s.temp=22;s.cool=false;s.sel2='v';s.tray.forEach(function(t){t.cap=t.id!=='F3'})},
@@ -492,16 +497,16 @@ sensic:{ad:'Sıcaklık, ön soğutma ve kapak kontrolü',ozet:'Sıcaklığı 4 �
   b:'Ön soğutma başladı',html:'<p>Soğutucu haznedeki havayı ayar sıcaklığına indirir. Kapak <b>kapalı</b> olmalı: açık haznede soğuk hava kaçar. Rotor da hazneyle birlikte soğur; bu yüzden ön soğutma <b>rotor takılıyken</b> yapılır.</p>'},
  {bolum:'Ön soğutma',ask:'Hazne <b>4 °C</b>’ye inene kadar bekleyin (süre hızlandırılmıştır).',bekle:1,izin:[],canli:sicak,ok:function(s){return s.cool&&s.temp<=s.tset+.5},
   b:'Hazne soğudu',html:'<p>Gerçekte 22 °C’den 4 °C’ye inmek <b>10 dakika</b> kadar sürer. Bu yüzden ön soğutma, numuneler hazırlanırken baştan başlatılır.</p><p>Hazne soğuyunca kapak kısa süre açılır, tüpler hızlıca yerleştirilir ve kapak kapatılır. Kapak uzun süre açık kalırsa hazne yeniden ısınır.</p>'},
- {bolum:'Kapaklar',ask:'Raftaki tüplerden birinin <b>kapağı gevşek</b>. Fareyi tüplerin üzerine getirince kapak durumu yazar; kapağı gevşek olan tüpe <b>tıklayın</b>.',halka:function(){return ['tubes.F3',-46,56]},izin:['tube','rack'],ok:function(s){return s.sel==='F3'},
+ {bolum:'Kapaklar',ask:'Raftaki tüplerden birinin <b>kapağı gevşek</b>. Tüplere yakından bakın: gevşek kapak biraz <b>yukarıda ve eğik</b> durur. Fareyi bir tüpün üzerine getirince kapak durumu da yazar. Kapağı gevşek olan tüpe <b>tıklayın</b>.',halka:tupHalka(null),izin:['tube','rack'],ok:function(s){return s.sel==='F3'},
   hata:function(){var s=S();return s.sel&&s.sel!=='F3'?'Bu tüpün kapağı sıkı. Kapağı biraz yukarıda ve eğik duran tüpü bulun.':''},
   b:'Gevşek kapak bulundu',html:'<p>Gevşek kapak dönme sırasında açılabilir: tüp <b>sızdırır</b>, numune kaybolur, hazne kirlenir. Biyolojik numunelerde bu bir <b>enfeksiyon riskidir</b>; organik çözücülerde buhar yayılır.</p>'},
- {bolum:'Kapaklar',ask:'Aşağıdaki düğmeyle seçili tüpün <b>kapağını sıkın</b>.',izin:[],dugme:['🔒 Kapağı sık',function(){window.kapakSik('F3')}],ok:function(s){var t=s.tray.filter(function(x){return x.id==='F3'})[0];return t&&t.cap!==false},
+ {bolum:'Kapaklar',ask:'Aşağıdaki düğmeyle seçili tüpün <b>kapağını sıkın</b>.',izin:[],dugme:['🔒 Kapağı sık',function(){window.kapakSik('F3');S().sel=null;window.render()}],ok:function(s){var t=s.tray.filter(function(x){return x.id==='F3'})[0];return t&&t.cap!==false},
   b:'Bütün kapaklar sıkı',html:'<p>Santrifüjden önce her tüpün kapağı tek tek kontrol edilir. Mikrotüplerde kapak “klik” sesiyle tam kapanana kadar bastırılır.</p><p><b>Gazı alınan tüplerde dikkat:</b> organik çözücülü vidalı tüpün kapağı basıncı almak için gevşetilir; ardından kapak <b>yeniden sıkıca kapatılır</b>. Gevşek bırakılırsa santrifüjde sızdırır.</p>'},
  {bolum:'Kontrol',test:1}],
  soru:[
- ['Yöntemde “4 °C’de santrifüj edildi” yazıyorsa ne yapılır?',['Yalnız sıcaklık 4 °C’ye ayarlanır, hemen başlatılır','Sıcaklık 4 °C’ye ayarlanır ve cihaz tüpler konmadan önce soğutulur (ön soğutma)','Tüpler buzdolabında bekletilir, santrifüj oda sıcaklığında çalışır'],1,'Soğumamış haznede numune ilk dakikalarda ısınır; analitler bozunabilir.'],
+ ['Yöntemde “4 °C’de santrifüj edildi” yazıyorsa ne yapılır?',['Sıcaklık 4 °C’ye ayarlanır, hemen başlatılır','Ayar 4 °C; tüpler konmadan önce ön soğutma yapılır','Tüpler buzdolabında bekler, cihaz oda sıcaklığında çalışır'],1,'Soğumamış haznede numune ilk dakikalarda ısınır; analitler bozunabilir.'],
  ['Ön soğutma sırasında kapak nasıl olmalı?',['Açık','Kapalı'],1,'Açık haznede soğuk hava kaçar, hazne soğumaz.'],
- ['Kapağı gevşek bir tüp santrifüjlenirse ne olur?',['Bir şey olmaz','Kapak dönerken açılabilir; tüp sızdırır, numune kaybolur ve hazne kirlenir','Tüp daha hızlı soğur'],1,'Her tüpün kapağı santrifüjden önce kontrol edilir.'],
+ ['Kapağı gevşek bir tüp santrifüjlenirse ne olur?',['Bir şey olmaz; hazne kapağı tüpü bastırır','Kapak açılabilir; tüp sızdırır, hazne kirlenir','Tüp daha hızlı soğur, numune iyi korunur'],1,'Her tüpün kapağı santrifüjden önce kontrol edilir.'],
  ['Organik çözücülü tüpün gazı alındıktan sonra ne yapılır?',['Kapak gevşek bırakılır','Kapak yeniden sıkıca kapatılır'],1,'Gevşek kalan kapak santrifüjde sızdırır.']]}
 
 };
@@ -1347,14 +1352,14 @@ function ciz(){
   else if(uyari)h+='<div class="ask"><small style="margin-top:0">'+uyari+'</small></div>';
   if(bek&&a.canli)h+='<div class="canli" id="dCanli"></div>';
   if(bek&&a.tut)h+='<div class="alt"><button class="is" id="dTut">✋ Bastır (basılı tutun)</button></div>';
-  if(bek&&a.dugme)h+='<div class="alt">'+dugmeler(a).map(function(d,k){return '<button class="is" data-dg="'+k+'">'+d[0]+'</button>'}).join('')+'</div>';
+  if(bek&&a.dugme)h+='<div class="alt">'+dugmeler(a).map(function(d,k){return '<button class="is" data-dg="'+k+'">'+(typeof d[0]==='function'?d[0](S()):d[0])+'</button>'}).join('')+'</div>';
   if(!a.ask||gecti)h+=aciklama(a);
   var gd=geriDurum();h+='<div class="alt"><button id="dGeri" class="geriAl"'+(gd?'':' disabled')+'>'+(gd==='al'?'↶ Geri al':'‹ Geri')+'</button><button class="p" id="dIleri"'+(a.ask&&!gecti?' disabled':'')+'>Devam ›</button></div>'}
  h+=mkart.apply(null,ruh(a))+cikis();P.innerHTML=h;cikisBagla();canli();
  var g=P.querySelector('#dGeri'),n=P.querySelector('#dIleri');
  if(g)g.onclick=geriAl;if(n)n.onclick=function(){adimKaydi();git(i+1)};
  var t=P.querySelector('#dTut');if(t){t.addEventListener('pointerdown',function(e){e.preventDefault();try{t.setPointerCapture(e.pointerId)}catch(_){}window.startPress()});['pointerup','pointercancel'].forEach(function(ev){t.addEventListener(ev,function(){window.endPress()})})}
- P.querySelectorAll('[data-dg]').forEach(function(b){b.onclick=function(){if(GY){GY.once();GY.eylem()}dugmeler(a)[+b.dataset.dg][1]()}});
+ P.querySelectorAll('[data-dg]').forEach(function(b){b.onclick=function(){if(GY){GY.once();GY.eylem()}dugmeler(a)[+b.dataset.dg][1]();if(dugmeler(a).some(function(d){return typeof d[0]==='function'}))ciz()}});
  P.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){if(cevap!==null)return;cevap=+b.dataset.c;if(cevap===SORU[sn][2])puan++;ciz()}});
  var sd=P.querySelector('#dSoru');if(sd)sd.onclick=function(){sn++;cevap=null;if(sn>=SORU.length){kayit();if(L.bitti)L.bitti();kdDugme();if(KDC&&window.KD.tebrikGerek(KDC.id))setTimeout(function(){window.KD.tebrik(KDC.id)},700)}ciz()};
  var tk=P.querySelector('#dTekrar');if(tk)tk.onclick=function(){ac(D)};
@@ -1365,6 +1370,8 @@ function ruh(a){
  if(a.kocT!=null&&!gecti&&window.speKoc){var k=window.speKoc(a.kocT),ss=S(),lx=ss&&ss.log&&ss.log[0],sp=lx&&!lx.info&&ss.time-lx.t<150?(lx.ciddi?'':'⚠ ')+lx.msg:'';return [sp?'yanlis':k.ops?'bekle':k.h?'bak':'bekle',(sp?'<b style="color:#B3261E">'+sp+'</b><br>':'')+k.is]}
  if(a.test){if(sn>=SORU.length)return ['dogru','Tebrikler! Bölümü bitirdin.'];if(cevap===null)return ['bekle','Soruyu dikkatle oku, sonra yanıtla.'];return cevap===SORU[sn][2]?['dogru','Doğru!']:['yanlis','Olmadı; doğru yanıt işaretlendi. Açıklamayı oku.']}
  if(uyari&&!gecti)return ['yanlis','Hmm… İpucunu okuyup bir daha dene.'];
+ if(a.ask&&!gecti&&a.bekle)return ['bekle','Biraz bekle: cihaz çalışıyor. Bitince adım kendiliğinden geçer.'];
+ if(a.ask&&!gecti&&!a.halka&&a.dugme)return ['bak','Görevi yap: paneldeki <b>düğmeyi</b> kullan.'];
  if(a.ask&&!gecti)return ['bak','Görevi yap: yanıp sönen <b>sarı halka</b> nereye dokunacağını gösterir.'];
  if(gecti)return ['dogru','Harika! Açıklamayı oku, sonra <b>Devam</b>’a bas.'];
  return ['bekle','Açıklamayı oku; hazırsan <b>Devam</b>’a bas.']}

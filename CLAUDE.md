@@ -213,6 +213,15 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   kapağı `t.cap` (gevşekse kapak 3B'de yukarıda ve eğik; ipucunda "kapak gevşek"), `kapakSik`/`kapakGevset`; gevşek kapaklı
   ya da gazı alınmamış tüp dönünce sızar (`t.leak`, haznede birikinti `S.spill`). Yeni ders `sensic` "Sıcaklık, ön soğutma ve
   kapak kontrolü" (5. ders; kilit için gerekli). Atık su tüpü türü `ww`.
+  Chrome'daki Claude'un öğrenci testi bulgularıyla (Aralık 2026) düzeltilenler: kullanımda (ders ve görev) fare bir tüpün
+  üstüne gelince ad/içerik/kapak durumu, açık rotorda bir yuvanın üstüne gelince "Yuva n · karşısı yuva m" yazar (`tupTipAt`,
+  `#tupTip`; derste `#tip` bilerek gizli, parça tanıma onu okur). Parça tanıma dersinde PROG, SELECT ve ayar düğmesi gerçekten
+  çalışır (`AYARLI`; START yalnız kullanımda). "Kovalara tıkla" halkası arka kovada (`onKova`; öndeki kova hazne duvarının
+  arkasında). Gevşek kapak adımında halka bütün tüplerde (cevabı vermez), kapak sıkılınca seçim temizlenir; "rotorda bir
+  yuvaya dokun" yazısı yalnız kapak açıkken. Eppendorf P2 adımı "✓ Ekranı okudum" onayı ister. Gaz alma düğmeleri ✓ gösterir
+  (ders düğmesi yazısı işlev olabilir: `d[0](S)`). Bekleme adımlarında maskot "Biraz bekle" der. Sınav seçenekleri eşit
+  uzunlukta. Tıklama toleransı 10 piksel. Kullanıcı kararı bekleyen: denge tüpü hacmi (kan 4,0 mL; seçenekler 3,0–4,5 mL),
+  yükleme sırasında kamerayı üstten görünüme alma.
 - Ana sayfa "Eğitimler" paneli (`index.html` → `egitimCiz`): ilk açılışta 5 kategori 1→5 öğrenme yolu (renkli kartlar,
   ilerleme çubuğu, Toksi + "Devam et ›" sıradaki konuyu açar); kategoriye dokununca kartlar üstte numaralı şeride
   küçülür, konular kare kartlar (✓ bitti, SIRADAKİ, kısmi %); karta dokununca ayrıntı penceresi (`#ekDt`, bölümler +

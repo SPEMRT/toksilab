@@ -71,6 +71,11 @@ const COZUM = [
       if (L.length) koy(L[0], yer());
     }
   } },
+  { sayfa: 'santrifuj_pilot.html', ask: /tüplerden birinin/, fn: () => {
+    // Gevşek kapaklı tüpü öğrenci bulur (halka bütün tüpleri gösterir): kapağı gevşek olanı seç.
+    const s = window.S, t = s.tray.find(x => x.cap === false);
+    if (t && s.sel !== t.id) window.pickTube(t.id);
+  } },
   { sayfa: 'santrifuj_pilot.html', ask: /denge (mikro)?tüpü hazırlayın/i, fn: () => {
     // Hacim düğmelerini sırayla dene; denge tüpünü karşısız tüpün karşısına koy, olmazsa geri al.
     const s = window.S, N = s.slots.length, h = N / 2;
