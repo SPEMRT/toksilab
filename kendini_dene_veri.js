@@ -40,7 +40,8 @@ window.KD_VERI={
    metin:'Makalede fosforlu kalemle işaretlenen adımları sırayla uygulayın: önce santrifüj, sonra süpernatana iç standart, en son katı faz ekstraksiyonu. Örnekleriniz (CUM, CMT, PAZ) her adımda bir önceki adımda bıraktığınız hâliyle gelir.',
    adimlar:[{gorev:'TL-01',cihaz:'santrifuj',ad:'Santrifüj'},{gorev:'TL-01-P',cihaz:'pipet',ad:'İç standart'},{gorev:'TL-01-S',cihaz:'spe',ad:'SPE'}]},
   /* TL-02: tartımdan başlar; stok derişimi bütün sonuçları etkiler (terazi çıktısı her örneğe yazılır). ornekAd: ekranda gösterilen ad */
-  'TL-02':{id:'TL-02',makale:'TL-02',ad:'Plazmada sentetik kannabinoid',alt:'Makale: TL-2026-002 · Akut zehirlenme olgusu',
+  /* gizli: şimdilik Kendini Dene'de görünmez (kullanıcı isteği; makale genişletilecek). Testler localStorage toksilab_gizliGoster='1' ile açar */
+  'TL-02':{id:'TL-02',gizli:true,makale:'TL-02',ad:'Plazmada sentetik kannabinoid',alt:'Makale: TL-2026-002 · Akut zehirlenme olgusu',
    ornekler:['HASTA','QCL','QCH'],ornekAd:{QCL:'QC-L',QCH:'QC-H'},
    metin:'Makalede fosforlu kalemle işaretlenen adımları sırayla uygulayın: önce referans standardı tartıp stok çözeltiyi hazırlayın, sonra plazma örneklerine soğuk asetonitril ekleyin, en son vortekslenen tüpleri santrifüjleyin. Örnekleriniz (HASTA, QC-L, QC-H) her adımda bir önceki adımda bıraktığınız hâliyle gelir.',
    adimlar:[{gorev:'TL-02-T',cihaz:'terazi',ad:'Stok tartımı',is:'1,00 mg MDMB-4en-PINACA tart, balon jojeye aktar.'},

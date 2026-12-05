@@ -20,7 +20,7 @@ async function sahne(tarayici, port, zid, govde) {
   s.on('pageerror', e => hatalar.push(e.message));
   await yonlendir(s);
   // dersler bitmiş; zincir defteri sayfalar arasında korunur
-  await s.addInitScript(d => { if (localStorage.getItem('toksilab_zincir_test')) return; localStorage.setItem('toksilab_zincir_test', '1');
+  await s.addInitScript(d => { if (localStorage.getItem('toksilab_zincir_test')) return; localStorage.setItem('toksilab_zincir_test', '1'); localStorage.setItem('toksilab_gizliGoster', '1');
     const o = {}; d.forEach(k => o[k] = { bitti: 1 }); localStorage.setItem('toksilab_ders_v1', JSON.stringify(o)) }, DERSLER);
   const tikla = async sel => { await s.waitForSelector(sel, { timeout: 60000 }); await s.click(sel) };
   const ctx = {

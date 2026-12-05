@@ -75,8 +75,8 @@ body{overflow-x:hidden}button{font:inherit;color:inherit;cursor:pointer;border:0
 .bk .ic{font-size:44px;line-height:1}.bk h2{font:700 30px/1.05 var(--f-display)}.bk p{font-size:15px;line-height:1.5;color:#C3D2D6}
 .bk .chips{display:flex;gap:6px;flex-wrap:wrap}.bk .chips span{font:600 11px var(--f-mono);padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.07);color:#B7C8CD}
 .bk .go{display:inline-block;justify-self:start;font-weight:700;font-size:15px;background:var(--a);color:#06141A;border-radius:12px;padding:10px 16px}
-.bk.buyuk{grid-row:1/4;align-content:end;min-height:clamp(250px,34vh,400px);background:radial-gradient(circle at 85% 15%,rgba(43,217,192,.32),transparent 58%),var(--card)}
-.bk.buyuk .ic{position:absolute;top:22px;left:22px;font-size:64px}.bk.buyuk h2{font-size:clamp(34px,4vw,46px)}
+.bk.buyuk{grid-row:1/3;align-content:end;min-height:clamp(250px,34vh,400px);background:radial-gradient(circle at 85% 15%,rgba(43,217,192,.32),transparent 58%),var(--card)}
+.bk.buyuk .ic{font-size:52px}.bk.buyuk h2{font-size:clamp(34px,4vw,46px)}
 .bk.kucuk{grid-template-columns:52px 1fr;align-items:center;padding:14px 18px;gap:12px}.bk.kucuk .ic{font-size:38px}.bk.kucuk h2{font-size:25px}.bk.kucuk p{font-size:13.5px;line-height:1.45}
 .bk.kucuk>div{grid-template-columns:1fr auto;column-gap:14px;row-gap:4px;align-items:center}.bk.kucuk>div>h2,.bk.kucuk>div>p{grid-column:1}.bk.kucuk .go{grid-column:2;grid-row:1/3;align-self:center;padding:9px 14px;font-size:14px;white-space:nowrap}
 @media (max-width:560px){.bk.kucuk>div{grid-template-columns:1fr}.bk.kucuk .go{grid-column:1;grid-row:auto;justify-self:start}}
@@ -244,8 +244,9 @@ body{overflow-x:hidden}button{font:inherit;color:inherit;cursor:pointer;border:0
    <button class="bk kucuk" data-p="egitim" style="--a:#5B9BFF"><span class="ic">🎓</span><div><h2>Eğitimler</h2>
     <p>Temel becerilerden cihazlara ve baştan sona analiz modüllerine: 5 adımlık öğrenme yolu.</p><span class="go">Eğitimi seç ›</span></div></button>
    <button class="bk kucuk kdBk" id="kdAna" style="--a:#F2C230"><span class="ic">📝</span><div><h2>Kendini Dene</h2>
-    <p>Bir makalenin örnek hazırlama protokolünü baştan sona uygula: tartımdan santrifüje, SPE’ye; aynı örneklerle, ipucusuz.</p><span class="go">Kendini dene ›</span></div></button>
-   <a class="bk kucuk" href="vakalar.html" style="--a:#FF6B7A"><span class="ic">🕵️</span><div><h2>Adli Vakalar</h2>
+    <p>Bir makalenin örnek hazırlama protokolünü baştan sona uygula: santrifüjden SPE’ye; aynı örneklerle, ipucusuz.</p><span class="go">Kendini dene ›</span></div></button>
+   <!-- Adli Vakalar kartı şimdilik gizli (kullanıcı isteği); geri açmak için hidden ve .bento .bk.buyuk satır sayısını (1/3 → 1/4) düzelt -->
+   <a class="bk kucuk" href="vakalar.html" style="--a:#FF6B7A;display:none" hidden><span class="ic">🕵️</span><div><h2>Adli Vakalar</h2>
     <p>Vaka dosyasını incele, doğru analizi seç, sonucu yorumla.</p><span class="go">Vakalara git ›</span></div></a>
   </div>
   <div class="anaDevam" id="anaDevam" hidden></div>
@@ -469,7 +470,7 @@ const NS_T=[['bas','🚀','Başlarken','4 adımda siteyi tanı','#2BD9C0'],['isa
 const NS_A=[['#2BD9C0','🏛️','Laboratuvarı tanı','Koridoru ve odaları gez; cihazların yerini gör. Cihaza dokununca kısa bilgi kartı açılır.'],
  ['#5B9BFF','🎓','Öğrenme yolunu seç','Eğitimler’de 5 adımlık yol var. Sıradaki konu sarı etiketle işaretli; istediğin konuya da atlayabilirsin.'],
  ['#F2B632','👆','Sarı halkayı izle','Derslerde yanıp sönen sarı halka nereye dokunacağını gösterir. Maskotun ipucu verir; hata yapmak serbest.'],
- ['#F2C230','📝','Kendini dene','Cihaz derslerini bitirince Kendini Dene açılır: bir makalenin protokolünü baştan sona ipucusuz uygula, raporunu gör. Sonra Adli Vakalar’da öğrendiklerini sına.']];
+ ['#F2C230','📝','Kendini dene','Cihaz derslerini bitirince Kendini Dene açılır: bir makalenin protokolünü baştan sona ipucusuz uygula, raporunu gör.']];
 const NS_I=[['💾','İlerleme','Bitirdiğin bölümler bu tarayıcıda saklanır; aynı cihazdan kaldığın yerden devam edersin.'],['⌨️','3B kontroller','Sürükle: bak · W A S D: yürü · tekerlek: yakınlaş. Telefonda dokun ve kaydır.'],['⚡','Performans','Ekran takılıyorsa üstteki Performans modunu aç: gölgeler kapanır, akıcılık artar.']];
 const NS_F=[['💾','İlerlemem nerede saklanıyor?','Bu tarayıcıda. Hesap ya da giriş gerekmez, kişisel bilgi toplanmaz. Başka tarayıcıda, başka bilgisayarda ya da gizli pencerede ilerleme görünmez; tarayıcı verilerini silersen ilerleme de silinir.'],
  ['🧪','Yanlış yaparsam ne olur?','Hiçbir şey bozulmaz. Maskot ne yanlış gittiğine dair ipucu verir; tekrar denersin. Son yaptığını <b>↶ Geri al</b> ile geri alabilirsin (art arda basınca adım adım geriye gider). Bir bölümü baştan almak için <b>☰ Bölümler</b>’den seçmen yeterli.'],

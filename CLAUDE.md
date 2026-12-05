@@ -193,6 +193,9 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   (> 2 mL/dk), yüklemede pH hedef dışı (⚠). TL-01 zincirinde artık "izlenmedi" kalmadı. Test: `node tests/zincir.js` (santrifüjde
   CMT sızar, pipette PAZ'a iç standart eklenmez, SPE gerçek yapılır: CUM güvenilir, CMT şüpheli, PAZ geçersiz; ~10 dk). SPE test
   yardımcıları ortak dosyada: `tests/spe_yardim.js`; pipet ve terazi yardımcıları `tests/yardim.js`.
+  **TL-02 zinciri şimdilik gizli** (kullanıcı isteği; makale kalibrasyon/hesap adımlarıyla genişletilecek, taslak konuşuldu, onay bekliyor):
+  veride `gizli:true`, `kendini_dene.js` `zListe()` gizli zincirleri listelemez; localStorage `toksilab_gizliGoster='1'` gösterir
+  (`tests/zincir.js` bunu koyar). Terazinin zinciri kalmadığı için terazi sayfasında Kendini Dene "Yakında".
   **TL-02 zinciri** ("Plazmada sentetik kannabinoid"): Terazi TL-02-T (stok tartımı) → Pipet TL-02-P (plazma + ACN) → Santrifüj TL-02
   (vorteks + santrifüj); örnekler HASTA, QCL, QCH (ekranda `ornekAd`: QC-L, QC-H; `zOad`), adım açıklamaları adımın `is` alanında.
   Terazi `kdZincirCikti`: balon jojedeki gerçek madde hedeften ≤ %2 sapar sorun yok, %2–10 ⚠ ("sonuçlar ~%x düşük/yüksek çıkar":
@@ -219,7 +222,7 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   Başla). İlerleme `IZ` tablosuyla: cihaz/HS dersleri `toksilab_ders_v1` (ders kimlikleri), kalibrasyon
   `toksilab_kalibrasyon_v1` (8 bölüm), analiz modülü `TLE`. Yeni ders eklenince `IZ`'ye kimlikleriyle ekle.
 - Ana sayfa (`index.html`): karşılama "Bir laboratuvar. Sınırsız deneme. Gerçek bir deneyim." (anahtar kelimeler
-  turkuaz) ve bento kartlar (Laboratuvarı Tanı büyük; sağda alt alta Eğitimler, Kendini Dene, Adli Vakalar küçük ve yatay); 1366×768 ekrana sığacak kadar
+  turkuaz) ve bento kartlar (Laboratuvarı Tanı büyük; sağda alt alta Eğitimler ve Kendini Dene küçük ve yatay; **Adli Vakalar kartı şimdilik gizli**, kullanıcı isteği: `hidden` + `display:none`, `egitimler.html` menüsündeki bağlantı da kaldırıldı; `vakalar.html` duruyor); 1366×768 ekrana sığacak kadar
   sade. Kullanıcı isteğiyle kaldırılanlar: büyük Toksi ve balonu, sayaçlar, "ToksiLab ekibi" bölümü, üst menüdeki
   "Hakkında" ve "Eğitimler" (Hakkında paneli `#hakkinda` adresiyle hâlâ açılır). İlerleme varsa "Kaldığın yer ·
   Devam et" şeridi (`anaCiz`). İlerleme yalnızca tarayıcıda (localStorage); hesap/sunucu yok.

@@ -25,7 +25,8 @@ function mak(x){return typeof x.makale==='string'?V.makaleler[x.makale]:x.makale
 function dersBitti(id,o){if(id==='sistani'&&!(o.sistani&&o.sistani.bitti))return !!(o.hstani&&o.hstani.bitti&&o.gctani&&o.gctani.bitti);return !!(o[id]&&o[id].bitti)}
 /* V.tekGizli (kullanıcı kararı): tek cihaz görevleri gizli; Kendini Dene yalnız zincirlerden (tam protokol) oluşur. Cihaz,
    içinde geçtiği zincir açılınca (zincirdeki bütün cihazların dersleri bitince) "açık" sayılır. Tek görevler ?tek=1 ile açılır (testler). */
-function cihazZ(cid){return Object.keys(V.zincirler||{}).filter(function(z){return V.zincirler[z].adimlar.some(function(a){return a.cihaz===cid})})}
+function zListe(){var g=false;try{g=localStorage.getItem('toksilab_gizliGoster')==='1'}catch(e){}return Object.keys(V.zincirler||{}).filter(function(z){return g||!V.zincirler[z].gizli})}
+function cihazZ(cid){return zListe().filter(function(z){return V.zincirler[z].adimlar.some(function(a){return a.cihaz===cid})})}
 function durum(c){var o=oku(LD),b=c.dersler.filter(function(d){return dersBitti(d,o)}).length,g=kd().g;
  if(V.tekGizli){var zs=cihazZ(c.id),zd=zs.map(zincirDurum),en=zk().en;
   return {zincir:zs,yakinda:!zs.length,acik:zd.some(function(d){return d.acik}),biten:b,toplam:c.dersler.length,
@@ -274,7 +275,7 @@ function zincirYol(zid,d){var Z=d.Z,k=d.kayit,bitti=!!(k&&k.bitti),i0=bitti?Z.ad
  return '<div class="zY">'+h+'<aside class="zYan"><div class="kdTanit">'+maskot('dogru')+'<div>Bu bir <b>final sınavı</b>. Örneklerin bir tezgâhtan ötekine <b>bıraktığın hâliyle</b> gider. Puan en sonda.</div></div>'+
   '<div class="zOrn"><h4>ÖRNEKLER</h4>'+orn+'</div></aside></div>'}
 /* cihaz seçimi ekranında "Tam protokol" bölümü */
-function zincirBolum(){var L=Object.keys(V.zincirler||{});if(!L.length)return '';
+function zincirBolum(){var L=zListe();if(!L.length)return '';
  var h='<div class="kdZ"><h3>🔗 Tam protokol <small>Bir makalenin bütün örnek hazırlama adımları, aynı örneklerle, sırayla</small></h3>';
  L.forEach(function(zid){var d=zincirDurum(zid),Z=d.Z,m=V.makaleler[Z.makale];
   var dr=!d.acik?'🔒 '+(Z.adimlar.length-d.eksik.length)+'/'+Z.adimlar.length+(V.tekGizli?' cihazın dersleri bitti':' görev tamamlandı'):d.adim>=0?'Devam: adım '+(d.adim+1)+'/'+Z.adimlar.length:d.en?(d.en.kritik?'Denendi':'✓ Tamamlandı')+'<br>Uygulama '+d.en.u+'/'+d.en.uT+' · Sonuç '+d.en.s+'/'+d.en.sT:'Başlanmadı';
