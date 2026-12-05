@@ -244,6 +244,13 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   100,0 µL" ve kabul sınırı; doğru işlemde sonuca ±0,3–0,8 % rastgele sapma (`evaluate`). Bitirmede yeni adım: standa asmadan önce hacim
   en üst değere (`MX`; kanda zaten 200 µL → yalnız açıklama). Quizler: kan "uçla birlikte tıbbi atığa", P10 sorusunda P20 seçeneği,
   piptani 3. soru "Sıvı çekmeden önce pistona nerede basılır?", seçenekler benzer uzunlukta (doğru yanıt en uzun seçenek değil).
+  **Parça 3 (kontrollü hatalar):** hata adımı geçirmez, panel turuncu (ortak motorda `kH`: hata metninde "↶ Geri al" varsa), maskot
+  "sık yapılan hata… Geri al ile düzelt" der, halka ↶ Geri al'ı gösterir (`GERIH`). C1 yanlış pipet (pipsu, `o.secimHata`; hacim kutusu
+  kırmızı, `#vpN` "Sınırda takıldı"), C2 kaynakta havada bırakma (`t.hava`), C3 hedefte piston uç sıvıdayken bırakma (`t.geri`), C4
+  terste yalnız 1. durakla daldırma, C5/C7 sıvıda pistona basma → kabarcık (`S.kab`, 3B `K.kabM` + köpük `K.kopuk`; ters 2. durak
+  hedefte de), C6 ön ıslatmada pistonu uç dışarıdayken bırakma. Havada durak adımlarında `geriTam` kabarcığı ve daldırmayı birlikte
+  geri alır. Bitirmeye kaynak tüp kapağını kapatma adımı (`srckapak`, `S.srcKapali`; kapalı tüpe girilmez). pipstok ve pipdcm'de
+  azalan ipucu (`azIpucu`); `tests/dersler.js` gerekirse "💡 İpucu göster"e basar. Ön ıslatılmamış DCM ucu 1 sn'de damlar.
 - Vorteks, ultrasonik banyo ve ultra saf su Kendini Dene'de yok (kullanıcı kararı; ileride zincir görevlerin adımı): cihaz
   listesinden çıkarıldı, bu yüzden sayfalarında Kendini Dene düğmesi/kartı da çıkmaz.
 - Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince
