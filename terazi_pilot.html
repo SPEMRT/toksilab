@@ -157,7 +157,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 const MEDIA=/github\.io$/.test(location.hostname)?'':'https://spemrt.github.io/toksilab/';const AVATAR=MEDIA+'avatar.jpg';const $=s=>document.querySelector(s);$('#av').src=AVATAR;
-const fmt=(n,d=0)=>Number(n).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt=(n,d=0)=>{const t=Number(n).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});return /^[-−]0(,0*)?$/.test(t)?t.slice(1):t};
 const g6=mg=>{const v=mg/1000;const s=Math.abs(v).toFixed(6).replace('.',',');return (v<-5e-7?'−':'')+s};
 const BOAT={al:{n:'Alüminyum tartım kayığı',m:148.62},pl:{n:'Plastik tartım kayığı',m:212.47}};
 const TASKS=[{id:'parts',t:'Parçaları tanı',d:'Fareyi parçaların üzerine getir (8 parça).'},
@@ -197,17 +197,19 @@ const UY=t=>`<b style="color:#C62828">⚠ ${t}</b>`;
 function tartimSorunlari(){const L=[];if(!levelOk())L.push('Terazi düz değil: su terazisindeki kabarcık halkanın içinde değil. Düz olmayan terazide tartım yanlış çıkar; önce ayaklarla kabarcığı ortala.');if(S.boat&&!tareOk())L.push('Kayığın darası alınmadı: ekrandaki değere kayığın ağırlığı da dahil. Madde eklemeden önce <b>→T← Dara</b> alınır.');if(!S.cal)L.push('İç kalibrasyon yapılmadı (Ayarlar → İç kalibrasyon). Terazi düzlendikten sonra kalibrasyon yapılmalı.');return L}
 /* ---------- fizik ---------- */
 function trueMass(){return (S.boat?BOAT[S.boat].m:0)+S.powder+S.spill}
-function reading(){let r=trueMass()-S.tare-S.zero;if(!levelOk())r+=.004*Math.hypot(S.lev.x,S.lev.y)+.02;return r}
+function reading(){let r=trueMass()-S.tare-S.zero+(S.stat||0);if(!levelOk())r+=.004*Math.hypot(S.lev.x,S.lev.y)+.02;return r}
 function disturb(){S.lastDist=performance.now()}
 function amp(){const open=(S.doorL>.5)+(S.doorR>.5);let a=open===0?.0004:open===1?.012:.035;if(S.hand>0)a=Math.max(a,.06);if(S.calRun)a=.0005;return a}
 /* kararlı: kapılar kapalı, dokunulmamış, 2,2 sn geçmiş ve ekran değeri gerçek okumaya oturmuş (1 mg tartımda %3 fark bile önemli) */
-function stable(){return S.doorL<.05&&S.doorR<.05&&S.hand<=0&&!S.calRun&&performance.now()-S.lastDist>2200&&Math.abs(S.disp-reading())<.003}
+const statikVar=()=>S.boat==='pl'&&S.task==='w10'&&!KDG;
+function stable(){return !statikVar()&&S.doorL<.05&&S.doorR<.05&&S.hand<=0&&!S.calRun&&performance.now()-S.lastDist>2200&&Math.abs(S.disp-reading())<.003}
 let lastT=performance.now();
 function tick(){const now=performance.now(),dt=Math.min(.3,(now-lastT)/1000);lastT=now;
  S.doorL+=((S.tL)-S.doorL)*Math.min(1,dt*5);S.doorR+=((S.tR)-S.doorR)*Math.min(1,dt*5);if(S.hand>0)S.hand-=dt;
 
  if(S.calRun){S.calRun-=dt;if(S.calRun<=0){S.calRun=0;S.cal=true;S.ev.cal=true;disturb();if(ot()){OT.kalT=Date.now();olay('kalibrasyon',{lev:levelOk()})}say('İç kalibrasyon tamamlandı ✓. Terazi içindeki referans ağırlıkla kendini ayarladı. Bu, sıcaklık değişince ve her gün işe başlarken yapılır.');if(S.task==='level'){S.done.level=1}render()}}
  const r=reading(),settle=performance.now()-S.lastDist<2200;const a=amp()*(settle?3:1);S.disp+=(r-S.disp)*(settle?.18:.5)+(Math.random()-.5)*a;
+ if(statikVar())S.stat=(S.stat||0)+dt*.04*(1+Math.sin(now/900)*.3);else if(S.stat)S.stat=0;
  if(S.pendingTare&&stable()){S.pendingTare=false;doTare()}
  if(S.pendingSave&&!S.tL&&!S.tR&&stable()){S.pendingSave=false;key('s')}
  renderLive()}
@@ -225,7 +227,7 @@ function drawScreen(){if(!stex)return;const st=stable(),lv=levelOk();const dd=dv
  c.fillStyle='#24333B';c.fillRect(0,0,1000,58);c.fillStyle='#fff';c.font='600 28px "Source Sans 3",sans-serif';c.textAlign='left';c.fillText('Tartım  ·  Yöntem: Genel tartım',26,39);c.textAlign='right';c.fillText('MY-Terazi µ6',974,39);
  c.textAlign='left';const gx=95,gy=180,col=lv?'#1FAF50':'#E5484D';c.beginPath();c.arc(gx,gy,64,0,7);c.fillStyle='#EAF6EE';c.fill();c.lineWidth=7;c.strokeStyle=col;c.stroke();c.strokeStyle='#9AA4A9';c.lineWidth=2;c.beginPath();c.moveTo(gx-56,gy);c.lineTo(gx+56,gy);c.moveTo(gx,gy-56);c.lineTo(gx,gy+56);c.stroke();c.lineWidth=3;c.strokeStyle='#5E686D';c.beginPath();c.arc(gx,gy,21,0,7);c.stroke();
  const bx=gx+Math.max(-46,Math.min(46,S.lev.x*11)),by=gy+Math.max(-46,Math.min(46,S.lev.y*11));c.beginPath();c.arc(bx,by,17,0,7);c.fillStyle=col;c.fill();c.beginPath();c.arc(bx-5,by-6,5,0,7);c.fillStyle='rgba(255,255,255,.8)';c.fill();
- c.font='700 30px "IBM Plex Mono",monospace';c.fillStyle=st?'#1E9E4A':'#C98A06';c.fillText(st?'● KARARLI':'○ kararsız',182,104);if(!lv){c.fillStyle='#E5484D';c.fillText('SEVİYE!',182,146)}
+ c.font='700 30px "IBM Plex Mono",monospace';c.fillStyle=!lv?'#AEB6BA':st?'#1E9E4A':'#C98A06';c.fillText(st?'● KARARLI':'○ kararsız',182,104);if(!lv){c.fillStyle='#E5484D';c.fillText('SEVİYE!',182,146)}
  c.textAlign='right';c.fillStyle='#132228';c.font='600 66px "IBM Plex Mono",monospace';const uw=c.measureText(dd.u).width;if(!S.calRun)c.fillText(dd.u,980,268);c.font=(S.calRun?'600 74px':'600 120px')+' "IBM Plex Mono",monospace';c.fillText(val,S.calRun?975:960-uw,268);
  c.textAlign='center';KEYS.forEach(([k,l,cx])=>{c.fillStyle=k==='s'?'#2DBE5B':'#D5E0E7';c.beginPath();c.roundRect(cx-110,306,220,76,14);c.fill();c.fillStyle=k==='s'?'#fff':'#132228';c.font='700 36px "Source Sans 3",sans-serif';c.fillText(l,cx,356)});
  stex.needsUpdate=true}
@@ -246,9 +248,9 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
   glassEdge:new THREE.MeshStandardMaterial({color:'#9FD3D0',roughness:.1,transparent:true,opacity:.55}),
   bench:new THREE.MeshStandardMaterial({color:'#FFFFFF',roughness:.55,map:noiseTex('#7F8E95',12,512,2600)}),
   wall:new THREE.MeshStandardMaterial({color:'#B7CAD0',roughness:.9}),teal:new THREE.MeshPhysicalMaterial({color:'#1F9A97',roughness:.35,clearcoat:.6,clearcoatRoughness:.3}),graph:new THREE.MeshPhysicalMaterial({color:'#2E373C',roughness:.4,clearcoat:.5}),
-  powder:new THREE.MeshStandardMaterial({color:'#F7F3E8',roughness:.95}),
-  alBoat:new THREE.MeshStandardMaterial({color:'#DCE1E4',metalness:.8,roughness:.38,side:THREE.DoubleSide}),
-  plBoat:new THREE.MeshPhysicalMaterial({color:'#FFFFFF',roughness:.3,transparent:true,opacity:.82,clearcoat:.6,side:THREE.DoubleSide})};
+  powder:new THREE.MeshStandardMaterial({color:'#F2E2AE',roughness:.95}),
+  alBoat:new THREE.MeshStandardMaterial({color:'#D3D9DC',metalness:.1,roughness:.35,emissive:'#3A4246',side:THREE.DoubleSide}),
+  plBoat:new THREE.MeshPhysicalMaterial({color:'#8FCDEF',roughness:.3,transparent:true,opacity:.62,clearcoat:.6,side:THREE.DoubleSide})};
  M.bench.map.wrapS=M.bench.map.wrapT=THREE.RepeatWrapping;M.bench.map.repeat.set(5,3);
  const add=(geo,mat,x,y,z,par=scene,sh=true)=>{const m=new THREE.Mesh(geo,mat);if(mat===M.glass&&geo.type==='BoxGeometry'){m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:'#7DBAB4',transparent:true,opacity:.9})))}m.position.set(x,y,z);m.castShadow=sh;m.receiveShadow=true;par.add(m);return m};
  const RB=(w,h,d,r)=>new RoundedBoxGeometry(w,h,d,4,r);
@@ -331,11 +333,19 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
   add(new THREE.CylinderGeometry(1.7,1.7,5.2,32),new THREE.MeshPhysicalMaterial({color:'#7A3E0E',roughness:.15,transparent:true,opacity:.92,clearcoat:1}),0,2.6,0,g);
   add(new THREE.CylinderGeometry(1.75,1.75,2.2,32,1,true),new THREE.MeshStandardMaterial({map:canvasTex(512,128,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#132228';c.font='700 40px "Source Sans 3",sans-serif';c.fillText('REFERANS STD.',20,52);c.font='500 30px "IBM Plex Mono",monospace';c.fillText('Lot 2611 · ≥99,8 %',20,100)}),roughness:.6}),0,2.5,0,g,false);
   add(new THREE.CylinderGeometry(.9,.9,.5,24),new THREE.MeshPhysicalMaterial({color:'#F7F3E8',roughness:.9}),0,5.0,0,g,false);
-  add(new THREE.CylinderGeometry(1.8,1.8,1.4,32),M.dark,3.4,.7,1.4,g);
+  K.viCap=add(new THREE.CylinderGeometry(1.8,1.8,1.4,32),M.dark,3.4,.7,1.4,g);
   hot(add(new THREE.BoxGeometry(5,7,5),new THREE.MeshBasicMaterial({visible:false}),.6,3.2,.4,g,false),'item:vi');K.labVi=lab('Standart',37,22.6);K.itvi=g}
+ /* kirli (kullanılmış) spatula kabı ve atık kutusu (derste; Kendini Dene'nin kendi tezgâhı var) */
+ {const g=new THREE.Group();g.position.set(47,0,12);scene.add(g);K.kirM=new THREE.MeshPhysicalMaterial({color:'#F2E2D0',roughness:.3,transparent:true,opacity:.5,side:THREE.DoubleSide});add(new THREE.CylinderGeometry(1.8,1.6,5,32,1,true),K.kirM,0,2.5,0,g,false);
+  add(new THREE.CircleGeometry(1.6,32),M.glass,0,.05,0,g,false).rotation.x=-Math.PI/2;K.kirSp=[];
+  for(let k=0;k<3;k++){const q=new THREE.Group();q.position.set(0,.3,0);q.rotation.set(.18*Math.cos(k*1.7),0,.22*Math.sin(k*1.9+.4));g.add(q);add(new THREE.BoxGeometry(.24,9,.55),M.steel,0,4.5,0,q);add(new THREE.SphereGeometry(.55,16,8),M.steel,0,9,0,q).scale.set(1,1.3,.35);add(new THREE.SphereGeometry(.35,10,6),M.powder,0,9.2,.12,q,false);q.visible=false;K.kirSp.push(q)}
+  hot(add(new THREE.BoxGeometry(4.6,11,4.6),new THREE.MeshBasicMaterial({visible:false}),0,5,0,g,false),'item:kir');K.lbkir=lab('Kirli spatula',47,16.4);K.itkir=g}
+ {const g=new THREE.Group();g.position.set(17,0,33);scene.add(g);add(new THREE.CylinderGeometry(2.3,2,4.4,32),new THREE.MeshStandardMaterial({color:'#5B6770',roughness:.6}),0,2.2,0,g);add(new THREE.CylinderGeometry(2.45,2.45,.35,32),M.dark,0,4.45,0,g);
+  K.atikB=[];for(let k=0;k<3;k++){const b=boatMesh(M.alBoat);b.scale.setScalar(.45);b.position.set(-.6+k*.6,4.7+k*.12,0);b.rotation.set(.3,k,.2);b.visible=false;g.add(b);K.atikB.push(b)}
+  hot(add(new THREE.BoxGeometry(5.4,6,5.4),new THREE.MeshBasicMaterial({visible:false}),0,2.8,0,g,false),'item:atik');K.lbatik=lab('Atık',17,37.2);K.itatik=g}
  /* temiz spatula kabı */
  {const g=new THREE.Group();g.position.set(22,0,13);scene.add(g);
-  add(new THREE.CylinderGeometry(1.7,1.5,5,32,1,true),M.glass,0,2.5,0,g,false);add(new THREE.CircleGeometry(1.5,32),M.glass,0,.05,0,g,false).rotation.x=-Math.PI/2;
+  K.shM=M.glass.clone();add(new THREE.CylinderGeometry(1.7,1.5,5,32,1,true),K.shM,0,2.5,0,g,false);add(new THREE.CircleGeometry(1.5,32),M.glass,0,.05,0,g,false).rotation.x=-Math.PI/2;
   const mk=(rx,rz)=>{const s=new THREE.Group();s.position.set(0,.3,0);s.rotation.set(rx,0,rz);g.add(s);add(new THREE.BoxGeometry(.24,10,.55),M.steel,0,5,0,s);add(new THREE.SphereGeometry(.55,16,8),M.steel,0,10,0,s).scale.set(1,1.3,.35);return s};
   mk(.12,.16);K.shSp=mk(-.1,-.2);
   hot(add(new THREE.BoxGeometry(5,12,5),new THREE.MeshBasicMaterial({visible:false}),0,5,0,g,false),'item:sh');K.lbsh=lab('Temiz spatula',22,17.4);K.itsh=g}
@@ -346,21 +356,21 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
   const pts=[[0,0],[3.4,0],[3.6,.25],[3.5,.6],[1.15,6.3],[1.05,8.6],[1.3,8.8],[1.3,9.1],[1.0,9.1]].map(([x,y])=>new THREE.Vector2(x,y));
   add(new THREE.LatheGeometry(pts,40),M.glass,0,0,0,g,false);
   K.erlP=add(new THREE.SphereGeometry(1,20,10),powdM,0,.2,0,g,false);K.erlP.visible=false;
-  hot(add(new THREE.BoxGeometry(7.5,10,7.5),new THREE.MeshBasicMaterial({visible:false}),0,4.6,0,g,false),'item:erl');flTex('erl').position.set(30,.06,9.4);K.iterl=g}
+  hot(add(new THREE.BoxGeometry(7.5,10,7.5),new THREE.MeshBasicMaterial({visible:false}),0,4.6,0,g,false),'item:erl');flTex('erl').position.set(30,.06,11.2);K.iterl=g}
  {const g=new THREE.Group();g.position.set(40,0,4);scene.add(g);
   add(new THREE.SphereGeometry(3.3,40,24),M.glass,0,3.3,0,g,false);add(new THREE.CylinderGeometry(.75,.75,11,24,1,true),M.glass,0,11.6,0,g,false);
   const mark=add(new THREE.TorusGeometry(.78,.05,6,32),new THREE.MeshBasicMaterial({color:'#2C3A40'}),0,13.5,0,g,false);mark.rotation.x=Math.PI/2;
   add(new THREE.CylinderGeometry(.85,.75,1.4,20),new THREE.MeshStandardMaterial({color:'#2F7DE1',roughness:.4}),0,17.6,0,g);
   add(new THREE.PlaneGeometry(3.4,1.2),new THREE.MeshStandardMaterial({map:canvasTex(256,96,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#132228';c.font='700 34px "Source Sans 3",sans-serif';c.fillText('10 mL · A',20,40);c.font='500 24px "IBM Plex Mono",monospace';c.fillText('20 °C  ±0,02',20,80)}),roughness:.6}),0,8.6,.78,g,false);
-  K.volP=add(new THREE.SphereGeometry(1,20,10),powdM,0,.25,0,g,false);K.volP.visible=false;
-  hot(add(new THREE.BoxGeometry(7.5,19,7.5),new THREE.MeshBasicMaterial({visible:false}),0,9,0,g,false),'item:vol');flTex('vol').position.set(40,.06,9.4);K.itvol=g}
+  K.volP=add(new THREE.SphereGeometry(1,20,10),powdM,0,.25,0,g,false);K.volP.visible=false;K.volMid=new THREE.Object3D();K.volMid.position.set(0,3.6,0);g.add(K.volMid);
+  hot(add(new THREE.BoxGeometry(7.5,19,7.5),new THREE.MeshBasicMaterial({visible:false}),0,9,0,g,false),'item:vol');flTex('vol').position.set(40,.06,11.2);K.itvol=g}
  K.flLab=flLab;
  /* Kendini Dene tezgâhı (yalnız görevde, ilk karede kurulur). Kullanıcı isteğiyle rahat yerleşim: terazinin SOLUNDA temiz ve
     kullanılmış spatula kapları (arkada) ile alüminyum ve plastik kayıklar (önde), aralarında boşluk; SAĞINDA önde standart
     şişeleri (etiketleri öne bakar), arkada balon jojeler. Şişe ve balon jojelerin adı kendi etiketlerinde (balon jojenin önünde), tezgâhta dik etiketler. Dersteki tek standart şişesi, erlen ve balon joje
     görevde gizlenir. Terazinin ayaklarının önüne hiçbir şey konmaz (tıklamayı örtmesin). */
  K.kdSahne=()=>{if(K.kd||!KDG)return;const B=KDG.baslangic;K.kd={sise:{},balon:{}};
-  [K.itvi,K.labVi,K.iterl,K.itvol,K.flLab.erl.m,K.flLab.vol.m,K.lbal,K.lbpl,K.lbsh].forEach(o=>{if(o)o.visible=false});
+  [K.itvi,K.labVi,K.iterl,K.itvol,K.flLab.erl.m,K.flLab.vol.m,K.lbal,K.lbpl,K.lbsh,K.itkir,K.lbkir,K.itatik,K.lbatik].forEach(o=>{if(o)o.visible=false});
   const tag=(txt,x,z,w)=>{const t=canvasTex(640,120,(c,W,h)=>{c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.roundRect(4,6,W-8,h-12,34);c.fill();c.strokeStyle='#24333B';c.lineWidth=3;c.stroke();c.fillStyle='#16242A';let f=66;c.font=`700 ${f}px "Source Sans 3",sans-serif`;while(c.measureText(txt).width>W-48&&f>30){f-=2;c.font=`700 ${f}px "Source Sans 3",sans-serif`}c.textAlign='center';c.textBaseline='middle';c.fillText(txt,W/2,h/2+3)});const m=add(new THREE.PlaneGeometry(w,w*120/640),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}),x,w*120/640*.36+.05,z,scene,false);m.rotation.x=-.9;return m};
   /* şişe etiketi: yazı ortada; silindirde öne (kameraya) bakan yaya sarılır */
   const etk=(l1,l2)=>canvasTex(640,220,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#132228';let f=64;c.font=`700 ${f}px "Source Sans 3",sans-serif`;while(c.measureText(l1).width>w-40&&f>26){f-=2;c.font=`700 ${f}px "Source Sans 3",sans-serif`}c.textAlign='center';c.fillText(l1,w/2,92);c.font='500 38px "IBM Plex Mono",monospace';c.fillStyle='#3A4A50';c.fillText(l2,w/2,168)});
@@ -402,9 +412,9 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
  const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null,hovK=null,hovT=0;
  const pick=e=>{const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);const hit=ray.intersectObjects(HOT.filter(o=>visibleDeep(o)),false)[0];return hit?hit.object.userData.hot:null};
  renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()}});
- renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const m=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(m<7){const h=pick(e);if(S.mode==='parts'){tipAt(h,e);return}if(h)onHot(h)}});
- renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||down){if(down)hideTip();return}const h=pick(e);renderer.domElement.style.cursor=h?'pointer':'grab';if(S.mode==='parts')tipAt(h,e);if(h!==hovK){hovK=h;clearTimeout(hovT);if(h&&h.startsWith('sens:')&&S.mode==='use')hovT=setTimeout(()=>sensor(h.slice(5)),450)}});
- renderer.domElement.addEventListener('pointerleave',e=>{hovK=null;clearTimeout(hovT);if(e.pointerType==='mouse')hideTip()});
+ renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const m=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(m<10){const h=pick(e);if(S.mode==='parts'){tipAt(h,e);if(h&&/^(sens|door):/.test(h))sensor(h.split(':')[1]);return}if(h)onHot(h)}});
+ renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||down){if(down)hideTip();return}const h=pick(e);renderer.domElement.style.cursor=h?'pointer':'grab';if(S.mode==='parts')tipAt(h,e);adTipAt(h,e);if(h!==hovK){hovK=h;clearTimeout(hovT);if(h&&h.startsWith('sens:')&&S.mode==='use'&&!window.__izin)hovT=setTimeout(()=>sensor(h.slice(5)),450)}});
+ renderer.domElement.addEventListener('pointerleave',e=>{hovK=null;clearTimeout(hovT);if(e.pointerType==='mouse'){hideTip();adTipAt(null)}});
  ctl.addEventListener('start',()=>{camAnim=null});
  animate()}
 const visibleDeep=o=>{while(o){if(o.visible===false)return false;o=o.parent}return true};
@@ -429,7 +439,7 @@ function hints(){if(!R3)return;const h=hint();const names=h==='feet'?['feetL','f
 /* her kare */
 const v3=new THREE.Vector3();
 function sync(t){const pl=S.boat==='pl',al=S.boat==='al';K.doorL.position.z=1-15*S.doorL;K.doorR.position.z=1-15*S.doorR;
- K.boatAl.visible=al;K.boatPl.visible=pl;K.powder.visible=!!S.boat&&S.powder>0.01;if(K.powder.visible){const r=.3+Math.sqrt(S.powder)*.24;K.powder.scale.set(r,r*.35,r*.85)}
+ K.boatAl.visible=al;K.boatPl.visible=pl;K.powder.visible=!!S.boat&&S.powder>0.01;if(K.powder.visible){const r=.35+Math.sqrt(S.powder)*.3;K.powder.scale.set(r,r*.35,r*.85)}
  K.spill.visible=S.spill>0;if(S.spill>0){const r=.4+S.spill*.3;K.spill.scale.set(r,.12,r*.7)}
  {const lv=levelOk();K.domeB.material.color.set(lv?'#2DBE5B':'#E5484D');K.domeB.position.x=Math.max(-.62,Math.min(.62,S.lev.x*.16));K.domeB.position.z=Math.max(-.62,Math.min(.62,S.lev.y*.16))}
  K.ledL.material.color.set(S.tL?'#2DBE5B':'#E5484D');K.ledR.material.color.set(S.tR?'#2DBE5B':'#E5484D');K.shSp.visible=S.held!=='sp';K.erlP.visible=S.fl.erl>0;if(S.fl.erl>0){const q=.5+Math.sqrt(S.fl.erl)*.25;K.erlP.scale.set(q,q*.3,q)}K.volP.visible=S.fl.vol>0;if(S.fl.vol>0){const q=.5+Math.sqrt(S.fl.vol)*.25;K.volP.scale.set(q,q*.3,q)}
@@ -437,6 +447,10 @@ function sync(t){const pl=S.boat==='pl',al=S.boat==='al';K.doorL.position.z=1-15
  const side=S.tL&&!S.tR?-1:1;const bob=Math.sin(t/400)*.25;
  K.hAl.visible=S.held==='al';K.hPl.visible=S.held==='pl';[K.hAl,K.hPl].forEach(b=>{b.position.set(side*18,11+bob,4);b.rotation.set(.35,0,side*-.2);const p=b.userData.pow;p.visible=S.heldPow>0;if(p.visible){const q=.3+Math.sqrt(S.heldPow)*.24;p.scale.set(q,q*.35,q*.85)}});
  const sp=K.spat;sp.visible=S.held==='sp';if(sp.visible){const inP=S.hand>0?Math.min(1,(1.1-S.hand)*4+.0)*Math.min(1,S.hand*3):0;const x0=side*19,x1=side*1.8;sp.position.set(x0+(x1-x0)*inP,(11+bob)+(6.6-11-bob)*inP,2+(-1)*inP);sp.rotation.set(0,side>0?0:Math.PI,side>0?-.08-.25*inP:-.08-.25*inP);K.spPow.visible=S.spLoad&&!(S.hand>0&&inP>.8)}
+ if(K.viCap&&!KDG){const k=!!S.viKapali;K.viCap.position.set(k?0:3.4,k?5.45:.7,k?0:1.4)}
+ if(K.kirSp&&!KDG){K.kirSp.forEach((q,k)=>q.visible=k<(S.kirN||0))}
+ if(K.atikB)K.atikB.forEach((b,k)=>b.visible=k<(S.atikN||0));
+ if(K.shM){K.shM.color.set(S.temizKirli?'#E5484D':'#DDF1F1');K.shM.opacity=S.temizKirli?.55:.27}
  if(KDG){if(!K.kd)K.kdSahne();kdSync()}
  curWarn.forEach(o=>{const k=.55+.45*Math.sin(t/160);o.material.opacity=k;o.children[0].material.opacity=.06+.12*k})}
 /* ---------- performans: kare hızı sınırı, boşta yavaşlama, otomatik kalite (simülasyon mantığına dokunmaz) ---------- */
@@ -472,6 +486,12 @@ const INFO=Object.fromEntries(PARTS.map(p=>[p[0],[p[1],p[2]]]));Object.assign(IN
  erl:['Erlen','Çözme ve karıştırma için konik cam kap. Hassas hacim ölçümü için kullanılmaz.'],vol:['Balon joje (10 mL, A sınıfı)','Kesin hacimli çözelti hazırlamak için; madde çözülür, çözücüyle çizgisine tamamlanır.']});
 function partOf(h){if(!h)return null;const [a,b]=h.split(':');return a==='part'?b:a==='sens'?'sens':a==='door'?'d'+b.toLowerCase():a==='pan'?'pan':a==='foot'?'feet':a==='key'?'k'+b:a==='item'?b:null}
 let tipId=null;
+/* fare bir nesnenin üstüne gelince adı (derste ve görevde de; #tip derste gizli, parça tanıma onu okur) */
+const ADEK={kir:['Kirli spatula kabı','Kullanılmış spatula buraya bırakılır.'],atik:['Atık kutusu','Kullanılmış tartım kayığı buraya atılır.']};
+function adTipAt(h,e){let tp=$('#adTip');if(!tp){tp=document.createElement('div');tp.id='adTip';tp.className='tip';tp.hidden=true;$('#tip').after(tp)}
+ const id=h&&!KDG?(h==='item:kir'?'kir':h==='item:atik'?'atik':partOf(h)):null,inf=id&&(ADEK[id]||INFO[id]);if(!inf||!e){tp.hidden=true;return}
+ const ek=id==='vi'?` · kapak ${S.viKapali?'kapalı':'açık'}`:'';tp.innerHTML=`<b>${inf[0]}</b>${ek?`<span>${ek.slice(3)}</span>`:''}`;tp.hidden=false;
+ const rc=box.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top,W=box.clientWidth,H=box.clientHeight,tw=tp.offsetWidth,th=tp.offsetHeight;let lx=x+18,ly=y+18;if(lx+tw>W-8)lx=x-tw-18;if(ly+th>H-8)ly=y-th-18;tp.style.left=Math.max(8,lx)+'px';tp.style.top=Math.max(8,ly)+'px'}
 function hideTip(){tipId=null;const t=$('#tip');if(t)t.hidden=true}
 function tipAt(h,e){const id=partOf(h),inf=id&&INFO[id];if(!inf){hideTip();return}const t=$('#tip'),rc=box.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;
  if(tipId!==id){tipId=id;t.innerHTML=`<b>${inf[0]}</b><span>${inf[1]}</span>`;t.hidden=false;
@@ -494,9 +514,9 @@ function placeMenu(){const el=$('#smenu');if(el.hidden||!R3)return;const v=K.key
 /* ---------- arayüz ---------- */
 function render(){if(S.mode!=='parts')hideTip();if(S.task==='free'&&S.log.length&&!document.body.classList.contains('serbest'))showLog();/* serbest kullanımda kayıt penceresi yok: sonuç raporda */$('.rot').style.visibility=S.mode==='parts'?'hidden':'visible';panel();renderLive();hints();lastLbl=''}
 function renderLive(){const v=S.disp,st=stable();{const lv=levelOk(),c=lv?'#2DBE5B':'#E5484D',bx=Math.max(-30,Math.min(30,S.lev.x*8)),by=Math.max(-30,Math.min(30,S.lev.y*8));$('#dLvl').innerHTML=`<circle r="46" fill="#0F191D" stroke="${c}" stroke-width="5"/><path d="M-40 0H40M0-40V40" stroke="#4A5A61" stroke-width="1.5"/><circle r="15" fill="none" stroke="#9BB0B6" stroke-width="2"/><circle cx="${bx}" cy="${by}" r="12" fill="${c}"/><circle cx="${bx-4}" cy="${by-4}" r="3.5" fill="#fff" opacity=".75"/>`;$('#dLvT').innerHTML=lv?'<span style="color:#2DBE5B">Su terazisi<br>ORTADA ✓</span>':'<span style="color:#FF6B6B">Su terazisi<br>ORTADA DEĞİL</span>'}const vs=S.calRun?'KALİBRASYON':g6(v);
- $('#dsp').hidden=S.mode!=='use';{const d=dv(v);$('#dVal').textContent=S.calRun?'Kalibrasyon…':d.n+' '+d.u;$('#dMg').textContent=S.calRun?'':d.u==='g'?`= ${fmt(v,3)} mg`:`= ${g6(v)} g`}
- $('#dSt').innerHTML=st?'<span class="stb">● KARARLI</span>':'<span class="ust">○ KARARSIZ</span>';$('#dDoor').textContent=((S.tL?'Sol açık ':'')+(S.tR?'Sağ açık':''))||'Kapılar kapalı';
- const hd=$('#held');hd.hidden=!(S.mode==='use'&&S.held);if(S.held)hd.textContent='Elinde: '+(S.held==='sp'?`spatulada standart (${S.sp==='bol'?'bol':'az'})`:BOAT[S.held].n.toLowerCase())}
+ $('#dsp').hidden=S.mode!=='use'&&S.mode!=='parts';{const d=dv(v);$('#dVal').textContent=S.calRun?'Kalibrasyon…':d.n+' '+d.u;$('#dMg').textContent=S.calRun?'':d.u==='g'?`= ${fmt(v,3)} mg`:`= ${g6(v)} g`}
+ $('#dSt').innerHTML=st&&!levelOk()?'<span style="color:#8A979C">● KARARLI (seviye bozuk)</span>':st?'<span class="stb">● KARARLI</span>':'<span class="ust">○ KARARSIZ</span>';$('#dDoor').textContent=((S.tL?'Sol açık ':'')+(S.tR?'Sağ açık':''))||'Kapılar kapalı';
+ const hd=$('#held');hd.hidden=!(S.mode==='use'&&S.held);if(S.held)hd.textContent='Elinde: '+(S.held==='sp'?(S.spLoad?`spatulada standart (${S.sp==='bol'?'bol':'az'})`:S.spKul?'kullanılmış spatula':'temiz spatula'):BOAT[S.held].n.toLowerCase()+(S.heldPow>0?' (dolu)':S.heldKul?' (kullanılmış, boş)':''))}
 function panel(){const use=S.mode==='use';$('#mParts').classList.toggle('on',!use);$('#mUse').classList.toggle('on',use);$('#tName').textContent=T().t;
  $('#tasks').innerHTML=TASKS.filter(x=>!x.gizli).map((x,i)=>`<button class="task${S.task===x.id?' on':''}${S.done[x.id]?' done':''}" data-t="${x.id}"><span>${S.done[x.id]?'✓':i+1}</span><div>${x.t}<small>${x.d}</small></div></button>`).join('');
  $('#tasks').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{$('#tdlg').close();reset(b.dataset.t);S.mode=b.dataset.t==='parts'?'parts':'use';render()});
@@ -522,17 +542,22 @@ function hint(){if(document.body.classList.contains('cders'))return null;/* rehb
  return null}
 /* ---------- eylemler ---------- */
 function seePart(id){S.part=id;S.seen[id]=1;const p=PARTS.find(x=>x[0]===id);say(`<b>${p[1]}</b>: ${p[2]}`);if(PARTS.every(x=>S.seen[x[0]])&&!S.done.parts){S.done.parts=1;setTimeout(()=>say('Harika, terazinin bütün parçalarını tanıdın! Şimdi <b>Görevler</b>’den “Seviye ve iç kalibrasyon” ile başla.'),1800)}render()}
-function sensor(k,touchDoor){if(S.mode!=='use')return;if(ot()&&touchDoor)OT.elleKapi++;if(S.calRun){say('Kalibrasyon sürerken kapıları açma.');return}const key=k==='L'?'tL':'tR';S[key]=S[key]?0:1;disturb();
+function sensor(k,touchDoor){if(S.mode!=='use'&&S.mode!=='parts')return;if(ot()&&touchDoor)OT.elleKapi++;if(S.calRun){say('Kalibrasyon sürerken kapıları açma.');return}const key=k==='L'?'tL':'tR';S[key]=S[key]?0:1;disturb();
  if(S[key]){S.ev.open=true;say(touchDoor?`${k==='L'?'Sol':'Sağ'} kapıyı elle açtın. Sensörü kullanırsan cama dokunmazsın; parmak izi ve titreşim olmaz.`:`${k==='L'?'Sol':'Sağ'} kapı geriye kayarak açıldı. Açık kapı hava akımı yaratır; değerin oynadığını görüyor musun?`)}
  else say(`${k==='L'?'Sol':'Sağ'} kapı kapandı. Değerin oturmasını bekle: ekranda <b>● KARARLI</b> yazmalı.`);
  render()}
 function item(k){if(S.mode!=='use')return;if(KDG&&kdItem(k))return;
- if(k==='sh'){if(S.held==='sp'){S.held=null;S.spLoad=false;say('Spatulayı bıraktın. (Gerçekte kullanılmış spatula yıkamaya ayrılır; her standart için temiz spatula kullanılır.)')}else if(S.held){say('Elin dolu. Önce elindekini bırak.');return}else{S.held='sp';say('Temiz kaptan bir spatula aldın. Şimdi <b>referans standart</b> şişesine dokunarak spatulaya biraz madde al.')}render();return}
- if(k==='vi'){if(S.held!=='sp'){say(S.held?'Önce elindekini bırak, sonra temiz spatulayı al.':'Standarttan almak için önce <b>temiz spatula kabından</b> bir spatula al.');return}S.spLoad=true;S.ev.load=true;say('Spatulaya referans standarttan aldın. Kapı açıkken <b>kefedeki kayığa</b> dokun. Hedefe yaklaştıkça <b>Az (hafif vur)</b> moduna geç.');render();return}
+ if(k==='sh'){if(S.held==='sp'){const kul=S.spKul;S.held=null;S.spLoad=false;S.spKul=false;if(kul){S.temizKirli=true;say('<b>Hata:</b> kullanılmış spatulayı <b>temiz</b> spatula kabına koydun. Kaptaki temiz spatulalar kirlendi: çapraz bulaşma. Kullanılmış spatula <b>kirli spatula kabına</b> bırakılır.')}else say('Spatulayı temiz kaba geri koydun.')}else if(S.held){say('Elin dolu. Önce elindekini bırak.');return}else{S.held='sp';say('Temiz kaptan bir spatula aldın. Şimdi <b>referans standart</b> şişesine dokunarak spatulaya biraz madde al.')}render();return}
+ if(k==='kir'){if(S.held==='sp'){S.held=null;S.spLoad=false;S.spKul=false;S.kirN=(S.kirN||0)+1;say('Kullanılmış spatulayı <b>kirli spatula kabına</b> bıraktın; yıkamaya gidecek.')}else say(S.held?'Kirli spatula kabına yalnız kullanılmış spatula konur.':'Kirli spatula kabı: işi biten spatula buraya bırakılır.');render();return}
+ if(k==='atik'){if(S.held==='al'||S.held==='pl'){if(S.heldPow>0){say('Kayıkta madde var. Önce <b>balon jojeye</b> boşalt.');return}S.held=null;S.heldKul=false;S.atikN=(S.atikN||0)+1;say('Boş kayığı <b>atığa</b> attın. Tartım kayığı tek kullanımlıktır.')}else say(S.held==='sp'?'Spatula atığa atılmaz; <b>kirli spatula kabına</b> bırak.':'Atık kutusu: kullanılmış tartım kayıkları buraya atılır.');render();return}
+ if(k==='vi'&&!S.held){S.viKapali=!S.viKapali;say(S.viKapali?'Standart şişesinin kapağını kapattın. Şişe açık bırakılmaz: madde nem çeker, kirlenir.':'Standart şişesinin kapağını açtın. Şimdi temiz spatulayla madde alabilirsin.');render();return}
+ if(k==='vi'&&S.held==='sp'&&S.viKapali){say('Şişenin kapağı kapalı. Önce spatulayı bırakıp şişeyi aç ya da kapağı açık şişeden al.');return}
+ if(k==='vi'){if(S.held!=='sp'){say(S.held?'Önce elindekini bırak, sonra temiz spatulayı al.':'Standarttan almak için önce <b>temiz spatula kabından</b> bir spatula al.');return}S.spLoad=true;S.spKul=true;S.ev.load=true;say('Spatulaya referans standarttan aldın. Kapı açıkken <b>kefedeki kayığa</b> dokun. Hedefe yaklaştıkça <b>Az (hafif vur)</b> moduna geç.');render();return}
  if(k==='erl'||k==='vol'){const nm=k==='erl'?'erlene':'balon jojeye';if(S.held!=='al'&&S.held!=='pl'){say(S.boat?`Önce kayığı kefeden al (kapıyı aç, kefeye dokun), sonra ${nm} boşalt.`:'Elinde boşaltılacak dolu bir kayık yok.');return}
   if(S.heldPow<=0){say('Kayık boş; boşaltılacak bir şey yok.');return}
-  const m=S.heldPow;S.fl[k]+=m;S.heldPow=0;S.held=null;S.ev.transfer=true;if(ot())OT.aktarim.push({k,m});say(`Kayıktaki <b>${fmt(m,3)} mg</b> maddeyi ${nm} boşalttın. Kayığı az miktar çözücüyle (ör. metanol) içine durulayarak <b>kantitatif aktarım</b> yaparsın; boş kayık atığa gider.${k==='vol'?' Sonra balon jojeyi çözücüyle <b>çizgisine</b> tamamlarsın.':''}`);render();return}
- if(S.held==='sp'){say('Elinde spatula var. Önce spatulayı temiz kaba bırak.');return}
+  const m=S.heldPow;S.fl[k]+=m;S.heldPow=0;S.heldKul=true;S.ev.transfer=true;if(ot())OT.aktarim.push({k,m});say(`Kayıktaki <b>${fmt(m,3)} mg</b> maddeyi ${nm} boşalttın. Kayığı az miktar çözücüyle (ör. metanol) içine durulayarak <b>kantitatif aktarım</b> yaparsın. Boş kayık elinde: <b>atık</b> kutusuna at.${k==='vol'?' Sonra balon jojeyi çözücüyle <b>çizgisine</b> tamamlarsın.':''}`);render();return}
+ if(S.held==='sp'){say('Elinde spatula var. Önce spatulayı bırak'+(S.spKul?' (kullanılmışsa kirli spatula kabına).':'.'));return}
+ if(S.held===k&&S.heldKul){say('Kullanılmış kayık yığına geri konmaz; <b>atık</b> kutusuna at.');return}
  if(S.held===k){if(S.heldPow>0){say('Dolu kayığı yığına bırakamazsın: kefeye geri koy ya da erlene / balon jojeye boşalt.');if(KDG)kn('Dolu kayığı yığına bırakamazsın: kefeye geri koy ya da balon jojeye boşalt.');return}S.held=null;if(KDG)S.heldEski=false;say('Kayığı yerine bıraktın.');render();return}
  if(S.held){say('Elin dolu. Önce elindekini bırak.');return}
  if(S.boat){say('Kefede zaten bir kayık var. Önce onu al (kefeye dokun).');return}
@@ -544,7 +569,7 @@ function panTap(){if(S.mode!=='use')return;const open=S.tL||S.tR;
   if(!S.boat){if(ot())OT.dokulme++;const a=.5+Math.random();S.spill+=a;S.hand=1.2;disturb();S.flags.push('Standart doğrudan kefeye döküldü (kontaminasyon).');say('<b>Hata!</b> Kefede kayık yoktu; standart doğrudan kefeye döküldü. Kefe kirlendi ve madde boşa gitti.');render();return}
   if(!S.ev.tare)S.flags.push('Dara alınmadan madde eklendi.');
   if(ot())olay('ekle',{dara:tareOk(),lev:levelOk(),kal:S.cal});
-  const a=S.sp==='bol'?1.2+Math.random()*2.6:.04+Math.random()*.22;S.powder+=a;S.hand=1.1;disturb();S.ev.add=true;
+  const a=S.sp==='bol'?1.2+Math.random()*2.6:.2+Math.random()*.15;S.powder+=a;S.hand=1.1;disturb();S.ev.add=true;
   const t=T();if(!t.target){say(`Yaklaşık ${fmt(a,2)} mg ekledin. Kesin değeri kapıyı kapatıp kararlı olunca okursun.`);render();return}
   const rem=t.target-S.powder;say(rem>1.5?`Ekledin. Hedefe yaklaşık ${fmt(rem,1)} mg kaldı. Kapı açıkken değer oynar; kesin değeri kapıyı kapatıp okursun.`:rem>t.tol?`Hedefe çok yaklaştın (yaklaşık ${fmt(rem,2)} mg). <b>Az (hafif vur)</b> moduna geç: spatulaya hafifçe vurarak birkaç tane düşür.`:rem<-t.tol?'Hedefi aştın. <b>Fazlayı al</b> ile fazlalığı atığa al. Asla stok şişesine geri koyma!':'Hedefe ulaştın gibi görünüyor. Kapıyı kapat ve kararlı değeri kontrol et.');render();return}
  if(S.boat&&!S.held){S.held=S.boat;S.heldPow=S.powder;if(KDG){S.hbmg=S.bmg||{};S.bmg={};S.heldEski=S.boatEski;S.boatEski=false}S.boat=null;S.powder=0;S.hand=1;disturb();say(S.heldPow>0?`Dolu kayığı kefeden aldın (${fmt(S.heldPow,3)} mg). Şimdi <b>erlene</b> ya da <b>balon jojeye</b> dokunarak boşalt.`:'Boş kayığı kefeden aldın.');render();return}
@@ -559,7 +584,7 @@ function key(k){if(S.mode!=='use')return;
  if(k==='z'){if(S.boat&&ot())OT.kayiksizSifir++;if(S.boat){say('Kefede kap varken <b>→T← Dara</b> kullanılır. Sıfırlama boş kefe içindir.');return}S.zero=trueMass();S.tare=0;S.disp=0;disturb();S.lastDist-=2200;say('Terazi sıfırlandı (boş kefe = 0).');render();return}
  if(k==='c'){if(S.calRun)return;S.menu=!S.menu;if(S.menu)say('<b>Ayarlar</b> menüsü açıldı: iç kalibrasyon ve tartım birimi (g / mg).');render();return}
  if(k==='s'){if(KDG){kdKaydet();return}if(S.task==='parts'||S.task==='level'){say('Kaydetme tartım görevlerinde ve serbest tartımda kullanılır.');return}if(S.task==='free'&&(S.tL||S.tR||!stable())){if(ot()&&(S.tL||S.tR))OT.acikKaydet++;S.pendingSave=true;render();return}
-  if(S.tL||S.tR){say('Kapı açıkken kayıt alınmaz; önce kapıyı kapat.');return}if(!stable()){say('Değer kararsız; <b>● KARARLI</b> işaretini bekle.');return}
+  if(S.tL||S.tR){S.res={v:S.disp,ok:false,acik:true};S.ev.saved=true;$('#res').innerHTML=`<div class="card res bad"><b class="big">Kayıt kırmızı işaretlendi</b><p class="sub" style="font-size:13px">Kapı açıkken kaydedilen ${dv(S.disp).n} ${dv(S.disp).u} güvenilmez: hava akımı değeri oynatıyordu.</p></div>`;say('Kayıt alındı ama <b>kırmızı</b> işaretlendi: kapı açıkken okunan değer güvenilmez.');render();return}if(!stable()){say('Değer kararsız; <b>● KARARLI</b> işaretini bekle.');return}
   if(S.task==='free'){const tm=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});S.log.push({v:S.disp,u:S.unit,tm});S.ev.saved=true;
    if(ot()){const mg=S.disp;/* ekran değeri her zaman mg cinsinden tutulur */OT.tartim.push({tm,v:S.disp,u:S.unit,mg,oku:reading(),gercek:S.powder,lev:levelOk(),kal:S.cal,kayik:S.boat,dara:!!S.boat&&tareOk(),dokulme:S.spill>0,kalSonra:OT.kalT&&OT.levT?OT.kalT>=OT.levT:false});raporDugme();raporAc();say('Kayıt alındı.');render();return}
    showLog();say('Kayıt alındı.');render();return}
@@ -601,7 +626,7 @@ function raporAc(){if(!OT||!OT.tartim.length)return;const R=raporHesap(),not=R.p
 function tartimYenile(){Object.assign(S,{boat:null,powder:0,spill:0,held:null,heldPow:0,spLoad:false,tL:0,tR:0,tare:0,zero:0,disp:0,pendingSave:false,pendingTare:false,menu:false,hand:0});fpK=null;const fp=$('#fpop');if(fp)fp.hidden=true;$('#res').innerHTML='';disturb();S.lastDist-=2200;render()}
 window.serbestTartim={yenile:()=>tartimYenile(),basla:otBasla,rapor:raporAc,hesap:()=>OT&&raporHesap(),ot:()=>OT};
 function sugg(){const x=S.lev.x,y=S.lev.y,a=-(x+y)/2,b=(x-y)/2;if(b&&Math.abs(b)>=Math.abs(a))return ['R',Math.sign(b)];if(a)return ['L',Math.sign(a)];return null}
-function foot(k,dir){const kalVardi=S.cal;S.lev.x+=(k==='L'?1:-1)*dir;S.lev.y+=dir;S.ev.look=true;disturb();S.cal=false;if(ot()){if(levelOk()&&!OT.levT)OT.levT=Date.now();if(!levelOk())OT.levT=null;if(kalVardi){OT.kalT=null;olay('kalbozuldu')}}if(levelOk())setTimeout(()=>{fpK=null},900);
+function foot(k,dir){const kalVardi=S.cal;S.levTik=(S.levTik||0)+1;S.lev.x+=(k==='L'?1:-1)*dir;S.lev.y+=dir;S.ev.look=true;disturb();S.cal=false;if(ot()){if(levelOk()&&!OT.levT)OT.levT=Date.now();if(!levelOk())OT.levT=null;if(kalVardi){OT.kalT=null;olay('kalbozuldu')}}if(levelOk())setTimeout(()=>{fpK=null},900);
  const f=k==='L'?K.footL:K.footR;if(f)f.rotation.y+=dir*.9;
  say(levelOk()?'Kabarcık ortalandı ✓. Terazi düz. Şimdi kapıları kapat, kefeyi boş bırak ve <b>iç kalibrasyonu</b> başlat (ekranda “Ayar”).':`${k==='L'?'Sol':'Sağ'} ayağı ${dir>0?'↻ saat yönünde':'↺ saat yönünün tersine'} çevirdin. Kabarcık her zaman <b>yüksek tarafa</b> kaçar. ${(()=>{const g=sugg();return g?`İpucu: şimdi <b>${g[0]==='L'?'sol':'sağ'} ayağı ${g[1]>0?'↻':'↺'}</b> çevir.`:''})()}`);render()}
 const dv=v=>S.unit==='mg'?{n:fmt(v,3),u:'mg'}:{n:g6(v),u:'g'};

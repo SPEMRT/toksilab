@@ -31,16 +31,14 @@ const COZUM = [
     const s = window.S; if (!s.cmp || !s.strip || s.strip.st !== 'islak') return 'halka';
     cmpYuz(s.strip.ph <= 7 ? 'on' : 'arka'); cmpSec(s.strip.ph); cmpKaydet();
   } },
-  { sayfa: 'terazi_pilot.html', ask: /aralığına getirin/, fn: () => {
-    // Canlı göstergeden kayıktaki maddeyi oku: azsa "Az" modunda kayığa vur, fazlaysa "Fazlayı al".
-    const t = (document.getElementById('dCanli') || {}).textContent || '';
-    const m = t.match(/≈\s*([\d,]+)\s*mg/); if (!m) return 'halka';
-    const mg = parseFloat(m[1].replace(',', '.'));
-    const dg = [...document.querySelectorAll('#dersP [data-dg]')];
-    const dugme = ad => dg.find(b => b.textContent.includes(ad));
-    if (mg > 10.1) { dugme('Fazlayı')?.click(); return; }
-    if (!/mod: Az/.test(t)) { dugme('Az')?.click(); return; }
-    return 'halka';
+  { sayfa: 'terazi_pilot.html', ask: /^Az \(hafif vur\) ile/, fn: () => {
+    // Öğrenci gibi: kapı açıkken Az ile ekle ya da fazlayı al; aralığa girince kapıyı kapatıp KARARLI değeri bekle.
+    const s = window.S, acik = s.tL || s.tR, m = s.powder;
+    if (m >= 9.93 && m <= 10.07) { if (acik) window.sensor(s.tL ? 'L' : 'R'); return; }
+    if (!acik) { window.sensor('R'); return; }
+    if (m > 10.07) { window.removeExcess(); return; }
+    if (s.sp !== 'az') { s.sp = 'az'; window.render(); }
+    window.panTap();
   } },
   { sayfa: 'pipet_pilot.html', ask: /hacmi ([\d,]+) µL/, fn: () => {
     // Kutu kapalıysa halka (hacim halkası) açar; açıksa − / + ile hedef hacme git.
