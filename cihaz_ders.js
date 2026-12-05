@@ -29,7 +29,7 @@ var SERB=false,KDG=null,KDC=null,KDB=0,NOT='';
 var MK=window.MASKOT,MAD=MK?MK.AD:'UZM. MY';function mkart(d,t){return MK?'<div class="mskYer">'+MK.kart(d,t)+'</div>':''}
 var SAYFA=location.pathname.split('/').pop()||'';
 var LS='toksilab_ders_v1';
-var GIRIS=0,P,i=0,UST=0,ustG=false,gecti=false,uyari='',puan=0,sn=0,cevap=null,hataM='',SONP=null;
+var GIRIS=0,P,i=0,UST=0,ustG=false,gecti=false,uyari='',puan=0,sn=0,cevap=null,hataM='',SONP=null,kH=false;
 function S(){return window.S}
 function adres(d){var q=new URLSearchParams(location.search);q.delete('gorev');q.delete('serbest');if(d)q.set('ders',d);else q.delete('ders');var s=q.toString();return location.pathname+(s?'?'+s:'')}
 function ac(d){location.href=adres(d==='liste'?'':d)}
@@ -551,10 +551,21 @@ function birakHalka(){return ['#lrel',0,0]}
 function hacimHalka(){var v=document.getElementById('vpop');return v&&!v.hidden?['#vpop',0,0]:H('ring',0,50)}
 function derinlik(s){return 'Piston: '+(s.depth<.05?'yukarıda (0)':s.depth<1.1?'1. durakta':'2. durakta')+' · uçta '+(s.tip&&s.tip.liq>0?Math.round(s.tip.liq)+' µL':'sıvı yok')}
 function teraziC(s){return 'Terazi (hedef tüp): '+(window.__mg?window.__mg(s.dst):(s.dst).toFixed(1).replace('.',',')+' µL')}
+/* kontrollü hatalar (yalnız derste; Geri al ile düzeltilir, iletisi "↶ Geri al" içerir: panel turuncu, halka hemen Geri al'ı gösterir) */
+var GERIH=['#dGeri',0,0];
+function kabMesaj(ters){return '<b>Kabarcık oluştu.</b> Piston sıvının içinde basıldı; uçtaki hava sıvıya üflendi. Kabarcıklar sıvıya karışır, köpük oluşur ve sonraki çekişte uç hava çeker: hacim eksik olur. Kan ve protein çözeltilerinde köpük örneği bozar.'+(ters?' Kanda köpük, hemolize ve hacim hatasına yol açar.':'')+' Doğrusu: pistonu 1. durağa <b>havada</b> basın, sonra ucu daldırın. <b>↶ Geri al</b> ile düzeltin.'}
+var HAVA_M='<b>Uç hava çekti.</b> Piston, uç sıvıya girmeden havada bırakıldı; uçta sıvı yok. Doğrusu: önce 1. durak, sonra daldır, sonra bırak. <b>↶ Geri al</b> ile düzeltin.';
+var GERI_M='<b>Sıvı uca geri çekildi.</b> Piston, uç hedef tüpteyken bırakıldı: verilen sıvının bir kısmı uca geri döndü, terazideki değer düştü. Doğrusu: piston basılıyken ucu çıkarın, sonra bırakın. <b>↶ Geri al</b> ile düzeltin.';
+function kaynakHata(s,ters){if(s.kab&&s.kab.loc==='src')return kabMesaj(ters);if(s.tip&&s.tip.hava)return HAVA_M;return ''}
 /* ileri ve ters pipetaj derslerinin ortak adımları */
 function aktarim(o){var P=o.pip,V=o.vol,ters=o.ters,hac=V+' µL',MX={P10:10,P20:20,P200:200,P1000:1000}[P];
+ function durakOk(s){return ters?s.depth>=1.15:s.depth>=.95&&s.depth<1.15}
+ function durakHata(s){return !ters&&s.depth>=1.15?'Piston 2. durağa indi. <b>⬆ BIRAK</b> ile bırakın, sonra pistona havada yalnız <b>bir kez</b> tıklayın.':''}
  var A=[
- {bolum:'Hazırlık',ask:'Standdaki <b>'+P+'</b> pipetine ('+o.renk+' düğmeli) tıklayarak alın.',halka:H('body:'+P,0,60),izin:['body:'+P,'stand:'+P],ok:function(s){return s.pip===P},
+ {bolum:'Hazırlık',ask:'Standdaki <b>'+P+'</b> pipetine ('+o.renk+' düğmeli) tıklayarak alın.',halka:function(s){return o.secimHata&&s.loc!=='rest'&&s.pip!==P?GERIH:H('body:'+P,0,60)},izin:o.secimHata?['body','stand']:['body:'+P,'stand:'+P],ok:function(s){return s.pip===P},
+  /* C1: yanlış aralıktaki pipet: hacim kutusu kırmızı açılır, halka sınırda takılır */
+  hata:function(){var s=S();if(!o.secimHata||s.loc==='rest'||s.pip===P)return '';var R={P10:[.5,10],P200:[20,200],P1000:[100,1000]}[s.pip]||[0,0];
+   return (V>R[1]?'<b>'+s.pip+' en fazla '+R[1]+' µL çeker:</b> hacim halkası '+R[1]+' µL’de takılır, '+hac+'’ye çıkmaz.':'<b>'+hac+' '+s.pip+'’nin aralığının en altında</b> ('+R[0]+'–'+R[1]+' µL): pipet bu hacmi çeker ama hata büyür.')+' Hacmi ölçebilen en küçük pipet seçilir. <b>↶ Geri al</b> ile pipeti standa geri koyun, <b>'+P+'</b>’ü seçin.'},
   b:P+' seçildi',html:'<p>Pipet elinizde, <b>uç kutusunun üstünde</b> duruyor. Hacmi burada ayarlayıp sonra uç takacaksınız.</p><p>'+o.secim+'</p><p>Kural: hacmi ölçebilen <b>en küçük</b> pipet seçilir. Pipetin doğruluğu aralığın üst kısmında en iyi, alt ucunda en kötüdür.</p>'},
  o.hacimAyar?{bolum:'Hazırlık',ask:'Pipetin üstündeki <b>hacim ayar halkasına</b> tıklayın. Açılan kutuda <b>−</b> ile hacmi <b>'+hac+'</b>’ye indirin.',halka:hacimHalka,izin:['ring'],canli:function(s){return 'Göstergede: '+(s.pip==='P10'?s.vol.toFixed(1).replace('.',','):Math.round(s.vol))+' µL · hedef '+hac},ok:function(s){return Math.abs(s.vol-V)<1e-6},
   hata:function(){var s=S();return s.vol<V?'Hacim '+(s.pip==='P10'?s.vol.toFixed(1).replace('.',','):Math.round(s.vol))+' µL oldu; <b>+</b> ile '+hac+'’ye çıkarın.':''},
@@ -563,13 +574,22 @@ function aktarim(o){var P=o.pip,V=o.vol,ters=o.ters,hac=V+' µL',MX={P10:10,P20:
  {bolum:'Hazırlık',ask:'<b>Uç kutusuna</b> tıklayın: pipet aşağı inip uca bastırılır ve uç takılır.',halka:H('loc:tips',0,70),izin:['loc:tips'],ok:function(s){return !!s.tip&&!s.anim},
   b:'Uç takıldı',html:'<p>Sıvı yalnız <b>uca</b> girer, pipetin gövdesine asla girmez. Her numune ve her çözelti için <b>yeni uç</b> takılır.</p><p>'+P+' için '+o.uc+' uçlar kullanılır.</p>'+(o.ucNot||'')},
  ters?
- {bolum:'Çekme',ask:'PİSTON panelinde pistona havada <b>iki kez tıklayın</b>: önce 1., sonra <b>2. durağa</b> iner.',halka:lupHalka,izin:['piston'],canli:derinlik,ok:function(s){return s.depth>=1.15&&!s.imm},
+ /* C4: ters pipetajda yalnız 1. durakla sıvıya girilirse; C7: uç sıvıdayken pistona basılırsa kabarcık */
+ {bolum:'Çekme',ask:'PİSTON panelinde pistona havada <b>iki kez tıklayın</b>: önce 1., sonra <b>2. durağa</b> iner.',halka:function(s){return kaynakHata(s,1)||(s.imm&&s.depth>=.95&&s.depth<1.15)?GERIH:lupHalka()},izin:['piston','loc:src'],canli:derinlik,ok:function(s){return s.depth>=1.15&&!s.imm&&!s.kab},
+  geriTam:function(s){return !!(s.kab||s.imm)},
+  hata:function(){var s=S(),k=kaynakHata(s,1);if(k)return k;if(s.imm&&s.depth>=.95&&s.depth<1.15)return '<b>Piston yalnız 1. durakta:</b> bu ileri pipetaj olur. Kan uç duvarında film bırakır; ileri pipetajla hedefe eksik gider. Ters pipetajda havada <b>2. durağa</b> basılır. <b>↶ Geri al</b> ile ucu çıkarın, havada 2. durağa basın.';
+   if(s.imm&&s.depth<.05)return 'Uç sıvıda ama piston basılmadı. Şimdi basarsanız sıvıya hava üflersiniz. Ucu çıkarın (kaynak tüpe tıklayın), pistona <b>havada</b> basın.';return ''},
   b:'Ters pipetaj: havada 2. durak',html:'<p>Kan gibi <b>viskoz</b> (koyu) sıvılar uç duvarında ince bir film bırakır. İleri pipetajla verilirse bu film hedefe gitmez ve hacim eksik kalır.</p><p><b>Ters pipetajda</b> havada 2. durağa basılır; böylece ayarlanandan biraz <b>fazla</b> çekilir. Hedefte yalnız 1. durağa basılır: tam ayarlanan hacim verilir, fazlası uçta kalır.</p>'}
- :{bolum:'Çekme',ask:'PİSTON panelinde pistona havada <b>bir kez tıklayın</b>: piston <b>1. durağa</b> iner ve orada kalır.',halka:lupHalka,izin:['piston'],canli:derinlik,ok:function(s){return s.depth>=.95&&s.depth<1.15&&!s.imm},
-  hata:function(){var s=S();return s.depth>=1.15?'Piston 2. durağa indi. <b>⬆ BIRAK</b> ile bırakın, sonra pistona yalnız <b>bir kez</b> tıklayın.':''},
+ :{bolum:'Çekme',ask:'PİSTON panelinde pistona havada <b>bir kez tıklayın</b>: piston <b>1. durağa</b> iner ve orada kalır.',halka:function(s){return kaynakHata(s)?GERIH:lupHalka()},izin:['piston','loc:src'],canli:derinlik,ok:function(s){return s.depth>=.95&&s.depth<1.15&&!s.imm&&!s.kab},
+  geriTam:function(s){return !!(s.kab||s.imm)},
+  hata:function(){var s=S(),k=kaynakHata(s);if(k)return k;if(s.imm&&s.depth<.05)return 'Uç sıvıda ama piston basılmadı. Şimdi basarsanız sıvıya hava üflersiniz. Ucu çıkarın (kaynak tüpe tıklayın), pistona <b>havada</b> basın.';
+   return s.depth>=1.15?'Piston 2. durağa indi. <b>⬆ BIRAK</b> ile bırakın, sonra pistona yalnız <b>bir kez</b> tıklayın.':''},
   b:'İleri pipetaj: havada 1. durak',html:'<p>Pistonda iki durak vardır:</p><ul><li><b>1. durak:</b> hafif bir dirençle durulan yer. Ayarlanan hacim kadar hava çıkar.</li><li><b>2. durak (boşaltma):</b> biraz daha bastırınca inilen en alt nokta. Uçta kalan son damlayı üflemek içindir.</li></ul><p>Pistona <b>daldırmadan önce, havada</b> basılır. Uç sıvıdayken basılırsa numuneye hava üflenir.</p>'},
- {bolum:'Çekme',ask:'<b>Kaynak tüpe</b> tıklayın: pipet tüpün üstüne gelir.',oto:1,halka:H('loc:src',0,60),izin:['loc:src'],ok:function(s){return s.loc==='src'}},
- {bolum:'Çekme',ask:'Kaynak tüpe <b>yeniden tıklayın</b>: uç sıvının '+(o.derin||'2–3 mm')+' altına girer.',halka:H('loc:src',0,60),izin:['loc:src'],ok:function(s){return s.imm==='sh'},
+ /* C2: piston havada bırakılırsa uç hava çeker */
+ {bolum:'Çekme',ask:'<b>Kaynak tüpe</b> tıklayın: pipet tüpün üstüne gelir.',oto:1,halka:function(s){return kaynakHata(s,ters)?GERIH:H('loc:src',0,60)},izin:['loc:src','piston'],ok:function(s){return s.loc==='src'&&durakOk(s)&&!kaynakHata(s)},
+  geriTam:function(s){return !!(s.kab||s.imm)},hata:function(){return kaynakHata(S(),ters)||durakHata(S())}},
+ {bolum:'Çekme',ask:'Kaynak tüpe <b>yeniden tıklayın</b>: uç sıvının '+(o.derin||'2–3 mm')+' altına girer.',halka:function(s){return kaynakHata(s,ters)?GERIH:H('loc:src',0,60)},izin:['loc:src','piston'],ok:function(s){return s.imm==='sh'&&durakOk(s)&&!kaynakHata(s)},
+  geriTam:function(s){return !!s.kab},hata:function(){return kaynakHata(S(),ters)||durakHata(S())},
   b:'Uç sıvıda',html:'<p>Uç yüzeyin yalnız <b>'+(o.derin||'2–3 mm')+'</b> altına daldırılır'+(o.derin?' (küçük hacimde daha sığ)':'')+':</p><ul><li>Fazla derin: ucun dışına sıvı yapışır ve hedefe fazladan gider.</li><li>Fazla sığ: piston bırakılınca uç hava çeker.</li></ul><p>Pipet dik tutulur.</p>'},
  {bolum:'Çekme',ask:'PİSTON panelindeki <b>⬆ BIRAK</b> düğmesine basın: piston yavaşça bırakılır, sıvı uca çekilir.',halka:birakHalka,izin:['piston'],canli:derinlik,ok:function(s){return s.tip&&s.tip.liq>0&&s.depth<.05},
   b:'Sıvı uçta',html:'<p>Piston <b>yavaşça</b> bırakıldı. Hızlı bırakılırsa sıvı uca sıçrar, içeride hava kabarcığı kalır ve hacim eksik olur.</p>'+(ters?'<p>Ters pipetajda ayarlanandan biraz fazla çekildi; bu normaldir.</p>':'<p>Uç sıvıdan çıkarılmadan önce bir saniye beklenir; sıvı uçta yerine oturur.</p>')},
@@ -579,14 +599,15 @@ function aktarim(o){var P=o.pip,V=o.vol,ters=o.ters,hac=V+' µL',MX={P10:10,P20:
   b:'Uç duvarda',html:'<p>Uç tüpün <b>iç duvarına</b>, hafif eğik değdirilir. Sıvı duvardan aşağı süzülür, son damla duvarda kalmaz.</p>'},
  ters?
  /* ters: 1. duraktan sonra adım kendiliğinden geçmez; öğrenci ucu çıkarınca geçer (2. durağa basma hatası yapılabilsin) */
- {bolum:'Boşaltma',ask:'Pistona <b>bir kez tıklayın</b>: yalnız <b>1. durağa</b> iner. Sonra piston basılıyken hedef tüpe tıklayarak <b>ucu çıkarın</b>.',halka:function(s){return s.depth>=1.15&&s.tip&&s.tip.del>0?['#dGeri',0,0]:s.tip&&s.tip.del>0&&s.depth>=.95?H('loc:dst',0,60):lupHalka()},izin:['piston','loc:dst'],canli:teraziC,ok:function(s){return s.tip&&s.tip.del>0&&s.depth>=.95&&s.depth<1.15&&!s.imm},
-  hata:function(){var s=S();return s.depth>=1.15&&s.tip&&s.tip.del>0?'Piston <b>2. durağa</b> indi: uçta kalması gereken fazla kan da hedefe gitti. <b>↶ Geri al</b> ile geri alın, sonra yalnız <b>1. durağa</b> basın.':''},
+ {bolum:'Boşaltma',ask:'Pistona <b>bir kez tıklayın</b>: yalnız <b>1. durağa</b> iner. Sonra piston basılıyken hedef tüpe tıklayarak <b>ucu çıkarın</b>.',halka:function(s){return (s.depth>=1.15&&s.tip&&s.tip.del>0)||(s.tip&&s.tip.geri)?GERIH:s.tip&&s.tip.del>0&&s.depth>=.95?H('loc:dst',0,60):lupHalka()},izin:['piston','loc:dst'],canli:teraziC,ok:function(s){return s.tip&&s.tip.del>0&&s.depth>=.95&&s.depth<1.15&&!s.imm&&!s.tip.geri},
+  hata:function(){var s=S();if(s.tip&&s.tip.geri)return GERI_M;return s.depth>=1.15&&s.tip&&s.tip.del>0?'<b>Fazla kan da hedefe gitti.</b> Piston 2. durağa indi: uçta kalması gereken fazlalık da verildi, hacim ≈ %5–8 fazla; tüpte köpük ve kabarcık oluştu. Ters pipetajda kalan fazla sıvı hedefe verilmez. <b>↶ Geri al</b> ile geri alın, sonra yalnız <b>1. durağa</b> basın.':''},
   b:'Ayarlanan hacim verildi',html:'<p>1. durakta tam <b>'+hac+'</b> verildi; fazlası uçta kaldı. Ters pipetajda 2. durağa <b>basılmaz</b>: basılırsa fazlalık da hedefe gider.</p><p>Uçta kalan kan, uçla birlikte atılır.</p>'}
  :{bolum:'Boşaltma',ask:'Pistona <b>iki kez tıklayın</b>: önce 1. durak (sıvı verilir), sonra 2. durak (son damla üflenir).',halka:lupHalka,izin:['piston'],canli:teraziC,ok:function(s){return s.tip&&s.tip.del>0&&s.depth>=1.15},
   hata:function(){var s=S();return s.depth>=.95&&s.depth<1.15?'Piston 1. durakta. Pistona <b>bir kez daha</b> tıklayın: 2. durağa insin.':''},
   b:'Sıvı verildi',html:'<p>1. durakta sıvının büyük kısmı verildi; 2. durakta uçta kalan <b>son damla</b> da üflendi.</p><p>Şimdi piston <b>basılı kalırken</b> uç sıvıdan çıkarılacak. Piston uç sıvıdayken bırakılırsa sıvı uca geri çekilir.</p>'},
  ters?{bolum:'Boşaltma',ask:'Piston basılıyken hedef tüpe tıklayarak <b>ucu çıkarın</b>.',oto:1,halka:H('loc:dst',0,60),izin:['loc:dst'],ok:function(s){return !s.imm}}
- :{bolum:'Boşaltma',ask:'Piston basılıyken hedef tüpe tıklayarak <b>ucu çıkarın</b>.',halka:H('loc:dst',0,60),izin:['loc:dst'],ok:function(s){return !s.imm},
+ :{bolum:'Boşaltma',ask:'Piston basılıyken hedef tüpe tıklayarak <b>ucu çıkarın</b>.',halka:function(s){return s.tip&&s.tip.geri?GERIH:H('loc:dst',0,60)},izin:['loc:dst','piston'],ok:function(s){return !s.imm&&!(s.tip&&s.tip.geri)},
+  hata:function(){var s=S();return s.tip&&s.tip.geri?GERI_M:''},
   b:'Uç çıktı',html:'<p>Uç, piston <b>basılı</b> kalırken sıvıdan çıkarıldı. Piston uç sıvıdayken bırakılsaydı, verilen sıvının bir kısmı uca geri çekilirdi.</p>'},
  /* sonuç kabul sınırı dışındaysa (kotu): panel turuncu, maskot nedeni söyler, "Aktarımı yeniden yap" uç takıldıktan sonraki adıma döner */
  {bolum:'Boşaltma',ask:'Şimdi pistonu bırakın: <b>⬆ BIRAK</b> düğmesine basın.',halka:birakHalka,izin:['piston'],ok:function(s){return !!s.res},
@@ -596,6 +617,8 @@ function aktarim(o){var P=o.pip,V=o.vol,ters=o.ters,hac=V+' µL',MX={P10:10,P20:
  {bolum:'Bitirme',ask:'<b>Uç atığına</b> (kırmızı kap) tıklayın.',oto:1,halka:H('loc:waste',0,70),izin:['loc:waste'],ok:function(s){return s.loc==='waste'}},
  {bolum:'Bitirme',ask:'<b>Ejektöre</b> basın: piston panelindeki turuncu <b>EJEKTÖR</b> düğmesi (ya da pipetteki turuncu düğme).',halka:['#lej',0,0],izin:['ej'],ok:function(s){return !s.tip&&!s.ej},
   b:'Uç atıldı',html:'<p>Uç ele dokunmadan, ejektörle doğrudan atığa atıldı. '+(o.pip&&V===200?'Kanlı uç <b>tıbbi atık</b> kabına gider.':'Kullanılmış uç bir daha kullanılmaz.')+'</p>'},
+ {bolum:'Bitirme',ask:'Kaynak tüpün <b>kapağını kapatın</b>: tüpün yanındaki mavi kapağa tıklayın.',halka:H('srckapak',0,50),izin:['srckapak'],ok:function(s){return !!s.srcKapali},
+  b:'Tüp kapandı',html:o.kapakNot||'<p>Açık bırakılan tüpte sıvı buharlaşır, derişim değişir; toz ve kir girer. İş biter bitmez kaynak tüp kapatılır.</p>'},
  /* saklama: standa asmadan önce hacim en üst değere (yay gevşek kalır); hacim zaten en üstteyse yalnız açıklama */
  V<MX?{bolum:'Bitirme',ask:'Asmadan önce <b>hacim ayar halkasına</b> tıklayın; hacmi <b>'+MX+' µL</b>’ye (en üst değer) getirin.',halka:hacimHalka,izin:['ring'],canli:function(s){return 'Göstergede: '+(s.pip==='P10'?s.vol.toFixed(1).replace('.',','):Math.round(s.vol))+' µL · en üst '+MX+' µL'},ok:function(s){return Math.abs(s.vol-MX)<1e-6},
   b:'Hacim en üstte',html:'<p>Pipet <b>en üst hacimde</b> saklanır: içindeki yay gevşek kalır, kalibrasyon korunur. En alt hacimde bırakılan pipetin yayı sürekli sıkışık durur.</p>'}
@@ -604,12 +627,17 @@ function aktarim(o){var P=o.pip,V=o.vol,ters=o.ters,hac=V+' µL',MX={P10:10,P20:
   b:'İş bitti',html:'<p>Kullanılmayan pipet standda <b>dik</b> durur. Yatırılırsa uçta kalan sıvı pipetin içine akar ve pistonu bozar.</p><p>Sırayı aklınızda tutun:</p><ul>'+o.ozet+'</ul>'},
  {bolum:'Kontrol',test:1}];
  /* uçucu çözücü: çektikten sonra uç 2 kez ön ıslatılır (sıvı kaynağa verilip yeniden çekilir) */
+function onC6(s){return !!(s.tip&&!s.imm&&s.tip.liq>0&&(s.tip.pw||0)<2)}
  if(o.onIslat){var k=0;while(k<A.length&&A[k].b!=='Sıvı uçta')k++;
   A.splice(k+1,0,{bolum:'Çekme',ask:'Ucu <b>2 kez ön ıslatın</b>: pistona <b>bir kez tıklayın</b> (DCM kaynağa geri verilir), sonra <b>⬆ BIRAK</b> (yeniden çekilir). Bunu iki kez yapın.',
-   halka:function(s){return s.depth<.05?lupHalka():birakHalka()},izin:['piston'],canli:function(s){return 'Ön ıslatma '+Math.min(2,(s.tip&&s.tip.pw)||0)+' / 2 · '+derinlik(s)},
+   halka:function(s){return onC6(s)?GERIH:s.depth<.05?lupHalka():birakHalka()},izin:['piston','loc:src'],canli:function(s){return 'Ön ıslatma '+Math.min(2,(s.tip&&s.tip.pw)||0)+' / 2 · '+derinlik(s)},
    ok:function(s){return s.tip&&(s.tip.pw||0)>=2&&s.tip.liq>0&&s.depth<.05},
-   hata:function(){var s=S();return s.depth>=1.15?'Piston 2. durağa indi. Ön ıslatmada yalnız <b>1. durağa</b> basılır; <b>⬆ BIRAK</b> ile bırakın.':''},
+   /* C6: ön ıslatmadan ucu çıkarmak: DCM damlar */
+   hata:function(){var s=S();if(onC6(s))return '<b>Uçtan damlıyor.</b> Ön ıslatma yapılmadan uç çıkarıldı: uçtaki hava DCM buharıyla doymadı; çözücü buharlaşıp havayı genişletiyor ve sıvıyı uçtan itiyor. Ön ıslatma uçtaki havayı buharla doyurur. <b>↶ Geri al</b> ile ucu sıvıya geri sokun ve 2 kez ön ıslatın.';
+    return s.depth>=1.15?'Piston 2. durağa indi. Ön ıslatmada yalnız <b>1. durağa</b> basılır; <b>⬆ BIRAK</b> ile bırakın.':''},
    b:'Uç ön ıslatıldı',html:'<p>DCM gibi organik çözücüler <b>uçucudur</b> ve yüzey gerilimleri düşüktür. Uçtaki hava çözücü buharıyla doymamışsa, çözücü buharlaşır, hava genleşir ve sıvıyı uçtan <b>damlatır</b>.</p><p>Ön ıslatmada uç 2–3 kez aynı sıvıyla doldurulup boşaltılır; uçtaki hava buharla doyar ve damlama durur.</p><p>Yine de oyalanmayın: ucu çıkarıp <b>hızla</b> hedefe geçin.</p>'})}
+ /* Bölüm 4–5: azalan ipucu (halka 15 sn sonra, 2 yanlış tıklamada ya da 💡 ile) */
+ if(o.azIpucu)A.forEach(function(a){if(a.ask)a.azIpucu=1});
  return A}
 var DERS={
 piptani:{ad:'Cihazı tanıma',ozet:'Pipet nedir; piston ve iki durağı, hacim halkası, ejektör, uç ve pipet çeşitleri.',baslik:'PİPET · CİHAZI TANIMA',mod:'parts',gorev:'parts',
@@ -641,9 +669,9 @@ piptani:{ad:'Cihazı tanıma',ozet:'Pipet nedir; piston ve iki durağı, hacim h
  ['Sıvı çekmeden önce pistona nerede basılır?',['Uç sıvının içine girdikten hemen sonra','Uç sıvıya girmeden önce, havada','Uç tüpün dibine tam değdiği anda'],1,'Uç sıvıdayken basılırsa numuneye hava üflenir.']],
  bitti:function(){S().done.parts=1}},
 pipsu:{ad:'İleri pipetaj: 150 µL su',ozet:'Pipet seçimi, hacim ayarı, uç takma, 1. ve 2. durak, ucu atma.',baslik:'PİPET · İLERİ PİPETAJ',mod:'use',gorev:'su',
- adim:[{bolum:'Giriş',b:'Ne yapacaksınız?',html:'<p>Kaynak tüpteki <b>Tip I su</b>dan <b>150 µL</b>’yi hedef tüpe aktaracaksınız. Hedef tüp bir terazinin üstünde: verdiğiniz hacim tartımla ölçülecek.</p><p>Su gibi akışkan sıvılar <b>ileri pipetajla</b> aktarılır: havada 1. durağa basılır, sıvıya girilir, piston yavaşça bırakılır; hedefte önce 1., sonra 2. durağa basılır.</p>'}].concat(aktarim({pip:'P200',vol:150,renk:'sarı',aralik:'20–200 µL',uc:'sarı',hacimAyar:true,ters:false,
+ adim:[{bolum:'Giriş',b:'Ne yapacaksınız?',html:'<p>Kaynak tüpteki <b>Tip I su</b>dan <b>150 µL</b>’yi hedef tüpe aktaracaksınız. Hedef tüp bir terazinin üstünde: verdiğiniz hacim tartımla ölçülecek.</p><p>Su gibi akışkan sıvılar <b>ileri pipetajla</b> aktarılır: havada 1. durağa basılır, sıvıya girilir, piston yavaşça bırakılır; hedefte önce 1., sonra 2. durağa basılır.</p>'}].concat(aktarim({pip:'P200',vol:150,renk:'sarı',aralik:'20–200 µL',uc:'sarı',hacimAyar:true,ters:false,secimHata:true,
   secim:'150 µL, P200’ün aralığında (20–200 µL) ve üst kısmına yakın; doğruluk en iyi orada. P1000 ile de çekilir, ama 150 µL P1000’in aralığının en altında kalır ve hata büyür.',
-  ozet:'<li>Uygun pipet, doğru hacim, yeni uç.</li><li>Havada <b>1. durak</b>, 2–3 mm daldır, <b>yavaş</b> bırak.</li><li>Hedefte duvara değdir: 1. sonra 2. durak.</li><li>Piston basılıyken ucu çıkar, sonra bırak.</li><li>Ucu atığa at, hacmi en üste getir, pipeti standa as.</li>'})),
+  ozet:'<li>Uygun pipet, doğru hacim, yeni uç.</li><li>Havada <b>1. durak</b>, 2–3 mm daldır, <b>yavaş</b> bırak.</li><li>Hedefte duvara değdir: 1. sonra 2. durak.</li><li>Piston basılıyken ucu çıkar, sonra bırak.</li><li>Ucu atığa at, kaynak tüpü kapat.</li><li>Hacmi en üste getir, pipeti standa as.</li>'})),
  soru:[
  ['İleri pipetajda havada pistona nereye kadar basılır?',['1. durağa','2. durağa','Hiç basılmaz'],0,'2. durak hedefte, son damlayı üflemek için kullanılır.'],
  ['Hedefte boşalttıktan sonra doğru sıra hangisi?',['Pistonu bırak, sonra ucu çıkar','Piston basılıyken ucu çıkar, sonra bırak','Ucu sıvıda bırak'],1,'Uç sıvıdayken piston bırakılırsa sıvı uca geri çekilir.'],
@@ -651,27 +679,30 @@ pipsu:{ad:'İleri pipetaj: 150 µL su',ozet:'Pipet seçimi, hacim ayarı, uç ta
  bitti:function(){S().done.su=1}},
 pipkan:{ad:'Ters pipetaj: 200 µL kan',ozet:'Viskoz numune: havada 2. durak, hedefte yalnız 1. durak.',baslik:'PİPET · TERS PİPETAJ',mod:'use',gorev:'kan',
  adim:[{bolum:'Giriş',b:'Ne yapacaksınız?',html:'<p>Kaynak tüpteki <b>tam kan</b>dan <b>200 µL</b>’yi hedef tüpe aktaracaksınız.</p><p>Kan <b>viskozdur</b> (koyu, ağır akar) ve uç duvarında ince bir film bırakır. İleri pipetajla bu film hedefe gitmez, hacim eksik kalır.</p><p>Bu yüzden <b>ters pipetaj</b> kullanılır: havada <b>2. durağa</b> basılır, hedefte yalnız <b>1. durağa</b>.</p>'}].concat(aktarim({pip:'P200',vol:200,renk:'sarı',aralik:'20–200 µL',uc:'sarı',hacimAyar:false,ters:true,
+  kapakNot:'<p>Kan tüpü açık bırakılmaz: kan biyolojik tehlikelidir, açık tüpten sıçrama ve bulaş olur; numune de kurur. Kapak iş biter bitmez kapatılır.</p>',
   secim:'200 µL, P200’ün üst sınırı; pipet bu hacimde en doğru çalışır. P1000 ile 200 µL aralığın en altına yakın kalır ve hata büyür.',
-  ozet:'<li>Havada <b>2. durak</b>, 2–3 mm daldır, yavaş bırak.</li><li>Hedefte yalnız <b>1. durak</b>; fazlası uçta kalır.</li><li>Piston basılıyken ucu çıkar, sonra bırak.</li><li>Kanlı ucu tıbbi atığa at; pipeti en üst hacimde standa as.</li>'})),
+  ozet:'<li>Havada <b>2. durak</b>, 2–3 mm daldır, yavaş bırak.</li><li>Hedefte yalnız <b>1. durak</b>; fazlası uçta kalır.</li><li>Piston basılıyken ucu çıkar, sonra bırak.</li><li>Kanlı ucu tıbbi atığa at, kan tüpünü kapat.</li><li>Pipeti en üst hacimde standa as.</li>'})),
  soru:[
  ['Kan neden ters pipetajla aktarılır?',['Ters pipetaj ileri pipetajdan daha hızlı olduğu için','Uç duvarında kalan film hacmi azalttığı için','Kan uçta pıhtılaşıp ucu tıkamasın diye'],1,'Ters pipetajda fazla çekilir, hedefe tam ayarlanan hacim verilir.'],
  ['Ters pipetajda hedefte pistona nereye kadar basılır?',['Yalnız 1. durağa','2. durağa','Hiç basılmaz'],0,'2. durağa basılırsa fazlalık da hedefe gider.'],
  ['Uçta kalan fazla kan ne olur?',['Uçla birlikte tıbbi atığa atılır','Hedef tüpe eklenip karıştırılır','Kaynak tüpe geri boşaltılır'],0,'Kan kaynağa geri verilmez; kaynak kirlenebilir. Uç, kalan kanla birlikte tıbbi atığa atılır.']],
  bitti:function(){S().done.kan=1}},
 pipstok:{ad:'Küçük hacim: 5 µL ara stok (P10)',ozet:'P10 seçimi, 0,5’lik adımlarla hacim ayarı, şeffaf uç, ileri pipetaj.',baslik:'PİPET · KÜÇÜK HACİM',mod:'use',gorev:'stok',
- adim:[{bolum:'Giriş',b:'Ne yapacaksınız?',html:'<p>Kaynak tüpteki <b>ara stok</b> çözeltisinden (etanol + metanol, 2 g/L) <b>5 µL</b>’yi hedef tüpe aktaracaksınız. Bu hacim, kalibratör hazırlarken sık kullanılır.</p><p>5 µL çok küçüktür: yarım damladan az. Küçük bir hata yüzde olarak büyür; 0,1 µL’lik sapma bile <b>%2</b> eder.</p><p>Bu yüzden en küçük pipet, <b>P10</b> seçilir ve ileri pipetaj yapılır.</p>'}].concat(aktarim({pip:'P10',vol:5,renk:'gri',aralik:'0,5–10 µL',uc:'küçük, şeffaf',hacimAyar:true,ters:false,derin:'1–2 mm',
+ adim:[{bolum:'Giriş',b:'Ne yapacaksınız?',html:'<p>Kaynak tüpteki <b>ara stok</b> çözeltisinden (etanol + metanol, 2 g/L) <b>5 µL</b>’yi hedef tüpe aktaracaksınız. Bu hacim, kalibratör hazırlarken sık kullanılır.</p><p>5 µL çok küçüktür: yarım damladan az. Küçük bir hata yüzde olarak büyür; 0,1 µL’lik sapma bile <b>%2</b> eder.</p><p>Bu yüzden en küçük pipet, <b>P10</b> seçilir ve ileri pipetaj yapılır.</p>'}].concat(aktarim({pip:'P10',vol:5,renk:'gri',aralik:'0,5–10 µL',uc:'küçük, şeffaf',hacimAyar:true,ters:false,derin:'1–2 mm',azIpucu:true,
+  kapakNot:'<p>Ara stok etanol ve metanol içerir; açık tüpte çözücü buharlaşır ve stokun derişimi artar. Kalibratörler yanlış hazırlanır. Tüp iş biter bitmez kapatılır.</p>',
   secim:'5 µL, P10’un aralığının (0,5–10 µL) ortasında. P200’ün alt sınırı 20 µL’dir; 5 µL’yi ölçemez. P20 de 5 µL çeker, ama 5 µL P20’nin alt kısmında kalır; P10 daha doğrudur.',
   ucNot:'<p>Metanol ve etanol de <b>uçucudur</b>; ön ıslatma önerilir. Ayrıntısı Bölüm 5’te.</p>',
-  ozet:'<li>5 µL için <b>P10</b>: aralığın ortasında, doğruluk yüksek.</li><li>Hacmi göstergeden karşıdan okuyarak ayarla.</li><li>Havada 1. durak, <b>1–2 mm</b> daldır, yavaş bırak.</li><li>Hedefte uç duvara değsin: 1. sonra 2. durak.</li><li>Ucu at, hacmi en üste getir, pipeti standa as.</li>'})),
+  ozet:'<li>5 µL için <b>P10</b>: aralığın ortasında, doğruluk yüksek.</li><li>Hacmi göstergeden karşıdan okuyarak ayarla.</li><li>Havada 1. durak, <b>1–2 mm</b> daldır, yavaş bırak.</li><li>Hedefte uç duvara değsin: 1. sonra 2. durak.</li><li>Ucu at, stok tüpünü kapat.</li><li>Hacmi en üste getir, pipeti standa as.</li>'})),
  soru:[
  ['5 µL için hangi pipet seçilir?',['P10','P20','P200'],0,'P20 de 5 µL çeker, ama 5 µL P20’nin alt kısmında kalır; P10 daha doğrudur. P200’ün alt sınırı 20 µL’dir.'],
  ['5 µL’de 0,1 µL’lik sapma yüzde kaç hata eder?',['%0,1','%2','%20'],1,'Küçük hacimde küçük sapma büyük yüzde hata demektir.'],
  ['Küçük hacimde uç sıvıya nasıl daldırılır?',['Olabildiğince derine, dibe kadar','Yalnız 1–2 mm, dik tutarak','Hiç daldırmadan, yüzeyden'],1,'Derin daldırmada ucun dışına yapışan sıvı hedefe fazladan gider.']],
  bitti:function(){S().done.stok=1}},
 pipdcm:{ad:'Organik çözücü: 100 µL DCM, ön ıslatma',ozet:'Uçucu çözücü: çeker ocak, ucu 2 kez ön ıslatma, hızlı çalışma.',baslik:'PİPET · ORGANİK ÇÖZÜCÜ',mod:'use',gorev:'dcm',
- adim:[{bolum:'Giriş',b:'Ne yapacaksınız?',html:'<p>Kaynak tüpteki <b>diklorometan</b>dan (DCM) <b>100 µL</b>’yi hedef tüpe aktaracaksınız. DCM ekstraksiyonda sık kullanılan bir organik çözücüdür.</p><p>DCM <b>uçucudur</b> ve buharı zararlıdır: iş <b>çeker ocakta</b> yapılır.</p><p>Uçucu çözücüler uçta beklerken <b>damlar</b>. Bunu önlemek için uç, çektikten sonra <b>2 kez ön ıslatılır</b>: sıvı kaynağa verilip yeniden çekilir. Sonra hızlı çalışılır.</p>'}].concat(aktarim({pip:'P200',vol:100,renk:'sarı',aralik:'20–200 µL',uc:'sarı',hacimAyar:true,ters:false,onIslat:true,
+ adim:[{bolum:'Giriş',b:'Ne yapacaksınız?',html:'<p>Kaynak tüpteki <b>diklorometan</b>dan (DCM) <b>100 µL</b>’yi hedef tüpe aktaracaksınız. DCM ekstraksiyonda sık kullanılan bir organik çözücüdür.</p><p>DCM <b>uçucudur</b> ve buharı zararlıdır: iş <b>çeker ocakta</b> yapılır.</p><p>Uçucu çözücüler uçta beklerken <b>damlar</b>. Bunu önlemek için uç, çektikten sonra <b>2 kez ön ıslatılır</b>: sıvı kaynağa verilip yeniden çekilir. Sonra hızlı çalışılır.</p>'}].concat(aktarim({pip:'P200',vol:100,renk:'sarı',aralik:'20–200 µL',uc:'sarı',hacimAyar:true,ters:false,onIslat:true,azIpucu:true,
+  kapakNot:'<p>DCM çok uçucudur: açık tüpten buharlaşır, buharı solunur ve tüpteki hacim azalır. Tüp hemen kapatılır.</p>',
   secim:'100 µL, P200’ün aralığında (20–200 µL). P1000 ile 100 µL aralığın en altında kalır ve hata büyür.',
-  ozet:'<li>Çeker ocakta çalış.</li><li>Çektikten sonra ucu <b>2 kez ön ıslat</b>.</li><li>Ucu çıkar, <b>oyalanmadan</b> hedefe geç.</li><li>Hedefte 1. sonra 2. durak; ucu at.</li><li>Hacmi en üste getir, pipeti standa as.</li>'})),
+  ozet:'<li>Çeker ocakta çalış.</li><li>Çektikten sonra ucu <b>2 kez ön ıslat</b>.</li><li>Ucu çıkar, <b>oyalanmadan</b> hedefe geç.</li><li>Hedefte 1. sonra 2. durak; ucu at, DCM tüpünü kapat.</li><li>Hacmi en üste getir, pipeti standa as.</li>'})),
  soru:[
  ['DCM neden uçtan damlar?',['Viskozitesi çok yüksektir; uç duvarına yapışıp akar','Uçucudur: buharlaşan çözücü uçtaki havayı genişletir','Uç plastiğini çözer ve ucun ağzında delik açar'],1,'Ön ıslatma uçtaki havayı buharla doyurur.'],
  ['Ön ıslatma nasıl yapılır?',['Ucu önce suyla yıkayıp iyice kurutarak','Aynı sıvıyı 2–3 kez çekip kaynağa vererek','Ucu bir süre avuçta tutup ısıtarak'],1,'Sonra hacim yeniden çekilir ve hızlıca hedefe verilir.'],
@@ -1383,7 +1414,7 @@ function ciz(){
   var bek=!!a.ask&&!gecti;
   var km=gecti&&a.kotu?a.kotu(S()):'';
   if(km)h+='<div class="ask kotu">⚠ '+km+(a.kotuGeri?'<div class="alt" style="margin-top:8px"><button class="is" id="dKotu">↺ '+a.kotuGeri[0]+'</button></div>':'')+'</div>';
-  else if(a.ask)h+='<div class="ask'+(gecti?' tamam':'')+'">'+(gecti?(a.bekle?'✓ Açıklamayı okuyun, sonra devam edin.':'✓ Doğru. Açıklamayı okuyun, sonra devam edin.'):a.ask)+(uyari?'<small>'+uyari+'</small>':'')+'</div>';
+  else if(a.ask)h+='<div class="ask'+(gecti?' tamam':kH&&uyari?' kotu':'')+'">'+(gecti?(a.bekle?'✓ Açıklamayı okuyun, sonra devam edin.':'✓ Doğru. Açıklamayı okuyun, sonra devam edin.'):a.ask)+(uyari?'<small>'+uyari+'</small>':'')+'</div>';
   else if(uyari)h+='<div class="ask"><small style="margin-top:0">'+uyari+'</small></div>';
   if(bek&&a.canli)h+='<div class="canli" id="dCanli"></div>';
   if(bek&&a.tut)h+='<div class="alt"><button class="is" id="dTut">✋ Bastır (basılı tutun)</button></div>';
@@ -1407,7 +1438,7 @@ function ciz(){
 function ruh(a){
  if(a.kocT!=null&&!gecti&&window.speKoc){var k=window.speKoc(a.kocT),ss=S(),lx=ss&&ss.log&&ss.log[0],sp=lx&&!lx.info&&ss.time-lx.t<150?(lx.ciddi?'':'⚠ ')+lx.msg:'';return [sp?'yanlis':k.ops?'bekle':k.h?'bak':'bekle',(sp?'<b style="color:#B3261E">'+sp+'</b><br>':'')+k.is]}
  if(a.test){if(sn>=SORU.length)return ['dogru','Tebrikler! Bölümü bitirdin.'];if(cevap===null)return ['bekle','Soruyu dikkatle oku, sonra yanıtla.'];return cevap===SORU[sn][2]?['dogru','Doğru!']:['yanlis','Olmadı; doğru yanıt işaretlendi. Açıklamayı oku.']}
- if(uyari&&!gecti)return ['yanlis','Hmm… İpucunu okuyup bir daha dene.'];
+ if(uyari&&!gecti)return kH?['yanlis','Bu sık yapılan bir hata. Ne olduğunu gör, sonra <b>↶ Geri al</b> ile düzelt.']:['yanlis','Hmm… İpucunu okuyup bir daha dene.'];
  if(a.ask&&!gecti&&a.azIpucu&&ipucuDurum().acik&&!uyari)return ['bak','<b>Sarı halka</b> nereye dokunacağını gösteriyor.'];
  if(a.ask&&!gecti&&a.azIpucu&&!ipucuDurum().acik)return ['bak','Bu adımda halka yok: ne yapacağını görev metninden bul. Takılırsan <b>💡 İpucu göster</b>.'];
  if(a.ask&&!gecti&&a.bekle)return ['bekle','Biraz bekle: cihaz çalışıyor. Bitince adım kendiliğinden geçer.'];
@@ -1433,7 +1464,7 @@ function test(){
    Geri alınan adımın görevi yeniden istenir. Serbest kullanımda aynı yığın "↶ Geri al" düğmesiyle çalışır. */
 var GY=null,GAD=null;
 /* geri alındıktan sonra sayfanın S dışında tuttuğu küçük pencereler: terazide ayak penceresi kapanır (adım onu açmayı ister) */
-var SONRA={'terazi_pilot.html':function(){var f=document.getElementById('fpop');if(f)f.hidden=true}};
+var SONRA={'terazi_pilot.html':function(){var f=document.getElementById('fpop');if(f)f.hidden=true},'pipet_pilot.html':function(){if(window.__adimDegisti)window.__adimDegisti()}};
 var YOKSAY={'su_pilot.html':{R:1,wet:1},'pipet_pilot.html':{air:1},'ultra_pilot.html':{act:1},'santrifuj_pilot.html':{lidA:1,temp:1},'terazi_pilot.html':{disp:1,hand:1,stat:1},'gaz_pilot.html':{lp:1,hp:1,p:1,pigP:1},'spe_pilot.html':{time:1,p:1,flow:1,gaugeL:1,gaugeR:1,arm:1}};
 function geriKur(){
  var G=window.GERIAL;if(!G||GY)return;var ad=window.__geriAdaptor||{},yok=ad.yoksay||YOKSAY[SAYFA]||null;GAD=ad;
@@ -1445,7 +1476,7 @@ function geriKur(){
   ayni:function(k){return ayni(k.s)&&(!k.d||(k.d.i===i&&k.d.gecti===gecti))},
   onemli:function(k){return !!k.d&&(k.d.i!==i||k.d.gecti!==gecti)},
   koy:function(k){koy(k.s);
-   GIRIS++;if(k.d){i=k.d.i;gecti=k.d.gecti;UST=i;ustG=gecti;uyari='';hataM='';SONP=null}
+   GIRIS++;if(k.d){i=k.d.i;gecti=k.d.gecti;UST=i;ustG=gecti;uyari='';hataM='';kH=false;SONP=null}
    try{if(window.render)window.render()}catch(e){}var so=ad.sonra||SONRA[SAYFA];if(so)try{so()}catch(e){}
    if(!SERB&&L)ciz()},
   mesgul:ad.mesgul||function(){var s=S();return !!(s&&(s.busy||s.anim))}});
@@ -1482,9 +1513,9 @@ function geriGuncelle(){if(!GY)return;var d=geriDurum();
 function geriDugmeEk(){if(!SERB||document.getElementById('mGeri'))return;var b=document.createElement('button');b.id='mGeri';b.className='geriAl';b.title='Son işlemi geri al';b.innerHTML='<span>↶</span>Geri al';b.disabled=true;b.onclick=geriAl;
  var nav=document.querySelector('.snav');if(nav)nav.insertBefore(b,document.getElementById('mRapor'));else{b.classList.add('yuzen');document.body.appendChild(b)}}
 function git(n){if(n<0||n>=ADIM.length)return;GIRIS++;
- if(n<=UST&&i<UST){while(n<UST&&ADIM[n].oto)n++;i=n;gecti=n<UST?!!ADIM[n].ask:ustG;uyari='';hataM='';ciz();return}
+ if(n<=UST&&i<UST){while(n<UST&&ADIM[n].oto)n++;i=n;gecti=n<UST?!!ADIM[n].ask:ustG;uyari='';hataM='';kH=false;ciz();return}
  ['tupTip','adTip','kpop'].forEach(function(id){var t=document.getElementById(id);if(t)t.hidden=true});if(window.__adimDegisti)try{window.__adimDegisti()}catch(e){}
- i=n;UST=Math.max(UST,n);ustG=false;gecti=false;uyari='';hataM='';SONP=null;ciz()}
+ i=n;UST=Math.max(UST,n);ustG=false;gecti=false;uyari='';hataM='';kH=false;SONP=null;ciz()}
 function tamam(){var a=ADIM[i];if(a.oto){git(i+1);return}if(window.__adimDegisti)try{window.__adimDegisti()}catch(e){}gecti=true;if(i===UST)ustG=true;uyari='';ciz()}
 function tik(){
  if(GY)geriGuncelle();
@@ -1492,7 +1523,7 @@ function tik(){
  if(s.mode!==L.mod){s.mode=L.mod;window.render()}
  if(a.ask&&!gecti){
   if(a.ok&&a.ok(s)){tamam();return}
-  if(a.hata){var m=a.hata();if(m!==hataM){hataM=m;uyari=m;ciz()}}
+  if(a.hata){var m=a.hata();if(m!==hataM){hataM=m;uyari=m;kH=!!m&&m.indexOf('↶ Geri al')>=0;ciz()}}
   canli()}}
 /* parça tanıma: sayfanın kendi (gizlenmiş) açıklama balonundan hangi parçaya dokunulduğu okunur */
 function parcaTik(){
@@ -1502,7 +1533,7 @@ function parcaTik(){
 /* yanıp sönen halka: sahnedeki nesnenin ekrandaki yerine konur */
 function halka(){
  var a=L&&ADIM[i],y=null;
- if(!SERB&&a&&a.halka&&a.ask&&!gecti&&window.scrOf&&ipucuVar(a)){try{y=typeof a.halka==='function'?a.halka(S()):a.halka}catch(e){y=null}}
+ if(!SERB&&a&&a.halka&&a.ask&&!gecti&&window.scrOf&&(kH||ipucuVar(a))){try{y=typeof a.halka==='function'?a.halka(S()):a.halka}catch(e){y=null}}
  var liste=!y?[]:Array.isArray(y[0])?y:[y];
  if(C.odak&&liste.length)try{C.odak(liste.map(function(q){return q[0]}))}catch(e){}
  while(HK.length<liste.length){var e=document.createElement('div');e.className='dersHalka2';e.style.cssText='position:fixed;z-index:12;pointer-events:none;border:4px solid #F2B632;box-shadow:0 0 0 3px rgba(242,182,50,.25),0 0 22px rgba(242,182,50,.9);transform:translate(-50%,-50%);animation:dersHal 1.1s infinite;display:none';document.body.appendChild(e);HK.push(e)}
@@ -1522,7 +1553,7 @@ document.addEventListener('pointerdown',function(e){if(!e.target.closest||!e.tar
 /* rehberli derste her adımda yalnız o adımın parçasıyla etkileşim (sayfa onHot içinde sorar) */
 window.__izin=function(h){if(SERB||!L)return true;var a=ADIM[i];if(!a||a.test||!a.ask||gecti)return false;if(!a.izin)return true;
  return a.izin.some(function(p){return h===p||h.indexOf(p+':')===0})};
-window.__izinUyari=function(){var a=ADIM[i];if(a&&a.azIpucu)ipucuDurum().yanlis++;uyari=!a||!a.ask||gecti?'Bu adımda cihazla işlem yapılmaz: önce açıklamayı okuyup <b>Devam</b>’a basın.':'Bu adımda o parçayla işlem yapılmaz. Yanıp sönen sarı halkanın gösterdiği yere tıklayın.';hataM=uyari;ciz()};
+window.__izinUyari=function(){var a=ADIM[i];if(a&&a.azIpucu)ipucuDurum().yanlis++;uyari=!a||!a.ask||gecti?'Bu adımda cihazla işlem yapılmaz: önce açıklamayı okuyup <b>Devam</b>’a basın.':'Bu adımda o parçayla işlem yapılmaz. Yanıp sönen sarı halkanın gösterdiği yere tıklayın.';hataM=uyari;kH=false;ciz()};
 function basla(){
  if(!window[C.hazir]||!window.S||!window.scrOf||!window.GERIAL||(!window.KD&&KDB++<55)){setTimeout(basla,150);return}
  document.body.classList.add('cders');if(C.sonucKarti)document.body.classList.add('resOk');document.documentElement.classList.remove('dersOn');

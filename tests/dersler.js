@@ -168,6 +168,7 @@ async function dersOynat(tarayici, port, hedef) {
           cevaplandi: !!q('#dSoru'),
           dugme: P.querySelectorAll('[data-dg]').length,
           tut: !!q('#dTut'),
+          ipucu: !!q('#dIpucu') && !q('#dIpucu').hidden,
           canli: (q('#dCanli') || {}).textContent || '',
           halkalar,
         };
@@ -215,6 +216,7 @@ async function dersOynat(tarayici, port, hedef) {
         const coz = COZUM.find(c => c.sayfa === sayfaAdi && c.ask.test(d.ask) && !(c.degil && c.degil.test(d.ask)));
         if (coz && (await sayfa.evaluate(coz.fn)) !== 'halka') { gCoz = true; /* çözüm uygulandı (sayfa işleviyle: geri al testi bu adımda karşılaştırma yapmaz) */ }
         else if (coz) { const [x, y] = d.halkalar[0] || []; if (x != null) await sayfa.mouse.click(x, y); }
+        else if (d.ipucu && !d.halkalar.length) await bas('#dIpucu'); // azalan ipucu: halka yoksa öğrenci gibi 💡 İpucu göster
         else if (d.dugme) await bas(`#dersP [data-dg="${(deneme - 1) % d.dugme}"]`);
         else if (d.tut) {
           const b = await sayfa.locator('#dTut').boundingBox();
