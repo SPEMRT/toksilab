@@ -219,7 +219,7 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   2 çevirmeden sonra (`S.levTik`), önce iki ayakta halka; kural ("kabarcık yüksek tarafa kaçar") önceki adımda anlatılır.
   Ayrıca: fare nesnenin üstüne gelince adı yazar (`adTipAt`, `#adTip`; derste/görevde sensör fareyle açılmaz, `window.__izin`
   varken), parça tanımada sensör/kapı tıklanınca kapı açılır ve yakın ekran kutusu görünür, "−0,000" yazılmaz (`fmt`), seviye
-  bozukken KARARLI işareti soluk, alüminyum kayık açık gri, plastik kayık mavi saydam, toz sarımsı, Az = 0,20–0,35 mg (önce
+  bozukken KARARLI işareti soluk, alüminyum kayık açık gri, plastik kayık mavi saydam, toz sarımsı, Az = 0,15–0,20 mg (kabul aralığı 0,20 mg genişliğinde, vuruş aralığın üstünden atlamaz; önce 0,20–0,35, daha önce
   0,04–0,26), tıklama toleransı 10 piksel. Terazi Kendini Dene "Yakında": TL-02 zinciri `gizli:true` (kullanıcı isteği).
   Dolu kayık kefeden alınınca ekranın −(kayık) göstermesi doğru: dara sonrası +madde varken kayık+madde kalkar.
 - Vorteks, ultrasonik banyo ve ultra saf su Kendini Dene'de yok (kullanıcı kararı; ileride zincir görevlerin adımı): cihaz

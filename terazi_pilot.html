@@ -569,7 +569,7 @@ function panTap(){if(S.mode!=='use')return;const open=S.tL||S.tR;
   if(!S.boat){if(ot())OT.dokulme++;const a=.5+Math.random();S.spill+=a;S.hand=1.2;disturb();S.flags.push('Standart doğrudan kefeye döküldü (kontaminasyon).');say('<b>Hata!</b> Kefede kayık yoktu; standart doğrudan kefeye döküldü. Kefe kirlendi ve madde boşa gitti.');render();return}
   if(!S.ev.tare)S.flags.push('Dara alınmadan madde eklendi.');
   if(ot())olay('ekle',{dara:tareOk(),lev:levelOk(),kal:S.cal});
-  const a=S.sp==='bol'?1.2+Math.random()*2.6:.2+Math.random()*.15;S.powder+=a;S.hand=1.1;disturb();S.ev.add=true;
+  const a=S.sp==='bol'?1.2+Math.random()*2.6:.15+Math.random()*.05;S.powder+=a;S.hand=1.1;disturb();S.ev.add=true;
   const t=T();if(!t.target){say(`Yaklaşık ${fmt(a,2)} mg ekledin. Kesin değeri kapıyı kapatıp kararlı olunca okursun.`);render();return}
   const rem=t.target-S.powder;say(rem>1.5?`Ekledin. Hedefe yaklaşık ${fmt(rem,1)} mg kaldı. Kapı açıkken değer oynar; kesin değeri kapıyı kapatıp okursun.`:rem>t.tol?`Hedefe çok yaklaştın (yaklaşık ${fmt(rem,2)} mg). <b>Az (hafif vur)</b> moduna geç: spatulaya hafifçe vurarak birkaç tane düşür.`:rem<-t.tol?'Hedefi aştın. <b>Fazlayı al</b> ile fazlalığı atığa al. Asla stok şişesine geri koyma!':'Hedefe ulaştın gibi görünüyor. Kapıyı kapat ve kararlı değeri kontrol et.');render();return}
  if(S.boat&&!S.held){S.held=S.boat;S.heldPow=S.powder;if(KDG){S.hbmg=S.bmg||{};S.bmg={};S.heldEski=S.boatEski;S.boatEski=false}S.boat=null;S.powder=0;S.hand=1;disturb();say(S.heldPow>0?`Dolu kayığı kefeden aldın (${fmt(S.heldPow,3)} mg). Şimdi <b>erlene</b> ya da <b>balon jojeye</b> dokunarak boşalt.`:'Boş kayığı kefeden aldın.');render();return}
