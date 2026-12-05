@@ -128,7 +128,7 @@ html.dersOn body::after{content:"";position:fixed;z-index:19;top:0;right:0;botto
  <div class="grid">
   <div style="display:grid;gap:12px">
    <div class="stage" id="stg"><nav class="snav" aria-label="Terazi menüsü"><button id="mHome" title="Laboratuvara dön"><span>⌂</span>Laboratuvar</button><button id="mTasks"><span>☰</span>Görevler</button><button id="mParts" class="on"><span>◫</span>Parçalar</button><button id="mUse"><span>✋</span>Kullanım</button><button id="mPanel"><span>⚙</span>Kontroller</button><button id="mReset"><span>↺</span>Sıfırla</button><button id="mPerf" title="Zayıf ekran kartlarında akıcılık için: gölgeler kapanır, çözünürlük ve kare hızı düşer"><span>⚡</span>Performans</button></nav>
-    <div id="cv3"><svg id="ov"></svg><div class="dsp" id="dsp" hidden><small>EKRAN (YAKIN)</small><div class="val" id="dVal"></div><div class="mg" id="dMg"></div><div class="st"><span id="dSt"></span><span id="dDoor" style="color:#9BB0B6"></span></div><div class="lvrow"><svg id="dLvl" viewBox="-50 -50 100 100"></svg><span id="dLvT"></span></div></div><div class="smenu" id="smenu" hidden><b>Ayarlar</b><button id="smCal">⚖ İç kalibrasyon</button><span class="sub">Tartım birimi</span><div class="u2"><button id="smG">g</button><button id="smMg">mg</button></div><button id="smX" class="x">Kapat</button></div><div class="fpop" id="fpop" hidden><b id="fpT"></b><div><button id="fpCW">↻</button><button id="fpCCW">↺</button></div></div>
+    <div id="cv3"><svg id="ov"></svg><div class="dsp" id="dsp" hidden><small>EKRAN (YAKIN)</small><div class="val" id="dVal"></div><div class="mg" id="dMg"></div><div class="st"><span id="dSt"></span><span id="dDoor" style="color:#9BB0B6"></span></div><div id="dKay" hidden style="margin-top:4px;padding:3px 6px;border-radius:6px;background:#C2312B;color:#fff;font-weight:700;font-size:12px">KAYIT ⚠ kapı açıkken alındı</div><div class="lvrow"><svg id="dLvl" viewBox="-50 -50 100 100"></svg><span id="dLvT"></span></div></div><div class="smenu" id="smenu" hidden><b>Ayarlar</b><button id="smCal">⚖ İç kalibrasyon</button><span class="sub">Tartım birimi</span><div class="u2"><button id="smG">g</button><button id="smMg">mg</button></div><button id="smX" class="x">Kapat</button></div><div class="fpop" id="fpop" hidden><b id="fpT"></b><div><button id="fpCW">↻</button><button id="fpCCW">↺</button></div></div>
      <div class="tip" id="tip" hidden></div><div class="held" id="held" hidden></div><div class="rot">Sürükle: döndür · Tekerlek: yakınlaş</div><div class="nogl" id="nogl" hidden>3B görüntü için tarayıcının WebGL desteği gerekiyor. Lütfen güncel Chrome, Edge ya da Safari ile aç.</div></div></div>
    <div class="mentor"><img id="av" alt=""><div><div class="nm">UZM. MY</div><p id="say"></p></div></div>
    <div id="res"></div>
@@ -203,13 +203,15 @@ function amp(){const open=(S.doorL>.5)+(S.doorR>.5);let a=open===0?.0004:open===
 /* kararlı: kapılar kapalı, dokunulmamış, 2,2 sn geçmiş ve ekran değeri gerçek okumaya oturmuş (1 mg tartımda %3 fark bile önemli) */
 const statikVar=()=>S.boat==='pl'&&S.task==='w10'&&!KDG;
 function stable(){return !statikVar()&&S.doorL<.05&&S.doorR<.05&&S.hand<=0&&!S.calRun&&performance.now()-S.lastDist>2200&&Math.abs(S.disp-reading())<.003}
-let lastT=performance.now();
+let lastT=performance.now(),dIc=0,dGos=0,dT=0;
 function tick(){const now=performance.now(),dt=Math.min(.3,(now-lastT)/1000);lastT=now;
  S.doorL+=((S.tL)-S.doorL)*Math.min(1,dt*5);S.doorR+=((S.tR)-S.doorR)*Math.min(1,dt*5);if(S.hand>0)S.hand-=dt;
 
  if(S.calRun){S.calRun-=dt;if(S.calRun<=0){S.calRun=0;S.cal=true;S.ev.cal=true;disturb();if(ot()){OT.kalT=Date.now();olay('kalibrasyon',{lev:levelOk()})}say('İç kalibrasyon tamamlandı ✓. Terazi içindeki referans ağırlıkla kendini ayarladı. Bu, sıcaklık değişince ve her gün işe başlarken yapılır.');if(S.task==='level'){S.done.level=1}render()}}
- const r=reading(),settle=performance.now()-S.lastDist<2200;const a=amp()*(settle?3:1);S.disp+=(r-S.disp)*(settle?.18:.5)+(Math.random()-.5)*a;
- if(statikVar())S.stat=(S.stat||0)+dt*.04*(1+Math.sin(now/900)*.3);else if(S.stat)S.stat=0;
+ const r=reading(),settle=performance.now()-S.lastDist<2200;const a=amp()*(settle?3:1);
+ /* iç değer her karede yürür; ekrana (3B ekran, yakın ekran, ders paneli) saniyede 4 kez aynı sayı olarak çıkar */
+ if(S.disp!==dGos)dIc=S.disp;dIc+=(r-dIc)*(settle?.18:.5)+(Math.random()-.5)*a;if(now-dT>=250){dT=now;S.disp=dIc}dGos=S.disp;
+ if(statikVar())S.stat=Math.min(.5,(S.stat||0)+dt*.05*(1+Math.sin(now/900)*.3));else if(S.stat)S.stat=0;
  if(S.pendingTare&&stable()){S.pendingTare=false;doTare()}
  if(S.pendingSave&&!S.tL&&!S.tR&&stable()){S.pendingSave=false;key('s')}
  renderLive()}
@@ -250,7 +252,7 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
   wall:new THREE.MeshStandardMaterial({color:'#B7CAD0',roughness:.9}),teal:new THREE.MeshPhysicalMaterial({color:'#1F9A97',roughness:.35,clearcoat:.6,clearcoatRoughness:.3}),graph:new THREE.MeshPhysicalMaterial({color:'#2E373C',roughness:.4,clearcoat:.5}),
   powder:new THREE.MeshStandardMaterial({color:'#F2E2AE',roughness:.95}),
   alBoat:new THREE.MeshStandardMaterial({color:'#D3D9DC',metalness:.1,roughness:.35,emissive:'#3A4246',side:THREE.DoubleSide}),
-  plBoat:new THREE.MeshPhysicalMaterial({color:'#8FCDEF',roughness:.3,transparent:true,opacity:.62,clearcoat:.6,side:THREE.DoubleSide})};
+  plBoat:new THREE.MeshPhysicalMaterial({color:'#3F9AD6',roughness:.3,transparent:true,opacity:.82,emissive:'#123A55',clearcoat:.6,side:THREE.DoubleSide})};
  M.bench.map.wrapS=M.bench.map.wrapT=THREE.RepeatWrapping;M.bench.map.repeat.set(5,3);
  const add=(geo,mat,x,y,z,par=scene,sh=true)=>{const m=new THREE.Mesh(geo,mat);if(mat===M.glass&&geo.type==='BoxGeometry'){m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:'#7DBAB4',transparent:true,opacity:.9})))}m.position.set(x,y,z);m.castShadow=sh;m.receiveShadow=true;par.add(m);return m};
  const RB=(w,h,d,r)=>new RoundedBoxGeometry(w,h,d,4,r);
@@ -483,7 +485,8 @@ const INFO=Object.fromEntries(PARTS.map(p=>[p[0],[p[1],p[2]]]));Object.assign(IN
  al:['Alüminyum tartım kayığı','Hafif ve statik yüklenmez; katı standart tartımında en çok kullanılan kap.'],pl:['Plastik tartım kayığı','Tek kullanımlık, kimyasala dayanıklı tartım kabı.'],
  sh:['Temiz spatula kabı','Her standart için temiz spatula alınır; kullanılan spatula yıkamaya ayrılır (çapraz bulaşma olmasın).'],
  vi:['Referans standart','Sertifikalı saf madde. Fazla alınan madde asla şişeye geri konmaz; atığa atılır.'],
- erl:['Erlen','Çözme ve karıştırma için konik cam kap. Hassas hacim ölçümü için kullanılmaz.'],vol:['Balon joje (10 mL, A sınıfı)','Kesin hacimli çözelti hazırlamak için; madde çözülür, çözücüyle çizgisine tamamlanır.']});
+ erl:['Erlen','Çözme ve karıştırma için konik cam kap. Hassas hacim ölçümü için kullanılmaz.'],vol:['Balon joje (10 mL, A sınıfı)','Kesin hacimli çözelti hazırlamak için; madde çözülür, çözücüyle çizgisine tamamlanır.'],
+ kir:['Kirli spatula kabı','Kullanılmış spatula buraya bırakılır; yıkamaya gider. Temiz kaba geri konmaz.'],atik:['Atık kutusu','Kullanılmış tartım kayığı ve fazla alınan madde buraya atılır.']});
 function partOf(h){if(!h)return null;const [a,b]=h.split(':');return a==='part'?b:a==='sens'?'sens':a==='door'?'d'+b.toLowerCase():a==='pan'?'pan':a==='foot'?'feet':a==='key'?'k'+b:a==='item'?b:null}
 let tipId=null;
 /* fare bir nesnenin üstüne gelince adı (derste ve görevde de; #tip derste gizli, parça tanıma onu okur) */
@@ -515,7 +518,7 @@ function placeMenu(){const el=$('#smenu');if(el.hidden||!R3)return;const v=K.key
 function render(){if(S.mode!=='parts')hideTip();if(S.task==='free'&&S.log.length&&!document.body.classList.contains('serbest'))showLog();/* serbest kullanımda kayıt penceresi yok: sonuç raporda */$('.rot').style.visibility=S.mode==='parts'?'hidden':'visible';panel();renderLive();hints();lastLbl=''}
 function renderLive(){const v=S.disp,st=stable();{const lv=levelOk(),c=lv?'#2DBE5B':'#E5484D',bx=Math.max(-30,Math.min(30,S.lev.x*8)),by=Math.max(-30,Math.min(30,S.lev.y*8));$('#dLvl').innerHTML=`<circle r="46" fill="#0F191D" stroke="${c}" stroke-width="5"/><path d="M-40 0H40M0-40V40" stroke="#4A5A61" stroke-width="1.5"/><circle r="15" fill="none" stroke="#9BB0B6" stroke-width="2"/><circle cx="${bx}" cy="${by}" r="12" fill="${c}"/><circle cx="${bx-4}" cy="${by-4}" r="3.5" fill="#fff" opacity=".75"/>`;$('#dLvT').innerHTML=lv?'<span style="color:#2DBE5B">Su terazisi<br>ORTADA ✓</span>':'<span style="color:#FF6B6B">Su terazisi<br>ORTADA DEĞİL</span>'}const vs=S.calRun?'KALİBRASYON':g6(v);
  $('#dsp').hidden=S.mode!=='use'&&S.mode!=='parts';{const d=dv(v);$('#dVal').textContent=S.calRun?'Kalibrasyon…':d.n+' '+d.u;$('#dMg').textContent=S.calRun?'':d.u==='g'?`= ${fmt(v,3)} mg`:`= ${g6(v)} g`}
- $('#dSt').innerHTML=st&&!levelOk()?'<span style="color:#8A979C">● KARARLI (seviye bozuk)</span>':st?'<span class="stb">● KARARLI</span>':'<span class="ust">○ KARARSIZ</span>';$('#dDoor').textContent=((S.tL?'Sol açık ':'')+(S.tR?'Sağ açık':''))||'Kapılar kapalı';
+ $('#dSt').innerHTML=st&&!levelOk()?'<span style="color:#8A979C">● KARARLI (seviye bozuk)</span>':st?'<span class="stb">● KARARLI</span>':'<span class="ust">○ KARARSIZ</span>';$('#dDoor').textContent=((S.tL?'Sol açık ':'')+(S.tR?'Sağ açık':''))||'Kapılar kapalı';{const kk=$('#dKay');const ac=!!(S.res&&S.res.acik);if(kk.hidden===ac)kk.hidden=!ac}
  const hd=$('#held');hd.hidden=!(S.mode==='use'&&S.held);if(S.held)hd.textContent='Elinde: '+(S.held==='sp'?(S.spLoad?`spatulada standart (${S.sp==='bol'?'bol':'az'})`:S.spKul?'kullanılmış spatula':'temiz spatula'):BOAT[S.held].n.toLowerCase()+(S.heldPow>0?' (dolu)':S.heldKul?' (kullanılmış, boş)':''))}
 function panel(){const use=S.mode==='use';$('#mParts').classList.toggle('on',!use);$('#mUse').classList.toggle('on',use);$('#tName').textContent=T().t;
  $('#tasks').innerHTML=TASKS.filter(x=>!x.gizli).map((x,i)=>`<button class="task${S.task===x.id?' on':''}${S.done[x.id]?' done':''}" data-t="${x.id}"><span>${S.done[x.id]?'✓':i+1}</span><div>${x.t}<small>${x.d}</small></div></button>`).join('');
@@ -569,12 +572,12 @@ function panTap(){if(S.mode!=='use')return;const open=S.tL||S.tR;
   if(!S.boat){if(ot())OT.dokulme++;const a=.5+Math.random();S.spill+=a;S.hand=1.2;disturb();S.flags.push('Standart doğrudan kefeye döküldü (kontaminasyon).');say('<b>Hata!</b> Kefede kayık yoktu; standart doğrudan kefeye döküldü. Kefe kirlendi ve madde boşa gitti.');render();return}
   if(!S.ev.tare)S.flags.push('Dara alınmadan madde eklendi.');
   if(ot())olay('ekle',{dara:tareOk(),lev:levelOk(),kal:S.cal});
-  const a=S.sp==='bol'?1.2+Math.random()*2.6:.2+Math.random()*.15;S.powder+=a;S.hand=1.1;disturb();S.ev.add=true;
+  const a=S.sp==='bol'?1.2+Math.random()*2.6:.10+Math.random()*.10;S.powder+=a;S.hand=1.1;disturb();S.ev.add=true;
   const t=T();if(!t.target){say(`Yaklaşık ${fmt(a,2)} mg ekledin. Kesin değeri kapıyı kapatıp kararlı olunca okursun.`);render();return}
   const rem=t.target-S.powder;say(rem>1.5?`Ekledin. Hedefe yaklaşık ${fmt(rem,1)} mg kaldı. Kapı açıkken değer oynar; kesin değeri kapıyı kapatıp okursun.`:rem>t.tol?`Hedefe çok yaklaştın (yaklaşık ${fmt(rem,2)} mg). <b>Az (hafif vur)</b> moduna geç: spatulaya hafifçe vurarak birkaç tane düşür.`:rem<-t.tol?'Hedefi aştın. <b>Fazlayı al</b> ile fazlalığı atığa al. Asla stok şişesine geri koyma!':'Hedefe ulaştın gibi görünüyor. Kapıyı kapat ve kararlı değeri kontrol et.');render();return}
  if(S.boat&&!S.held){S.held=S.boat;S.heldPow=S.powder;if(KDG){S.hbmg=S.bmg||{};S.bmg={};S.heldEski=S.boatEski;S.boatEski=false}S.boat=null;S.powder=0;S.hand=1;disturb();say(S.heldPow>0?`Dolu kayığı kefeden aldın (${fmt(S.heldPow,3)} mg). Şimdi <b>erlene</b> ya da <b>balon jojeye</b> dokunarak boşalt.`:'Boş kayığı kefeden aldın.');render();return}
  say('Elinde bir şey yok. Tezgahtan kayık ya da spatula al.')}
-function removeExcess(){if(S.mode!=='use')return;if(KDG){kdFazla();return}if(!(S.tL||S.tR)){say('Fazlayı almak için kapıyı aç.');return}if(!S.boat||S.powder<=0)return;if(ot())OT.fazlaAtik++;const a=Math.min(S.powder,.08+Math.random()*.35);S.powder-=a;S.hand=1;disturb();say(`Spatulayla yaklaşık ${fmt(a,2)} mg aldın ve <b>atığa</b> attın. Stok şişesine geri koymak referans standardı kirletir; yapılmaz.`);render()}
+function removeExcess(){if(S.mode!=='use')return;if(KDG){kdFazla();return}if(!(S.tL||S.tR)){say('Fazlayı almak için kapıyı aç.');return}if(!S.boat||S.powder<=0)return;if(ot())OT.fazlaAtik++;const a=Math.min(S.powder,.05+Math.random()*.05);S.powder-=a;S.hand=1;disturb();say(`Spatulayla yaklaşık ${fmt(a,2)} mg aldın ve <b>atığa</b> attın. Stok şişesine geri koymak referans standardı kirletir; yapılmaz.`);render()}
 function doTare(){S.tare=trueMass()-S.zero+(levelOk()?0:.004*Math.hypot(S.lev.x,S.lev.y)+.02);S.disp=0;S.ev.tare=!!S.boat;disturb();S.lastDist-=2200;
  say(S.boat?'Dara alındı: ekran sıfır. Kayığın ağırlığı artık hesaba katılmıyor. Şimdi temiz spatulayı al, standarttan doldur ve kayığa ekle.':'Boş kefede dara aldın. Boş kefe için <b>→0← Sıfırla</b> kullanılır; dara, kap (kayık) için.');render()}
 function calibrate(){S.menu=false;if(ot()&&(S.tL||S.tR||S.boat||!levelOk()))OT.kalRed.push(S.tL||S.tR?'kapı açık':S.boat?'kefede kayık var':'terazi düz değil');if(S.tL||S.tR||S.boat){S.ev.calReady=false;say('İç kalibrasyon için <b>kapılar kapalı</b> ve <b>kefe boş</b> olmalı.');render();return}if(!levelOk()){say('Önce teraziyi düzle; kabarcık ortada değil.');render();return}S.ev.calReady=true;S.calRun=4;say('İç kalibrasyon başladı… Terazi içindeki motorlu referans ağırlığı indirip kaldırıyor. Bu sırada dokunma.');render()}

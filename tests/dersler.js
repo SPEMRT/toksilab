@@ -34,9 +34,9 @@ const COZUM = [
   { sayfa: 'terazi_pilot.html', ask: /^Az \(hafif vur\) ile/, fn: () => {
     // Öğrenci gibi: kapı açıkken Az ile ekle ya da fazlayı al; aralığa girince kapıyı kapatıp KARARLI değeri bekle.
     const s = window.S, acik = s.tL || s.tR, m = s.powder;
-    if (m >= 9.93 && m <= 10.07) { if (acik) window.sensor(s.tL ? 'L' : 'R'); return; }
+    if (m >= 9.92 && m <= 10.08) { if (acik) window.sensor(s.tL ? 'L' : 'R'); return; }
     if (!acik) { window.sensor('R'); return; }
-    if (m > 10.07) { window.removeExcess(); return; }
+    if (m > 10.08) { window.removeExcess(); return; }
     if (s.sp !== 'az') { s.sp = 'az'; window.render(); }
     window.panTap();
   } },

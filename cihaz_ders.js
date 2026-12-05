@@ -135,8 +135,8 @@ return {sayfa:'vorteks_pilot.html',hazir:'__vor',ad:'VORTEKS',model:'MY-Vorteks 
 /* ---------- analitik terazi ---------- */
 function terazi(){
 var AD={'Dokunmatik ekran (terminal)':'scr','Sensörler (eller serbest kapı)':'sens','Sol yan kapı':'dl','Sağ yan kapı':'dr','Üst cam':'top','Tartım kefesi (ızgara)':'pan','Seviye göstergesi':'lvl','Ayarlanabilir ayaklar':'feet',
- '→0← Sıfırla':'kz','→T← Dara':'kt','Kaydet':'ks','Ayarlar':'kc','Alüminyum tartım kayığı':'al','Plastik tartım kayığı':'pl','Temiz spatula kabı':'sh','Referans standart':'vi','Erlen':'erl','Balon joje (10 mL, A sınıfı)':'vol'};
-var ADI={scr:'ekran',sens:'sensör',dl:'sol kapı',dr:'sağ kapı',top:'üst cam',pan:'tartım kefesi',lvl:'seviye göstergesi',feet:'ayaklar',kz:'Sıfırla tuşu',kt:'Dara tuşu',ks:'Kaydet tuşu',kc:'Ayarlar tuşu',al:'alüminyum kayık',pl:'plastik kayık',sh:'spatula kabı',vi:'referans standart',erl:'erlen',vol:'balon joje'};
+ '→0← Sıfırla':'kz','→T← Dara':'kt','Kaydet':'ks','Ayarlar':'kc','Alüminyum tartım kayığı':'al','Plastik tartım kayığı':'pl','Temiz spatula kabı':'sh','Referans standart':'vi','Erlen':'erl','Balon joje (10 mL, A sınıfı)':'vol','Kirli spatula kabı':'kir','Atık kutusu':'atik'};
+var ADI={scr:'ekran',sens:'sensör',dl:'sol kapı',dr:'sağ kapı',top:'üst cam',pan:'tartım kefesi',lvl:'seviye göstergesi',feet:'ayaklar',kz:'Sıfırla tuşu',kt:'Dara tuşu',ks:'Kaydet tuşu',kc:'Ayarlar tuşu',al:'alüminyum kayık',pl:'plastik kayık',sh:'spatula kabı',vi:'referans standart',erl:'erlen',vol:'balon joje',kir:'kirli spatula kabı',atik:'atık kutusu'};
 function mg(v){return (v<0?'−':'')+Math.abs(v).toFixed(3).replace('.',',')+' mg'}
 function acik(s){return s.tL||s.tR}
 function kararli(s){return s.doorL<.05&&s.doorR<.05&&s.hand<=0&&!s.calRun&&performance.now()-s.lastDist>2200}
@@ -162,8 +162,8 @@ terani:{ad:'Cihazı tanıma',ozet:'Mikroterazi neden kapalı bir kutudur; ekran,
   b:'Seviye göstergesi',ne:'Ekrana yerleştirilmiş küçük bir su terazisidir.',neden:'Kabarcık ortadaysa terazi düz duruyordur. Eğik terazi yanlış tartar.',yanlis:'Terazinin yeri değişince, tezgâha çarpılınca ve her gün işe başlarken kabarcığa bakılır.'},
  {bolum:'Parçalar',ask:'Terazinin öndeki <b>ayaklarından</b> birine tıklayın.',parca:['feet'],halka:['footR',0,44],
   b:'Ayarlanabilir ayaklar',ne:'Çevrilerek yükseltilip alçaltılan vida ayaklardır.',neden:'Kabarcık ortada değilse ayaklar çevrilerek terazi düzlenir.',yanlis:'Kabarcık her zaman <b>yüksek tarafa</b> kaçar. Ayak, kabarcık ortalanana kadar küçük adımlarla çevrilir.'},
- {bolum:'Malzemeler',ask:'Tezgâhtaki malzemelerden birine tıklayın: <b>tartım kayığı</b>, spatula kabı, referans standart ya da balon joje.',parca:['al','pl','sh','vi','erl','vol'],halka:['ital',-14,60],
-  b:'Tezgâhtaki malzemeler',html:'<p>Tartımda kullanacağınız malzemeler:</p><ul><li><b>Tartım kayığı</b> (alüminyum ya da plastik): maddenin konduğu küçük kap.</li><li><b>Temiz spatula kabı</b>: her madde için yeni, temiz bir spatula alınır.</li><li><b>Referans standart</b>: sertifikalı saf madde. Fazla alınan madde <b>asla şişeye geri konmaz</b>.</li><li><b>Balon joje</b>: tartılan madde içine aktarılır ve çözücüyle çizgisine tamamlanır.</li></ul>'},
+ {bolum:'Malzemeler',ask:'Tezgâhtaki malzemelerden birine tıklayın: <b>tartım kayığı</b>, temiz ya da kirli spatula kabı, referans standart, balon joje ya da atık kutusu.',parca:['al','pl','sh','vi','erl','vol','kir','atik'],halka:['ital',-14,60],
+  b:'Tezgâhtaki malzemeler',html:'<p>Tartımda kullanacağınız malzemeler:</p><ul><li><b>Tartım kayığı</b> (alüminyum ya da plastik): maddenin konduğu küçük kap.</li><li><b>Temiz spatula kabı</b>: her madde için yeni, temiz bir spatula alınır.</li><li><b>Kirli spatula kabı</b>: kullanılmış spatula buraya bırakılır; temiz kaba geri konmaz.</li><li><b>Referans standart</b>: sertifikalı saf madde. Fazla alınan madde <b>asla şişeye geri konmaz</b>.</li><li><b>Balon joje</b>: tartılan madde içine aktarılır ve çözücüyle çizgisine tamamlanır.</li><li><b>Atık kutusu</b>: kullanılmış kayık ve fazla alınan madde buraya atılır.</li></ul>'},
  {bolum:'Kontrol',test:1}],
  soru:[
  ['Terazi neden camdan bir kutunun içindedir?',['Toz ve kir kefeye düşmesin diye','Hava akımı ve titreşim değeri değiştirir','Ekran ışıktan etkilenmesin diye'],1,'Bu yüzden değer kapılar kapalıyken okunur.'],
@@ -198,12 +198,12 @@ ter10:{ad:'10,00 mg referans standart tartımı',ozet:'Birim, kayık, dara, spat
  adim:[
  {bolum:'Giriş',b:'Ne yapacaksınız?',
   html:'<p>Bir referans standarttan <b>10,00 mg</b> tartacaksınız. Kabul edilen aralık <b>± 0,10 mg</b>: 9,90 ile 10,10 mg arası.</p><p>Bu madde bir balon jojeye aktarılıp çözülecek ve kalibrasyon çözeltisi olacak. Tartımdaki her hata, o çözeltiyle yapılan bütün ölçümlere geçer.</p><p>Terazi düzlendi ve kalibre edildi. Ekran şu an <b>gram</b> gösteriyor; miligram tartımda önce birimi <b>mg</b> yapacaksınız.</p>'},
- {bolum:'Birim',ask:'Ekrandaki <b>Ayarlar</b> tuşuna tıklayın.',halka:['keyc',0,40],izin:['key:c'],ok:function(s){return s.menu||s.unit==='mg'}},
+ {bolum:'Birim',ask:'Ekrandaki <b>Ayarlar</b> tuşuna tıklayın.',oto:1,halka:['keyc',0,40],izin:['key:c'],ok:function(s){return s.menu||s.unit==='mg'}},
  {bolum:'Birim',ask:'Açılan menüde birimi <b>mg</b> yapın.',oto:1,halka:function(s){return s.menu?['#smMg',0,0]:['keyc',0,40]},izin:['key:c'],ok:function(s){return s.unit==='mg'},
   b:'Birim: mg',html:'<p>Ekran artık miligram gösteriyor: <b>0,000 mg</b>. Miligram tartımda değer bu birimde okunur ve kaydedilir; gram ile miligram karıştırılırsa sonuç 1000 kat sapar.</p>'},
  {bolum:'Kayık',ask:'Sağ yan kapıyı açın: ekranın sağ üstündeki <b>sensöre</b> tıklayın.',halka:['sensR',0,44],izin:['sens'],ok:function(s){return acik(s)},
   b:'Kapı açıldı',html:'<p>Sağ üstteki ekran kutusuna bakın: kapı açılınca değer <b>oynamaya</b> başladı. Bu, içeri giren hava akımıdır.</p><p>Kapı açıkken okunan hiçbir değere güvenilmez.</p>'},
- {bolum:'Kayık',ask:'Tezgâhtaki <b>alüminyum tartım kayığına</b> tıklayarak kayığı alın.',halka:function(s){return s.boat==='pl'?['#dGeri',0,0]:['ital',-14,60]},izin:['item:al','item:pl','pan','sens'],ok:function(s){return s.held==='al'||s.boat==='al'},
+ {bolum:'Kayık',ask:'Tezgâhtaki <b>alüminyum tartım kayığına</b> tıklayarak kayığı alın.',halka:function(s){return s.boat==='pl'?['#dGeri',0,0]:['ital',-14,60]},izin:['item:al','item:pl','pan','sens'],ok:function(s){return s.held==='al'||s.boat==='al'},geriTam:function(s){return s.held==='pl'||s.boat==='pl'},
   hata:function(){var s=S();if(s.boat==='pl')return 'Plastik kayık <b>statik yük</b> tutar: ekrandaki değer yavaşça kayıyor ve <b>KARARLI</b> gelmiyor. <b>↶ Geri al</b> ile geri alıp alüminyum kayığı seçin.';if(s.held==='pl')return 'Bu <b>plastik</b> kayık. İsterseniz kefeye koyup ne olduğunu görün; sonra <b>↶ Geri al</b> ile geri alıp alüminyum kayığı seçin.';if(s.held==='sp'){window.item('sh');return 'Spatulayı aldınız; yerine kondu. Önce kayık alınır.'}return ''},
   b:'Alüminyum kayık',html:'<p>Alüminyum kayık hafiftir ve <b>statik elektrik</b> tutmaz. Plastik kaplar statik yüklenebilir; toz tanecikleri kenarlara yapışır ve değer kayar.</p>'},
  {bolum:'Kayık',ask:'Kayığı yerleştirin: içerideki <b>tartım kefesine</b> tıklayın.',halka:kapiYaHedef(['panHot',0,60]),ok:function(s){return s.boat==='al'},hata:kapiUyari,
@@ -228,15 +228,17 @@ ter10:{ad:'10,00 mg referans standart tartımı',ozet:'Birim, kayık, dara, spat
   b:'Spatula kirli kapta',html:'<p>Kullanılmış spatula yıkamaya gider. Temiz kaba konan bir spatula, sıradaki tartımda başka bir standarda bu maddeyi taşır.</p>'},
  {bolum:'Kayıt',azIpucu:1,ask:'Standart şişesinin <b>kapağını kapatın</b>: boş elle şişeye tıklayın.',halka:['itvi',0,60],izin:['item:vi'],ok:function(s){return s.viKapali},oto:1},
  {bolum:'Kayıt',azIpucu:1,ask:'<b>● KARARLI</b> yazısını bekleyin, sonra ekrandaki <b>Kaydet</b> tuşuna tıklayın.',canli:ekran,halka:function(s){return s.res&&s.res.acik?['#dGeri',0,0]:['keys',0,40]},izin:['key:s','sens'],ok:function(s){return s.res&&s.res.ok},
-  hata:function(){var s=S();return s.res&&s.res.acik?'Kapı açıkken kaydettiniz: değer güvenilmez, kayıt kırmızı işaretlendi. <b>↶ Geri al</b> ile geri alın, kapıyı kapatıp <b>● KARARLI</b> olunca kaydedin.':s.res&&!s.res.ok?'Kayıt kabul edilmedi: değer aralık dışında. Kapıyı açıp Az ya da Fazlayı al ile düzeltin, sonra yeniden kaydedin.':''},
+  hata:function(){var s=S();return s.res&&s.res.acik?'Kapı açıkken kaydettiniz: değer güvenilmez. Yakın ekranda kırmızı <b>KAYIT ⚠</b> işareti çıktı. <b>↶ Geri al</b> ile geri alın, kapıyı kapatıp <b>● KARARLI</b> olunca kaydedin.':s.res&&!s.res.ok?'Kayıt kabul edilmedi: değer aralık dışında. Kapıyı açıp Az ya da Fazlayı al ile düzeltin, sonra yeniden kaydedin.':''},
   b:function(){return 'Kaydedildi: '+mg(S().res.v)},html:'<p>Değer kapılar kapalı ve <b>kararlıyken</b> kaydedildi. Kayıt tarih, saat, terazi numarası ve kullanıcı adıyla laboratuvarın kayıt sistemine (LIMS) geçer.</p><p>Ekran miligram biriminde: 10,000 mg = 0,010000 g.</p><p>Kâğıda elle yazılan değerlerde okuma ve yazım hatası olabilir; bu yüzden değer terazinin kendi kaydından alınır.</p>'},
  {bolum:'Aktarım',azIpucu:1,ask:'Kapıyı açın (<b>sağ sensör</b>), sonra <b>kefeye</b> tıklayarak dolu kayığı alın.',oto:1,halka:kapiYaHedef(['panHot',0,60]),izin:['sens','pan'],ok:function(s){return (s.held==='al'&&s.heldPow>0)||s.ev.transfer}},
- {bolum:'Aktarım',azIpucu:1,ask:'Tezgâhtaki <b>balon jojeye</b> tıklayarak maddeyi aktarın.',halka:['volMid',0,80],izin:['item:vol'],ok:function(s){return s.ev.transfer&&s.fl.vol>0},hata:function(){var s=S();if(s.fl.erl>0)return 'Madde erlene boşaltıldı. Kalibrasyon çözeltisi kesin hacim ister; balon joje kullanılır. Bölümü yeniden deneyin.';return ''},
+ {bolum:'Aktarım',azIpucu:1,ask:'Tezgâhtaki <b>balon jojeye</b> tıklayarak maddeyi aktarın.',halka:['volMid',0,80],izin:['item:vol','sens'],ok:function(s){return s.ev.transfer&&s.fl.vol>0},hata:function(){var s=S();if(s.fl.erl>0)return 'Madde erlene boşaltıldı. Kalibrasyon çözeltisi kesin hacim ister; balon joje kullanılır. Bölümü yeniden deneyin.';return ''},
   b:'Madde balon jojede',html:function(){var s=S(),v=s.res&&s.res.v||s.fl.vol,c=(v/10).toFixed(3).replace('.',',');return '<p>Kayıktaki madde <b>10 mL’lik balon jojeye</b> aktarıldı. Ardından:</p><ul><li>Kayık az miktar çözücüyle (ör. metanol) jojenin içine <b>durulanır</b>; kayıkta tanecik kalmaz.</li><li>Madde çözülür, joje çözücüyle <b>çizgisine</b> tamamlanır.</li></ul><p>Stok derişimi <b>kaydedilen kütleyle</b> hesaplanır: '+mg(v)+' / 10 mL = <b>'+c+' mg/mL</b> (yaklaşık 1 mg/mL). Etikete ve hesaba bu gerçek değer yazılır.</p>'}},
- {bolum:'Toparlama',azIpucu:1,ask:'Boş kayık elinizde: <b>atık</b> kutusuna tıklayarak atın.',halka:['itatik',0,60],izin:['item:atik'],ok:function(s){return !s.held&&(s.atikN||0)>0},
+ {bolum:'Toparlama',azIpucu:1,ask:'Boş kayık elinizde: <b>atık</b> kutusuna tıklayarak atın.',halka:['itatik',0,60],izin:['item:atik','sens'],ok:function(s){return !s.held&&(s.atikN||0)>0},
   b:'Kayık atıldı',html:'<p>Tartım kayığı tek kullanımlıktır. Kullanılmış kayık yığına geri konmaz: üzerinde madde kalıntısı vardır.</p>'},
  {bolum:'Toparlama',azIpucu:1,ask:'Terazinin <b>kapısını kapatın</b> (sağ sensör).',halka:['sensR',0,44],izin:['sens'],ok:function(s){return !acik(s)},
-  b:'Tartım tamam',html:'<p>Terazi kapısı kapalı bırakılır: içeri toz girmez, sıradaki kullanıcı için hazırdır. Standart şişesi kapalı, spatula kirli kapta, kayık atıkta.</p>'},
+  b:'Kapı kapalı',html:'<p>Terazi kapısı kapalı bırakılır: içeri toz girmez.</p><p>Ekran şimdi <b>eksi</b> bir değer gösteriyor: dara kayıkla alınmıştı, kayık kalkınca terazi kayığın ağırlığını eksik görüyor.</p>'},
+ {bolum:'Toparlama',azIpucu:1,ask:'Kefe boş: ekranı <b>→0← Sıfırla</b> tuşuyla sıfırlayın.',halka:['keyz',0,40],izin:['key:z'],ok:function(s){return !s.boat&&!s.tare&&Math.abs(s.disp)<.05},
+  b:'Tartım tamam',html:'<p>Ekran <b>0,000 mg</b>. Terazi sıradaki kullanıcı için hazır: kapı kapalı, ekran sıfırda, standart şişesi kapalı, spatula kirli kapta, kayık atıkta.</p>'},
  {bolum:'Kontrol',test:1}],
  soru:[
  ['Dara tuşu ne yapar?',['Boş kefede ekranı sıfırlar','Kabın ağırlığını düşer, ekran sıfır olur','Değeri LIMS kaydına gönderir'],1,'Böylece ekran yalnızca eklenen maddeyi gösterir.'],
@@ -389,7 +391,7 @@ sentani:{ad:'Cihazı tanıma',ozet:'Santrifüj ne yapar; kapak, ekran, tuşlar t
   b:'Rotor',ne:'Tüpleri taşıyan, motorla dönen parçadır. Bu cihazın iki rotoru var; yuvalar turuncu halkalı ve numaralıdır.',neden:'<b>Kovalı rotor</b> 4 kova × 4 yuva, en fazla <b>4500 rpm</b> (kan, ekstraksiyon ve Falkon tüpleri). <b>Mikrotüp rotoru</b> 24 × 1,5/2 mL, en fazla <b>14000 rpm</b>. Tüp tipine göre rotor seçilir.',yanlis:'Her rotorun bir <b>en yüksek hızı</b> vardır ve aşılmaz. Kovalı rotorda dört kova her zaman takılı olur; boş kova bile çıkarılmaz.'},
  {bolum:'İç parçalar',ask:'Rotorun ortasındaki <b>somuna</b> tıklayın.',parca:['hub'],halka:['rotorG.buc',-26,50],
   b:'Rotor somunu (mil)',ne:'Rotoru motor miline sabitler.',neden:'Rotor takıldıktan sonra somunun sıkıldığından emin olunur; gevşek rotor dönerken yerinden çıkabilir.',yanlis:'Rotor değiştirirken somun iyice sıkılır; çalışmadan önce rotoru elle hafifçe çevirip yerine oturduğu kontrol edilir.'},
- {bolum:'İç parçalar',ask:'Rotorun çevresindeki <b>hazneye</b> tıklayın.',parca:['bowl'],halka:['rotorG.buc',10,230],
+ {bolum:'İç parçalar',ask:'Rotorun çevresindeki <b>hazneye</b> tıklayın.',parca:['bowl'],halka:['hazneArka',0,60],
   b:'Rotor haznesi',ne:'Rotorun içinde döndüğü hazne.',neden:'Bir tüp kırılır ya da sızdırırsa sıvıyı tutar.',yanlis:'Hazne temiz ve kuru tutulur. Kırık tüp olursa cihaz durunca temizlenir; kan dökülmüşse dezenfekte edilir.'},
  {bolum:'İç parçalar',ask:'Sağdaki <b>tüp rafına</b> ya da raftaki bir tüpe tıklayın.',parca:['rack','tube'],halka:['rack',-30,140],
   b:'Tüpler ve denge',html:'<p>Rafta 5 kan tüpü duruyor. Santrifüjde en önemli kural: <b>tüpler rotora karşılıklı ve eşit ağırlıkta</b> dizilir.</p><p>Dengesiz bir rotor dönerken şiddetle titrer, cihazı tezgâhta yürütür, yatakları ve rotoru bozar. Bu cihaz dengesizliği algılayınca kendini durdurur.</p><p>Tek sayıda tüp varsa karşısına aynı ağırlıkta <b>su dolu bir denge tüpü</b> konur.</p>'},
@@ -468,9 +470,10 @@ senepp:{ad:'Eppendorf: protein çöktürme',ozet:'Rotor değişimi, 7 mikrotüp 
  {bolum:'Giriş',b:'Ne yapacaksınız?',
   html:'<p>Rafta <b>7 Eppendorf mikrotüpü</b> var: her birinde 0,3 mL kan ve 0,7 mL asetonitril. Asetonitril kandaki proteinleri çöktürdü; tüpler bulanık.</p><p>Çöken proteinleri dibe sıkı bir <b>pelet</b> hâlinde indirip üstteki berrak sıvıyı (süpernatan) almak için <b>yüksek hız</b> gerekir: 10000 rpm’in üstü.</p><p>Takılı kovalı rotor ise en fazla 4500 rpm çıkar ve mikrotüp yuvası yoktur.</p>'},
  ac_(),
- {bolum:'Rotor',ask:'Mikrotüpler kovalı rotora uymaz. Aşağıdaki düğmeyle <b>mikrotüp rotorunu</b> takın.',izin:[],dugme:['Rotoru değiştir',function(){window.changeRotor()}],ok:function(s){return s.rotor==='mic'},
-  hata:function(){var s=S();return s.slots.some(Boolean)?'Rotorda tüp var; önce tüpleri çıkarın.':''},
-  b:'Mikrotüp rotoru takıldı',html:'<p><b>24 × 1,5/2 mL</b>, en fazla <b>14000 rpm</b>. Rotor değiştirirken:</p><ul><li>Cihaz durmuş ve kapak açık olmalı; rotor boş olmalı.</li><li>Rotor mile tam oturtulur, <b>somun sıkılır</b>.</li><li>Mikrotüp kapakları kapatılır; açık kapak dönerken kopabilir.</li></ul><p>Yanlış rotorda mikrotüp boşta kalır ve kırılır.</p>'},
+ {bolum:'Rotor',ask:'Mikrotüpler kovalı rotora uymaz. Aşağıdaki düğmeyle <b>mikrotüp rotorunu</b> takın.',izin:[],dugme:['Rotoru değiştir',function(){window.changeRotor()}],oto:1,ok:function(s){return s.rotor==='mic'},
+  hata:function(){var s=S();return s.slots.some(Boolean)?'Rotorda tüp var; önce tüpleri çıkarın.':''}},
+ {bolum:'Rotor',ask:'Rotor mile oturtuldu ama <b>somun gevşek</b>: rotorun ortasındaki <b>somuna</b> tıklayıp sıkın.',halka:['somun.mic',0,44],izin:['part:hub'],ok:function(s){return s.rotor==='mic'&&!s.somunGevsek},
+  b:'Mikrotüp rotoru takıldı',html:'<p><b>24 × 1,5/2 mL</b>, en fazla <b>14000 rpm</b>. Rotor değiştirirken:</p><ul><li>Cihaz durmuş ve kapak açık olmalı; rotor boş olmalı.</li><li>Rotor mile tam oturtulur, <b>somun sıkılır</b>: gevşek rotor dönerken milden çıkabilir; somun sıkılmadan cihaz çalışmaz.</li><li>Mikrotüp kapakları kapatılır; açık kapak dönerken kopabilir.</li></ul><p>Yanlış rotorda mikrotüp boşta kalır ve kırılır.</p>'},
  {bolum:'Yerleştirme',ask:'Raftaki <b>7 mikrotüpü</b> rotora yerleştirin; mümkün olduğunca karşılıklı dizin (24 yuvalı rotorda karşı yuva 12 yuva ötesi).',canli:denge,izin:['tube','slot','rack'],
   halka:tupHalka(['epp'],-30),
   ok:function(s){return s.tray.filter(function(t){return t.kind==='epp'}).every(function(t){return t.where!=null})},
@@ -1349,9 +1352,10 @@ function liste(){
  P.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){ac(b.dataset.d)}})}
 
 function aciklama(a){
- var h='<div class="kart"><h4>'+(typeof a.b==='function'?a.b():a.b)+'</h4>';
+ if(!a.b&&!a.html&&!a.ne)return '';
+ var h='<div class="kart">'+(a.b?'<h4>'+(typeof a.b==='function'?a.b():a.b)+'</h4>':'');
  if(a.html)h+='<div>'+(typeof a.html==='function'?a.html():a.html)+'</div>';
- else h+='<dl><div><dt>NEDİR?</dt><dd>'+a.ne+'</dd></div><div><dt>NE İŞE YARAR?</dt><dd>'+a.neden+'</dd></div><div><dt>DİKKAT</dt><dd>'+a.yanlis+'</dd></div></dl>';
+ else h+='<dl>'+[['NEDİR?',a.ne],['NE İŞE YARAR?',a.neden],['DİKKAT',a.yanlis]].filter(function(x){return x[1]}).map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('')+'</dl>';
  return h+'</div>'}
 function ciz(){
  var a=ADIM[i],bi=bolumler.indexOf(a.bolum),h='';
@@ -1371,7 +1375,7 @@ function ciz(){
  h+=mkart.apply(null,ruh(a))+cikis();P.innerHTML=h;cikisBagla();canli();
  var g=P.querySelector('#dGeri'),n=P.querySelector('#dIleri');
  if(g)g.onclick=geriAl;if(n)n.onclick=function(){adimKaydi();git(i+1)};
- var ib=P.querySelector('#dIpucu');if(ib)ib.onclick=function(){ipucuDurum().acik=true;ib.hidden=true};
+ var ib=P.querySelector('#dIpucu');if(ib)ib.onclick=function(){ipucuDurum().acik=true;ciz()};
  var t=P.querySelector('#dTut');if(t){t.addEventListener('pointerdown',function(e){e.preventDefault();try{t.setPointerCapture(e.pointerId)}catch(_){}window.startPress()});['pointerup','pointercancel'].forEach(function(ev){t.addEventListener(ev,function(){window.endPress()})})}
  P.querySelectorAll('[data-dg]').forEach(function(b){b.onclick=function(){if(GY){GY.once();GY.eylem()}dugmeler(a)[+b.dataset.dg][1]();if(dugmeler(a).some(function(d){return typeof d[0]==='function'}))ciz()}});
  P.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){if(cevap!==null)return;cevap=+b.dataset.c;if(cevap===SORU[sn][2])puan++;ciz()}});
@@ -1384,6 +1388,7 @@ function ruh(a){
  if(a.kocT!=null&&!gecti&&window.speKoc){var k=window.speKoc(a.kocT),ss=S(),lx=ss&&ss.log&&ss.log[0],sp=lx&&!lx.info&&ss.time-lx.t<150?(lx.ciddi?'':'⚠ ')+lx.msg:'';return [sp?'yanlis':k.ops?'bekle':k.h?'bak':'bekle',(sp?'<b style="color:#B3261E">'+sp+'</b><br>':'')+k.is]}
  if(a.test){if(sn>=SORU.length)return ['dogru','Tebrikler! Bölümü bitirdin.'];if(cevap===null)return ['bekle','Soruyu dikkatle oku, sonra yanıtla.'];return cevap===SORU[sn][2]?['dogru','Doğru!']:['yanlis','Olmadı; doğru yanıt işaretlendi. Açıklamayı oku.']}
  if(uyari&&!gecti)return ['yanlis','Hmm… İpucunu okuyup bir daha dene.'];
+ if(a.ask&&!gecti&&a.azIpucu&&ipucuDurum().acik&&!uyari)return ['bak','<b>Sarı halka</b> nereye dokunacağını gösteriyor.'];
  if(a.ask&&!gecti&&a.azIpucu&&!ipucuDurum().acik)return ['bak','Bu adımda halka yok: ne yapacağını görev metninden bul. Takılırsan <b>💡 İpucu göster</b>.'];
  if(a.ask&&!gecti&&a.bekle)return ['bekle','Biraz bekle: cihaz çalışıyor. Bitince adım kendiliğinden geçer.'];
  if(a.ask&&!gecti&&!a.halka&&a.dugme)return ['bak','Görevi yap: paneldeki <b>düğmeyi</b> kullan.'];
@@ -1440,7 +1445,10 @@ function adimKaydi(){if(!GY||!L)return;GY.isle();var k=GY.kopya();k.t='adim';GY.
 function geriDurum(){if(!GY)return '';var u=GY.ust();if(!u)return '';return u.t==='adim'||(u.d&&u.d.i!==i)?'geri':'al'}
 function geriAl(){if(!GY)return;
  if(GY.mesgul()){if(SERB){NOT='Hareket bitince geri alabilirsin.';var n=document.getElementById('sbNot')||document.getElementById('dNot');if(n){var t=n.querySelector('.nt')||n.querySelector('#dNotT');if(t)t.innerHTML=NOT;n.hidden=false}}else{uyari='Hareket sürüyor; bitince geri alabilirsin.';ciz()}return}
- GY.geri();geriGuncelle()}
+ var a0=ADIM&&ADIM[i],i0=i;GY.geri();
+ /* adım geriTam(s) derse: kontrollü hatanın bütün izleri gidene kadar (aynı adımda) geri almayı sürdür; tek basış yeter */
+ for(var gn=0;gn<6&&a0&&a0.geriTam&&i===i0&&a0.geriTam(S())&&GY.say()>0;gn++)GY.geri();
+ geriGuncelle()}
 /* düğmelerin yazısı ve etkinliği (panel her işlemde yeniden çizilmediği için tik içinde güncellenir) */
 
 function geriGuncelle(){if(!GY)return;var d=geriDurum();
@@ -1450,6 +1458,7 @@ function geriDugmeEk(){if(!SERB||document.getElementById('mGeri'))return;var b=d
  var nav=document.querySelector('.snav');if(nav)nav.insertBefore(b,document.getElementById('mRapor'));else{b.classList.add('yuzen');document.body.appendChild(b)}}
 function git(n){if(n<0||n>=ADIM.length)return;GIRIS++;
  if(n<=UST&&i<UST){while(n<UST&&ADIM[n].oto)n++;i=n;gecti=n<UST?!!ADIM[n].ask:ustG;uyari='';hataM='';ciz();return}
+ ['tupTip','adTip','kpop'].forEach(function(id){var t=document.getElementById(id);if(t)t.hidden=true});
  i=n;UST=Math.max(UST,n);ustG=false;gecti=false;uyari='';hataM='';SONP=null;ciz()}
 function tamam(){var a=ADIM[i];if(a.oto){git(i+1);return}gecti=true;if(i===UST)ustG=true;uyari='';ciz()}
 function tik(){
@@ -1481,7 +1490,7 @@ var HK=[];
    kez yanlış yere tıklarsa ya da "💡 İpucu göster"e basarsa çıkar (adım değişince sıfırlanır) */
 var IPUCU_GECIKME_SN=15,IPUCU_YANLIS=2,IP={i:-1,g:-1,t0:0,yanlis:0,acik:false};
 function ipucuDurum(){if(IP.i!==i||IP.g!==GIRIS)IP={i:i,g:GIRIS,t0:Date.now(),yanlis:0,acik:false};return IP}
-function ipucuVar(a){if(!a.azIpucu)return true;var p=ipucuDurum();if(!p.acik&&(p.yanlis>=IPUCU_YANLIS||Date.now()-p.t0>IPUCU_GECIKME_SN*1000)){p.acik=true;var b=document.getElementById('dIpucu');if(b)b.hidden=true}return p.acik}
+function ipucuVar(a){if(!a.azIpucu)return true;var p=ipucuDurum();if(!p.acik&&(p.yanlis>=IPUCU_YANLIS||Date.now()-p.t0>IPUCU_GECIKME_SN*1000)){p.acik=true;var b=document.getElementById('dIpucu');if(b)b.hidden=true;setTimeout(ciz,0)}return p.acik}
 document.addEventListener('pointerdown',function(e){if(!e.target.closest||!e.target.closest('#dIpucu'))ipucuDurum().t0=Date.now()},true);
 /* rehberli derste her adımda yalnız o adımın parçasıyla etkileşim (sayfa onHot içinde sorar) */
 window.__izin=function(h){if(SERB||!L)return true;var a=ADIM[i];if(!a||a.test||!a.ask||gecti)return false;if(!a.izin)return true;

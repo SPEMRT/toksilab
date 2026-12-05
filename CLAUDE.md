@@ -206,7 +206,7 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   kapağı açıkken vortekslenirse sıçrar (`vtxSiz`); TL-02 santrifüj görevine `vorteks` denetimi (makale, küçük); zincirde
   vortekssiz tüp ⚠ "proteinler tam çökmedi". Sızıntı kaybı tüp hacminin %10'u; 4 °C notu `hedef.sicakNot`. Kilit (tekGizli): terazi,
   pipet ve santrifüj dersleri. Not (kullanıcıya söylendi): terazi görevi ±0,10 mg'ı doğru sayar, zincirde ise %2 üstü ⚠.
-- Terazi dersi (`ter10` vb.), Chrome'daki Claude'un öğrenci testi bulgularıyla (Aralık 2026): ter10 artık 21 adım: birim mg (Ayarlar →
+- Terazi dersi (`ter10` vb.), Chrome'daki Claude'un öğrenci testi bulgularıyla (Aralık 2026): ter10 artık 22 adım (sonda kefe boşken **→0← Sıfırla**, ikinci test isteği): birim mg (Ayarlar →
   mg), şişe kapağını aç (boş elle şişeye tıkla: `S.viKapali`, derste kapalı başlar), temiz spatula, ekleme, **Az adımı ekrandaki
   kararlı değerle geçer** (kapı kapalı, `stable()`, 9,900–10,100; gizli "gerçek kütle" panelde gösterilmez), kullanılmış spatula
   **kirli spatula kabına** (`item:kir`, `S.kirN`), şişeyi kapat, Kaydet, balon jojeye aktar (stok derişimi kaydedilen kütleyle),
@@ -219,9 +219,15 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   2 çevirmeden sonra (`S.levTik`), önce iki ayakta halka; kural ("kabarcık yüksek tarafa kaçar") önceki adımda anlatılır.
   Ayrıca: fare nesnenin üstüne gelince adı yazar (`adTipAt`, `#adTip`; derste/görevde sensör fareyle açılmaz, `window.__izin`
   varken), parça tanımada sensör/kapı tıklanınca kapı açılır ve yakın ekran kutusu görünür, "−0,000" yazılmaz (`fmt`), seviye
-  bozukken KARARLI işareti soluk, alüminyum kayık açık gri, plastik kayık mavi saydam, toz sarımsı, Az = 0,20–0,35 mg (önce
-  0,04–0,26), tıklama toleransı 10 piksel. Terazi Kendini Dene "Yakında": TL-02 zinciri `gizli:true` (kullanıcı isteği).
-  Dolu kayık kefeden alınınca ekranın −(kayık) göstermesi doğru: dara sonrası +madde varken kayık+madde kalkar.
+  bozukken KARARLI işareti soluk, alüminyum kayık açık gri, plastik kayık mavi saydam, toz sarımsı, Az = 0,10–0,20 mg, Fazlayı al 0,05–0,10 mg (kullanıcı kararı; kabul aralığı 0,20 mg genişliğinde, vuruş aralığın üstünden atlamaz), tıklama toleransı 10 piksel. Terazi Kendini Dene "Yakında": TL-02 zinciri `gizli:true` (kullanıcı isteği).
+  Dolu kayık kefeden alınınca ekranın −(kayık) göstermesi doğru: dara sonrası +madde varken kayık+madde kalkar (ikinci test
+  raporu −(kayık+madde) bekliyordu; değiştirilmedi). İkinci test (Aralık 2026) düzeltmeleri: plastik kayık statik kayması 0,05 mg/sn,
+  en çok 0,5 mg (kullanıcı kararı), kayık koyu mavi; ekran değeri saniyede 4 kez güncellenir (`dIc`/`dGos`, `tick`): 3B ekran, yakın
+  ekran ve ders paneli aynı sayıyı gösterir; kapı açıkken Kaydet yakın ekranda kırmızı "KAYIT ⚠" (`#dKay`); tanıma dersinin
+  malzemeler adımında kirli spatula kabı ve atık kutusu da (`INFO.kir/atik`, `AD`, `ADI`). Ortak: açıklaması olmayan adımda kart
+  boş kalır (`aciklama`; "undefined" yazmaz); adımda `geriTam(s)` varsa tek Geri al kontrollü hatanın bütün izlerini geri alır
+  (plastik kayık: elden ve kefeden); azalan ipucunda halka çıkınca panel yeniden çizilir, maskot "Sarı halka…" der; adım
+  değişince `#tupTip`, `#adTip`, `#kpop` kapanır.
 - Vorteks, ultrasonik banyo ve ultra saf su Kendini Dene'de yok (kullanıcı kararı; ileride zincir görevlerin adımı): cihaz
   listesinden çıkarıldı, bu yüzden sayfalarında Kendini Dene düğmesi/kartı da çıkmaz.
 - Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince
@@ -242,7 +248,11 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   uzunlukta. Tıklama toleransı 10 piksel. Kullanıcı kararıyla: kan denge tüpü seçenekleri 3,5/4,0/4,2/4,5 mL, doğru
   4,2 mL (4,0 mL kan ≈ 4,24 g; sınırın altında kalan başka hacim de "aynı ağırlık değil" uyarısı alır); kapak açıkken tüp
   seçilince kamera dik üstten bakar (`camGoal` `ust`; ön yuvalar duvarın arkasında kalmaz); gaz alınca kapak dönerek kalkıp
-  iner, rotor değişince somun dönerek iner (`ANIM`, durumda tutulmaz).
+  iner (`ANIM`, durumda tutulmaz). İkinci test düzeltmeleri: rotor değişince somun gevşek gelir (`S.somunGevsek`, somun yukarıda);
+  öğrenci somuna tıklar (`somunSik`, `part:hub`), somun dönerek iner; sıkılmadan START çalışmaz (Err). Derste yeni adım (senepp,
+  halka `somun.mic`; kullanıcı kararı). Tıklamadan sonra tüp/yuva ipucu yeni durumu yazar; kapak, ekran, tuşlar, rotor
+  üstünde de ad etiketi (`tupTipAt`, derste parça tanımada da). RCF tuşu 2,5 sn g değerini gösterir (`rcfT`, `rcfDeger`, rotor
+  yarıçapı `ROTORS.r`). Hazne tıklaması yalnız iç duvar ve taban (`part:bowl`); gövde dışı `part:kasa` (işlemsiz), halka `hazneArka`.
 - Ana sayfa "Eğitimler" paneli (`index.html` → `egitimCiz`): ilk açılışta 5 kategori 1→5 öğrenme yolu (renkli kartlar,
   ilerleme çubuğu, Toksi + "Devam et ›" sıradaki konuyu açar); kategoriye dokununca kartlar üstte numaralı şeride
   küçülür, konular kare kartlar (✓ bitti, SIRADAKİ, kısmi %); karta dokununca ayrıntı penceresi (`#ekDt`, bölümler +
