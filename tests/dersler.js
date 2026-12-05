@@ -81,7 +81,7 @@ const COZUM = [
     const s = window.S, N = s.slots.length, h = N / 2;
     const bal = () => s.tray.find(t => /^w/.test(t.kind));
     const b = bal();
-    if (b && b.where != null) { if (s.f.placed) return; window.slot(b.where); }
+    if (b && b.where != null) { if (s.f.placed && (s.set !== 'kan' || /^4,2/.test(b.info))) return; window.slot(b.where); }
     const dg = document.querySelectorAll('#dersP [data-dg]');
     window.__coz = (window.__coz || 0); if (dg.length) dg[window.__coz++ % dg.length].click();
     const t = bal(); if (!t) return;

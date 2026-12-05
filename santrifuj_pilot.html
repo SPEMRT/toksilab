@@ -178,7 +178,7 @@ const PROGS=[{rpm:3000,sec:300},{rpm:13000,sec:600},{rpm:1500,sec:900}];
 const SETS={
  bos:{n:'Numune yok',rotor:'buc',intro:'Rafta numune yok. Kontroller panelinin altındaki <b>Numune seç</b> ile bir numune seti getir.',tubes:()=>[],bal:[]},
  kan:{n:'Kan: plazma ayırma',rotor:'buc',intro:'Bu görevde <b>5 kan tüpü</b> var (4,0 mL). Plazmayı hücrelerden ayıracağız.',
-  tubes:()=>[1,2,3,4,5].map(i=>({id:'K'+i,lab:String(i),n:'Kan '+i,kind:'blood',m:6.5+4*1.06,info:'4,0 mL'})),bal:[3,3.5,4,4.5]},
+  tubes:()=>[1,2,3,4,5].map(i=>({id:'K'+i,lab:String(i),n:'Kan '+i,kind:'blood',m:6.5+4*1.06,info:'4,0 mL'})),bal:[3.5,4,4.2,4.5]},
  lle:{n:'Sıvı-sıvı ekstraksiyon: faz ayırma',rotor:'buc',intro:'Bu görevde <b>4 ekstraksiyon tüpü</b> var: 2 <b>etil asetat</b> (organik faz üstte), 2 <b>diklorometan</b> (organik faz altta). Her tüpte 1 mL sulu numune + 3 mL çözücü.',
   tubes:()=>[['E1','etil asetat','ea',.90],['E2','etil asetat','ea',.90],['D1','DCM','dcm',1.33],['D2','DCM','dcm',1.33]].map(([id,s,k,d])=>({id,lab:id,n:id+' · '+s,kind:k,m:6.5+1+3*d,vent:false,info:'1 + 3 mL'})),bal:[3,3.5,4,4.5]},
  epp:{n:'Eppendorf: protein çöktürme',rotor:'mic',intro:'Bu görevde <b>7 Eppendorf mikrotüpü</b> var (0,3 mL kan + 0,7 mL asetonitril). Proteinleri dibe çöktüreceğiz.',
@@ -223,7 +223,9 @@ function verdict(kind,rpm,min){
  if(kind==='epp'){if(rpm>=10000&&min>=5)return 'ok';if(rpm>=5000&&min>=3)return 'mid';return 'bad'}
  if(kind==='fal'||kind==='ww'){if(rpm>=2500&&min>=5)return 'ok';if(rpm>=1500&&min>=3)return 'mid';return 'bad'}return 'ok'}
 /* ================= 3B ================= */
-const box=$('#cv3');let R3=null;const K={tubes:{},slotHot:{ang:[],mic:[],buc:[]},rotorG:{},keys:{},buckets:[]};const HOT=[];
+const box=$('#cv3');let R3=null;const K={tubes:{},slotHot:{ang:[],mic:[],buc:[]},rotorG:{},keys:{},buckets:[],somun:{}};
+/* kısa animasyonlar (durumda tutulmaz; geri alı etkilemez): gaz alırken kapak açılıp kapanır, rotor değişince somun sıkılır */
+const ANIM={vent:{},somun:0};const HOT=[];
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
 function noiseTex(base,amt,n=512,speck=0){return canvasTex(n,n,(c,w,h)=>{c.fillStyle=base;c.fillRect(0,0,w,h);const d=c.getImageData(0,0,w,h);for(let i=0;i<d.data.length;i+=4){const v=(Math.random()-.5)*amt;d.data[i]+=v;d.data[i+1]+=v;d.data[i+2]+=v}c.putImageData(d,0,0);for(let i=0;i<speck;i++){c.fillStyle=`rgba(${Math.random()<.5?'60,70,75':'255,255,255'},${.15+Math.random()*.25})`;c.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}})}
 function hot(o,id){o.userData.hot=id;HOT.push(o);return o}
@@ -303,7 +305,7 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
  function rotor(type){const g=new THREE.Group();g.position.copy(RC);C.add(g);K.rotorG[type]=g;const N=ROTORS[type].N;
   if(type==='ang'){const pts=[[0,0],[7.7,0],[7.8,1.3],[5.6,4.4],[2.4,5.0],[0,5.0]].map(([x,y])=>new THREE.Vector2(x,y));hot(add(new THREE.LatheGeometry(pts,64),M.anod,0,0,0,g),'part:rotor')}
   else{const pts=[[0,0],[7.6,0],[7.7,1.0],[7.0,2.4],[0,2.4]].map(([x,y])=>new THREE.Vector2(x,y));hot(add(new THREE.LatheGeometry(pts,64),M.silv,0,0,0,g),'part:rotor')}
-  hot(add(new THREE.CylinderGeometry(1.2,1.4,1.6,24),M.steel,0,(type==='ang'?5:2.4)+.8,0,g),'part:hub');add(new THREE.CylinderGeometry(.75,.75,.6,6),M.steel,0,(type==='ang'?5:2.4)+1.9,0,g);
+  hot(add(new THREE.CylinderGeometry(1.2,1.4,1.6,24),M.steel,0,(type==='ang'?5:2.4)+.8,0,g),'part:hub');K.somun[type]=add(new THREE.CylinderGeometry(.75,.75,.6,6),M.steel,0,(type==='ang'?5:2.4)+1.9,0,g);
   for(let k=0;k<N;k++){const a=(-90+k*360/N)*Math.PI/180;const u=new THREE.Vector3(Math.cos(a),0,Math.sin(a));const d=u.clone().multiplyScalar(-Math.SQRT1_2).add(Y.clone().multiplyScalar(Math.SQRT1_2)).normalize();
    const E=type==='ang'?u.clone().multiplyScalar(5.9).add(new THREE.Vector3(0,3.1,0)):u.clone().multiplyScalar(6.1).add(new THREE.Vector3(0,2.3,0));
    const hole=add(new THREE.CylinderGeometry(type==='ang'?.68:.5,type==='ang'?.68:.5,.6,20),new THREE.MeshStandardMaterial({color:'#060708',roughness:.9}),E.x,E.y-.15,E.z,g,false);hole.quaternion.setFromUnitVectors(Y,d);
@@ -315,7 +317,7 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
  /* kovalı (swing-out) rotor: 4 kol, her kolun ucunda dönerken yatay açılan kova; kovada 2×2 turuncu Falkon adaptörü */
  function rotorBuc(){const g=new THREE.Group();g.position.copy(RC);C.add(g);K.rotorG.buc=g;
   const arm=new THREE.MeshStandardMaterial({color:'#A7B2B7',metalness:.55,roughness:.3}),ad=new THREE.MeshStandardMaterial({color:'#F08A24',roughness:.45}),hole=new THREE.MeshStandardMaterial({color:'#2A1A0A',roughness:.9});
-  hot(add(new THREE.CylinderGeometry(1.5,1.7,2.4,28),M.steel,0,1.5,0,g),'part:hub');add(new THREE.CylinderGeometry(.75,.75,.6,6),M.steel,0,3.0,0,g);
+  hot(add(new THREE.CylinderGeometry(1.5,1.7,2.4,28),M.steel,0,1.5,0,g),'part:hub');K.somun.buc=add(new THREE.CylinderGeometry(.75,.75,.6,6),M.steel,0,3.0,0,g);
   for(let b=0;b<4;b++){const a=(-90+b*90)*Math.PI/180;const A=new THREE.Group();A.rotation.y=-a;g.add(A);
    hot(add(new THREE.BoxGeometry(3.4,.9,1.3),arm,2.3,1.5,0,A),'part:rotor');hot(add(new THREE.BoxGeometry(.5,.9,4.6),arm,4.15,1.5,0,A),'part:rotor');
    const P=new THREE.Group();P.position.set(4.6,1.5,0);A.add(P);K.buckets.push(P);
@@ -376,7 +378,7 @@ function onHot(h){if(window.__izin&&!window.__izin(h)){if(window.__izinUyari)win
  if(a==='lid')toggleLid();else if(a==='key')devBtn(b);else if(a==='slot')slot(+b);else if(a==='tube'){const t=S.tray.find(x=>x.id===b);if(t)pickTube(b)}else if(a==='rack'&&S.sel)S.sel=null,render();else if(a==='vortex'&&window.__kdVtx)window.__kdVtx()}
 /* kamera */
 let camAnim=null;const camDir=new THREE.Vector3(.28,.78,1).normalize();
-function camGoal(){const nar=box.clientWidth<600;if(S.mode==='use'&&S.lid!=='open'&&S.phase!=='idle'){const c=new THREE.Vector3(RC.x,RC.y+2,RC.z+1),dir=new THREE.Vector3(.12,1.9,1).normalize(),rad=nar?13:15;const asp=box.clientWidth/Math.max(1,box.clientHeight),v=THREE.MathUtils.degToRad(30)/2,hf=Math.atan(Math.tan(v)*asp);const d=rad/Math.sin(Math.min(v,hf));return {t:c,p:c.clone().add(dir.multiplyScalar(d))}}const close=S.mode==='use'&&S.lid==='open';const dir=close?new THREE.Vector3(.35,1.45,1).normalize():camDir;const c=close?(nar?new THREE.Vector3(4,9,2):new THREE.Vector3(8,9,1)):nar?new THREE.Vector3(6,8,4):new THREE.Vector3(9,8,3);const rad=close?(nar?20:25):nar?28:31;
+function camGoal(){const nar=box.clientWidth<600;if(S.mode==='use'&&S.lid!=='open'&&S.phase!=='idle'){const c=new THREE.Vector3(RC.x,RC.y+2,RC.z+1),dir=new THREE.Vector3(.12,1.9,1).normalize(),rad=nar?13:15;const asp=box.clientWidth/Math.max(1,box.clientHeight),v=THREE.MathUtils.degToRad(30)/2,hf=Math.atan(Math.tan(v)*asp);const d=rad/Math.sin(Math.min(v,hf));return {t:c,p:c.clone().add(dir.multiplyScalar(d))}}const close=S.mode==='use'&&S.lid==='open',ust=close&&S.sel&&S.phase==='idle';const dir=ust?new THREE.Vector3(.2,3.2,1).normalize():close?new THREE.Vector3(.35,1.45,1).normalize():camDir;const c=close?(nar?new THREE.Vector3(4,9,2):new THREE.Vector3(8,9,1)):nar?new THREE.Vector3(6,8,4):new THREE.Vector3(9,8,3);const rad=close?(nar?20:25):nar?28:31;
  const asp=box.clientWidth/Math.max(1,box.clientHeight),v=THREE.MathUtils.degToRad(30)/2,hf=Math.atan(Math.tan(v)*asp);const d=rad/Math.sin(Math.min(v,hf));return {t:c,p:c.clone().add(dir.clone().multiplyScalar(d))}}
 function goCam(){if(!R3)return;const g=camGoal();camAnim={p0:R3.cam.position.clone(),t0:R3.ctl.target.clone(),p:g.p,t:g.t,s:performance.now()}}let camKey='';
 function fit(){if(!R3)return;const w=box.clientWidth,h=box.clientHeight;R3.renderer.setSize(w,h,false);R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix();const g=camGoal();R3.cam.position.copy(g.p);R3.ctl.target.copy(g.t);R3.ctl.update()}
@@ -400,12 +402,12 @@ function hint(){if(document.body.classList.contains('cders')||S.mode!=='use'||wi
  return 'lid'}
 /* her kare */
 let lastSy=performance.now();function sync(t){const nw=performance.now(),dt=Math.min(.25,(nw-lastSy)/1000);lastSy=nw;{const g=S.lid==='open'?1:0;S.lidA+=Math.sign(g-S.lidA)*Math.min(Math.abs(g-S.lidA),dt*2.2)}K.lid.rotation.x=-1.72*S.lidA;
- for(const r in K.rotorG)K.rotorG[r].visible=S.rotor===r;if(K.rack)K.rack.visible=S.tray.length>0;const rg=K.rotorG[S.rotor];rg.rotation.y=-S.rot;
+ for(const r in K.rotorG)K.rotorG[r].visible=S.rotor===r;if(K.rack)K.rack.visible=S.tray.length>0;const rg=K.rotorG[S.rotor];rg.rotation.y=-S.rot;{const so=K.somun[S.rotor];if(so){if(so.userData.y0==null)so.userData.y0=so.position.y;const k=ANIM.somun?(performance.now()-ANIM.somun)/1500:1;if(k>=1)ANIM.somun=0;so.rotation.y=k<1?k*Math.PI*6:0;so.position.y=so.userData.y0+(k<1?(1-k)*.9:0)}}
  {const ph=Math.min(1,S.cur/1200)*1.05;K.buckets.forEach(P=>{P.rotation.z+=(ph-P.rotation.z)*.2})}
  const sh=S.phase==='error'?.25:S.cur>800?.015:0;K.C.position.set((Math.random()-.5)*sh,0,(Math.random()-.5)*sh);
  const Y=new THREE.Vector3(0,1,0);
  if(K.spill)K.spill.visible=!!S.spill;
- S.tray.forEach((tb,i)=>{const o=tubeObj(tb);setLayers(tb,o);{const c=o.userData.cap;if(c){const ac=tb.cap===false;c.position.y=o.userData.capY+(ac?(o.userData.micro?.28:.45):0);c.rotation.z=ac?.32:0}}
+ S.tray.forEach((tb,i)=>{const o=tubeObj(tb);setLayers(tb,o);{const c=o.userData.cap;if(c){const ac=tb.cap===false,va=ANIM.vent[tb.id],k=va?(performance.now()-va)/1600:1,up=k<1?Math.sin(Math.PI*k)*1.1:0;if(va&&k>=1)delete ANIM.vent[tb.id];c.position.y=o.userData.capY+(ac?(o.userData.micro?.28:.45):0)+up;c.rotation.z=ac?.32:up*.25;c.rotation.y=k<1?k*Math.PI*4:0}}
   if(tb.where!=null&&S.slots[tb.where]===tb){const s=K.slotHot[S.rotor][tb.where],par=s.par||rg;if(o.parent!==par)par.add(o);const sink=(s.par||o.userData.big)?0:o.userData.micro?1.6:3.0;o.position.copy(s.E).addScaledVector(s.d,-sink);o.quaternion.setFromUnitVectors(Y,s.d)}
   else if(S.vtx&&S.vtx.id===tb.id&&K.vtx){if(o.parent!==R3.scene)R3.scene.add(o);const w=Math.sin(t/16)*.12,p=K.vtx.position;o.position.set(p.x+w,3.0,p.z+Math.cos(t/21)*.1);o.quaternion.identity()}
   else{if(o.parent!==R3.scene)R3.scene.add(o);const [x,z]=rackPos(i);o.position.set(x,S.sel===tb.id?3.4:1.0,z);o.quaternion.identity()}});
@@ -436,7 +438,7 @@ function perfShouldRender(){const now=performance.now();if(!PERF.applied)perfApp
  return true}
 {const b=document.getElementById('mPerf');if(b)b.onclick=()=>{PERF.on=!PERF.on;try{localStorage.setItem('toksilab_perf',PERF.on?'1':'0')}catch(e){}perfApply();
  if(typeof say==='function')say(PERF.on?'<b>Performans modu açık</b>: gölgeler kapandı, çözünürlük ve kare hızı düşürüldü. Ayar laboratuvarda ve diğer cihaz sayfalarında da geçerli.':'Performans modu kapandı.')}}
-function animate(t){requestAnimationFrame(animate);if(!R3)return;const ck=S.mode+S.lid+(S.phase!=='idle');if(K.icIsik)K.icIsik.intensity=S.lid==='open'?0:S.phase!=='idle'?60:25;if(ck!==camKey){if(camKey)goCam();camKey=ck}
+function animate(t){requestAnimationFrame(animate);if(!R3)return;const ck=S.mode+S.lid+(S.phase!=='idle')+(S.mode==='use'&&S.lid==='open'&&S.sel?'u':'');if(K.icIsik)K.icIsik.intensity=S.lid==='open'?0:S.phase!=='idle'?60:25;if(ck!==camKey){if(camKey)goCam();camKey=ck}
  if(camAnim){const k=Math.min(1,(performance.now()-camAnim.s)/800),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;R3.cam.position.lerpVectors(camAnim.p0,camAnim.p,e);R3.ctl.target.lerpVectors(camAnim.t0,camAnim.t,e);if(k>=1)camAnim=null}PERF.mv=R3.ctl.update();sync(t||0);hints();if(perfShouldRender())R3.renderer.render(R3.scene,R3.cam)}
 /* açıklama */
 function partOf(h){if(!h)return null;const [a,b]=h.split(':');if(a==='part')return b;if(a==='key')return b==='knob'?'knob':'k_'+b;if(a==='slot')return 'rotor';if(a==='tube')return 'T:'+b;return a}
@@ -484,10 +486,10 @@ function toggleLid(){if(S.mode!=='use')return;if(S.cur>0||S.phase!=='idle'){say(
  else{if(S.f.placed)S.f.closed=true;say(S.f.placed?`Kapak kapalı. Şimdi hızı (rpm) ve süreyi ayarla: cihazdaki tuşlarla ya da sağdaki panelden. Bu rotor en fazla <b>${fmt(R().max)} rpm</b> çıkar.`:'Kapak kapalı ama yerleşim tamamlanmadı.')}
  render()}
 function changeRotor(){if(S.phase!=='idle'||S.lid!=='open'){kn('Rotor değişmedi: kapak açık ve cihaz durmuş olmalı.');say('Rotoru değiştirmek için kapak açık ve cihaz durmuş olmalı.');return}if(nPlaced()){kn('Rotor değişmedi: rotorda tüp var.');say('Önce rotordaki bütün tüpleri çıkar.');return}
- S.rotor=ROTSIRA[(ROTSIRA.indexOf(S.rotor)+1)%ROTSIRA.length];S.slots=Array(R().N).fill(null);S.tray.forEach(t=>t.where=null);
+ S.rotor=ROTSIRA[(ROTSIRA.indexOf(S.rotor)+1)%ROTSIRA.length];S.slots=Array(R().N).fill(null);ANIM.somun=performance.now();S.tray.forEach(t=>t.where=null);
  say(`${R().n} takıldı. Rotorun milde tam oturduğunu ve somununun sıkıldığını kontrol ettin. Bu rotor en fazla <b>${fmt(R().max)} rpm</b> çıkar.${S.rotor===SETS[S.set].rotor?'':' Ama bu görev için doğru rotor değil!'}`);render()}
 function pickTube(id){if(S.mode!=='use')return;{const kp=$('#kpop');if(kp)kp.hidden=true}const t=S.tray.find(x=>x.id===id);if(t.where!=null){slot(t.where);return}S.sel=S.sel===id?null:id;if(S.lid!=='open'&&S.sel)say('Tüpü yerleştirmek için önce <b>kapağı aç</b>.');else if(S.sel)say(`<b>${t.n}</b> seçildi (${fmt(t.m,2)} g). Şimdi rotorda bir yuvaya dokun.`);render()}
-function vent(id){const t=S.tray.find(x=>x.id===id);t.vent=true;say(`<b>${t.id}</b>: kapağı çeker ocakta yavaşça açtın, <i>pıss</i> diye basınç çıktı ve kapağı sıkıca kapattın. Organik çözücü buharı tüpte basınç yapar; gazı alınmayan tüp santrifüjde sızdırabilir ya da kapağı fırlayabilir.`);render()}
+function vent(id){const t=S.tray.find(x=>x.id===id);t.vent=true;ANIM.vent[id]=performance.now();say(`<b>${t.id}</b>: kapağı çeker ocakta yavaşça açtın, <i>pıss</i> diye basınç çıktı ve kapağı sıkıca kapattın. Organik çözücü buharı tüpte basınç yapar; gazı alınmayan tüp santrifüjde sızdırabilir ya da kapağı fırlayabilir.`);render()}
 function slot(k){if(S.mode!=='use')return;if(S.lid!=='open'){kn('Kapak kapalı: rotora tüp konamıyor.');say('Kapak kapalıyken rotora tüp koyamazsın.');return}if(S.cur>0)return;const t=S.slots[k];
  if(t){S.slots[k]=null;t.where=null;S.sel=null;checkPlaced();say(`${t.n} rotordan alındı.`);render();return}
  if(!S.sel){kn('Elinde tüp yok: önce raftan bir tüpe dokun.');say('Önce raftan bir tüp seç.');return}const tube=S.tray.find(x=>x.id===S.sel);

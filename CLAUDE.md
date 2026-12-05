@@ -220,8 +220,10 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   arkasında). Gevşek kapak adımında halka bütün tüplerde (cevabı vermez), kapak sıkılınca seçim temizlenir; "rotorda bir
   yuvaya dokun" yazısı yalnız kapak açıkken. Eppendorf P2 adımı "✓ Ekranı okudum" onayı ister. Gaz alma düğmeleri ✓ gösterir
   (ders düğmesi yazısı işlev olabilir: `d[0](S)`). Bekleme adımlarında maskot "Biraz bekle" der. Sınav seçenekleri eşit
-  uzunlukta. Tıklama toleransı 10 piksel. Kullanıcı kararı bekleyen: denge tüpü hacmi (kan 4,0 mL; seçenekler 3,0–4,5 mL),
-  yükleme sırasında kamerayı üstten görünüme alma.
+  uzunlukta. Tıklama toleransı 10 piksel. Kullanıcı kararıyla: kan denge tüpü seçenekleri 3,5/4,0/4,2/4,5 mL, doğru
+  4,2 mL (4,0 mL kan ≈ 4,24 g; sınırın altında kalan başka hacim de "aynı ağırlık değil" uyarısı alır); kapak açıkken tüp
+  seçilince kamera dik üstten bakar (`camGoal` `ust`; ön yuvalar duvarın arkasında kalmaz); gaz alınca kapak dönerek kalkıp
+  iner, rotor değişince somun dönerek iner (`ANIM`, durumda tutulmaz).
 - Ana sayfa "Eğitimler" paneli (`index.html` → `egitimCiz`): ilk açılışta 5 kategori 1→5 öğrenme yolu (renkli kartlar,
   ilerleme çubuğu, Toksi + "Devam et ›" sıradaki konuyu açar); kategoriye dokununca kartlar üstte numaralı şeride
   küçülür, konular kare kartlar (✓ bitti, SIRADAKİ, kısmi %); karta dokununca ayrıntı penceresi (`#ekDt`, bölümler +
