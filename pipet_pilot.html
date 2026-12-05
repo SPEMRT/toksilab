@@ -178,7 +178,11 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 const MEDIA=/github\.io$/.test(location.hostname)?'':'https://spemrt.github.io/toksilab/';const AVATAR=MEDIA+'avatar.jpg';const $=s=>document.querySelector(s);$('#av').src=AVATAR;
 const fmt=(n,d=0)=>Number(n).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const PIP={P10:{min:.5,max:10,step:.1,dp:1,col:['#C9D0D4','#8E989D'],tipC:'#EEF4F6',tipL:95,tipW:9,n:'P10 · 0,5–10 µL',cap:'gri'},P200:{min:20,max:200,step:1,dp:0,col:['#FFD74A','#E0A800'],tipC:'#F7E79A',tipL:150,tipW:12,n:'P200 · 20–200 µL',cap:'sarı'},P1000:{min:100,max:1000,step:5,dp:0,col:['#5AA0F5','#1A55B8'],tipC:'#A9CCF4',tipL:205,tipW:17,n:'P1000 · 100–1000 µL',cap:'mavi'}};
-const LIQ={su:{n:'Tip I su',c:'#9FD3E6'},kan:{n:'Tam kan',c:'#7A0F18'},stok:{n:'Ara stok (EtOH+MeOH, 2 g/L)',c:'#CFE6F2'},dcm:{n:'Diklorometan (DCM)',c:'#7FA8E0'}};
+const LIQ={su:{n:'Tip I su',c:'#9FD3E6',ro:.998},kan:{n:'Tam kan',c:'#7A0F18',ro:1.06},stok:{n:'Ara stok (EtOH+MeOH, 2 g/L)',c:'#CFE6F2',ro:.79},dcm:{n:'Diklorometan (DCM)',c:'#7FA8E0',ro:1.33}};
+/* gravimetrik kontrol: terazi kütleyi (mg) gösterir; hacim = kütle ÷ yoğunluk (g/mL = mg/µL) */
+const roT=()=>{const t=TASKS.find(x=>x.id===(S&&S.task));return (t&&LIQ[t.liq]||LIQ.su).ro};
+const mgDp=()=>S&&S.task==='stok'?2:1;
+window.__mg=v=>fmt(v*roT(),mgDp())+' mg';
 const TASKS=[{id:'parts',t:'Parçaları tanı',d:'Fareyi parçaların üzerine getir (8 parça).'},
  {id:'su',t:'150 µL su aktar',d:'İleri pipetaj · uygun pipet',vol:150,liq:'su',pip:'P200',mode:'ileri'},
  {id:'kan',t:'200 µL kan aktar',d:'Viskoz numune · doğru teknik',vol:200,liq:'kan',pip:'P200',mode:'ters'},
@@ -208,7 +212,7 @@ function drawLoupe(){const L=$('#loupe');L.hidden=S.mode!=='use';L.classList.tog
   <rect x="16" y="90" width="44" height="18" rx="5" fill="#9AA4A9"/>${[0,1,2,3,4,5,6].map(i=>`<line x1="${20+i*6}" y1="92" x2="${20+i*6}" y2="106" stroke="#6E787D"/>`).join('')}
   <rect x="12" y="108" width="52" height="42" rx="8" fill="url(#lw)" stroke="#AEB8BD"/><rect x="20" y="118" width="36" height="16" rx="3" fill="#2C3A40"/><text x="38" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="#EAF6F8" font-family="IBM Plex Mono,monospace">${bos?'—':dispTxt()}</text>
   <rect x="10" y="${cy}" width="56" height="22" rx="10" fill="url(#lc)" stroke="${p.col[1]}"/><ellipse cx="38" cy="${cy+5}" rx="18" ry="3.5" fill="#fff" opacity=".35"/>`;
- $('#lread').textContent=`${fmt(S.dst,S.task==='stok'?2:1)} µL`}
+ $('#lread').textContent=window.__mg(S.dst)}
 function hint(){if(document.body.classList.contains('cders'))return null;/* rehberli derste sarı halka, serbest kullanımda hiçbir ipucu */ if(S.mode!=='use'||S.task==='parts'||S.anim)return null;const e=S.ev,t=S.tip;
  if(!e.pip)return 'pip';if(!e.vol)return 'vol';
  if(!t)return S.res&&e.ejt?null:'tips';
@@ -265,7 +269,7 @@ function setDepth(d,fast){const prev=S.depth;d=Math.max(0,Math.min(1.2,d));if(Ma
  if(d>prev){if(!S.press){S.press={max:d,imm:S.imm,loc:S.loc};if(S.loc==='src'&&S.imm&&S.tip&&!S.tip.liq){S.flags.push('Uç numunedeyken pistona basıldı: numuneye hava üflendi.');say('<b>Hata:</b> uç numunedeyken pistona bastın; numuneye hava kabarcığı üfledin. Pistona daldırmadan <b>önce</b> basılır.')}}
   else S.press.max=Math.max(S.press.max,d);
   if(S.loc==='dst'&&S.tip&&S.tip.liq>0)dispense();
-  if(S.loc==='src'&&S.tip&&S.tip.liq>0&&((S.imm&&d>=.95&&prev<.95)||(d>=1.15&&prev<1.15))){S.src.v+=S.tip.liq;S.tip.liq=0;S.tip.del=0;S.tip.bub=false;S.tip.drip=false;S.tip.air=0;if(S.imm){S.tip.pw=(S.tip.pw||0)+1;if(S.tip.pw>=2)S.ev.prewet=true;say(S.tip.kind==='dcm'?`<b>Ön ıslatma ${Math.min(S.tip.pw,2)}/2:</b> sıvıyı kaynağa geri verdin. Pistonu yavaşça bırakıp tekrar çek. Ön ıslatma, uçtaki havayı çözücü buharıyla doyurur; böylece uç damlatmaz.`:'Sıvıyı kaynağa geri boşalttın (ön ıslatma). Pistonu yavaşça bırakıp yeniden çek.')}else say('Uçta kalan sıvıyı 2. durağa basarak <b>kaynağa geri boşalttın</b>. Ters pipetajda tekrarlı çalışırken fazlalık böyle atılır.')}
+  if(S.loc==='src'&&S.tip&&S.tip.liq>0&&((S.imm&&d>=.95&&prev<.95)||(d>=1.15&&prev<1.15))){S.src.v+=S.tip.liq;S.tip.liq=0;S.tip.del=0;S.tip.bub=false;S.tip.drip=false;S.tip.air=0;if(S.imm){S.tip.pw=(S.tip.pw||0)+1;if(S.tip.pw>=2)S.ev.prewet=true;say(S.tip.kind==='dcm'?`<b>Ön ıslatma ${Math.min(S.tip.pw,2)}/2:</b> sıvıyı kaynağa geri verdin. Pistonu yavaşça bırakıp tekrar çek. Ön ıslatma, uçtaki havayı çözücü buharıyla doyurur; böylece uç damlatmaz.`:'Sıvıyı kaynağa geri boşalttın (ön ıslatma). Pistonu yavaşça bırakıp yeniden çek.')}else say(S.tip.kind==='kan'?'Uçta kalan kanı <b>kaynağa geri boşalttın</b>. Kan kaynağa geri verilmez; uç, kalan kanla birlikte tıbbi atığa atılır.':'Uçta kalan sıvıyı 2. durağa basarak <b>kaynağa geri boşalttın</b>.')}
   if(!S.imm&&S.tip&&!S.tip.liq&&d>=.95&&S.loc!=='dst'){S.ev.arm=(T().mode==='ters')?d>=1.15:d<1.15;
    if(d>=1.15&&prev<1.15)say(T().mode==='ters'?'2. durağa kadar bastın: <b>ters pipetaj</b> için doğru. Şimdi <b>kaynak tüpe</b> dokun; tekrar dokununca uç sıvıya girer.':'2. durağa kadar bastın. Bu <b>ters pipetaj</b> olur; ileri pipetajda havada yalnız <b>1. durağa</b> basılır.');
    else if(d<1.15&&prev<.95)say('1. durağa bastın (hafif bir direnç hissedilir). Piston basılı kalır. Şimdi <b>kaynak tüpe</b> dokun; tekrar dokununca uç 2–3 mm sıvıya girer.')}}
@@ -288,14 +292,16 @@ function dispense(){const t=S.tip,m=S.press.max,Sv=S.vol,blood=t.kind==='kan',re
   if(m>=1.15&&prevSayKey!=='bo'){prevSayKey='bo';say(rev?'<b>Dikkat:</b> ters pipetajda 2. durağa basmazsın; fazladan çekilen sıvı da hedefe gitti.':'2. durağa bastın; uçta kalan son damla da üflendi. Şimdi pistonu basılı tutarak hedef tüpe tekrar dokun ve <b>ucu çıkar</b>.')}
   else if(m>=.95&&m<1.15&&prevSayKey!=='fs'){prevSayKey='fs';say(rev?'1. durağa bastın; ayarlanan hacim tam olarak verildi, fazlası uçta kaldı. Pistonu basılı tutarak hedef tüpe tekrar dokun ve <b>ucu çıkar</b>.':blood?'1. durağa bastın. Uç duvarında ince bir <b>kan filmi</b> kaldığını görüyor musun? Şimdi pistonu <b>basılı tut</b>: 2. durak.':'1. durağa bastın. Şimdi pistonu <b>basılı tut</b> (2. durak) ve son damlayı üfle.')}}}
 let prevSayKey='';
-function evaluate(){const t=T(),D=S.dst,err=(D-t.vol)/t.vol*100;const f=[...S.flags];if(ot()){otKaydet(t,D,err);return}
+function evaluate(){const t=T();if(!ot()&&!S.flags.length&&S.pip===t.pip&&!(S.tip&&(S.tip.film||S.tip.dripped))&&Math.abs(S.dst-t.vol)/t.vol<.002){
+  /* doğru işlemde de gerçekte küçük sapma olur: ±0,3–0,8 % (kabul sınırı içinde) */const e=(Math.random()<.5?-1:1)*(.3+Math.random()*.5)/100;S.dst=t.vol*(1+e);VOL.tube[S.task]=S.dst}
+ const D=S.dst,err=(D-t.vol)/t.vol*100;const f=[...S.flags];if(ot()){otKaydet(t,D,err);return}
  if(S.pip!==t.pip)f.push(`${t.vol} µL için en uygun pipet ${t.pip}; ${S.pip} ${PIP[S.pip].max<t.vol?'bu hacmi çekemez':'ile doğruluk düşer'}.`);
  if(S.tip&&S.tip.film)f.push('Kan ileri pipetajla aktarıldı: uç duvarında kalan film hacmi azalttı. Viskoz sıvılarda ters pipetaj kullanılır.');
  if(S.tip&&S.tip.arm>=1.15&&S.tip.liq<.01)f.push('Ters pipetajda 2. durağa basılıp fazlalık da verildi.');
  if(S.tip&&S.tip.dripped)f.push((S.tip.pw||0)>=2?'Uç ön ıslatıldı ama havada '+DAMLAMA_GECIKME_SN+' sn’den uzun bekledi; çözücü damladı. Ucu çıkarınca oyalanmadan hedefe geç.':'Organik çözücü ön ıslatılmamış uçtan damladı: hacim kaybı. Ucu 2–3 kez ön ıslat ve hızlı çalış.');
  if(S.deepSrc)f.push('Uç derin daldırıldı: dışına yapışan sıvı hedefe fazladan gitti.');
- const ok=Math.abs(err)<=2&&!f.length;S.res={D,err,ok,neden:ok?'':f.length?f.join(' '):'Teslim edilen hacim kabul sınırının (±2 %) dışında.'};S.flags=[];S.deepSrc=false;if(ok)S.done[t.id]=1;S.tip&&(S.tip.used=true);
- $('#res').innerHTML=`<div class="card res ${ok?'ok':'bad'}"><b class="big">${ok?'Doğru aktarım ✓':'Aktarım hatalı'}</b><div class="kv"><span>Hedef</span><b>${fmt(t.vol,t.vol<10?1:0)} µL</b><span>Teslim edilen (gravimetrik)</span><b>${fmt(D,t.vol<10?2:1)} µL</b><span>Hata</span><b style="color:${Math.abs(err)<=2?'#2DBE5B':'#E5484D'}">${err>0?'+':''}${fmt(err,1)} %</b></div>${f.length?`<ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="hint">Kabul sınırı ±2 %. Teknik doğru.</p>'}<div class="acts"><button class="bt" id="again">Aynı görevi tekrar dene</button></div></div>`;
+ const ro=LIQ[t.liq].ro,dp=t.vol<10?2:1,donusum=`${fmt(D*ro,dp)} mg ÷ ${fmt(ro,ro===.998?3:2)} mg/µL = ${fmt(D,dp)} µL`;const ok=Math.abs(err)<=2&&!f.length;S.res={D,err,ok,donusum,neden:ok?'':f.length?f.join(' '):'Teslim edilen hacim kabul sınırının (±2 %) dışında.'};S.flags=[];S.deepSrc=false;if(ok)S.done[t.id]=1;S.tip&&(S.tip.used=true);
+ $('#res').innerHTML=`<div class="card res ${ok?'ok':'bad'}"><b class="big">${ok?'Doğru aktarım ✓':'Aktarım hatalı'}</b><div class="kv"><span>Hedef</span><b>${fmt(t.vol,t.vol<10?1:0)} µL</b><span>Terazi (kütle)</span><b>${fmt(D*ro,dp)} mg</b><span>Teslim edilen hacim</span><b>${donusum}</b><span>Hata</span><b style="color:${Math.abs(err)<=2?'#2DBE5B':'#E5484D'}">${err>0?'+':''}${fmt(err,1)} %</b><span>Kabul sınırı</span><b>±2 %</b></div>${f.length?`<ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="hint">Sonuç kabul sınırı içinde. Teknik doğru.</p>'}<div class="acts"><button class="bt" id="again">Aynı görevi tekrar dene</button></div></div>`;
  $('#again').onclick=()=>{reset(t.id);S.mode='use';render()};
  say(ok?'Mükemmel! Şimdi <b>uç atığına</b> dokun ve pipetin <b>ejektör düğmesine</b> basarak ucu at.':'Sonuç kabul sınırının dışında ya da teknikte hata var. Aşağıdaki notları oku; önce ucu atığa at, sonra tekrar dene.')}
 function finishIfDone(){}
@@ -750,7 +756,7 @@ function sync(t){const now=performance.now(),dt=Math.min(.1,(now-lastF)/1000);la
  if(S.src&&!KDG){const h=Math.max(.02,srcTop()-.15);K.srcLiq.scale.y=h;K.srcLiq.position.y=.1+h/2;K.srcLiq.material.color.set(LIQ[S.src.liq].c);K.srcLiq.visible=S.mode==='use'}else K.srcLiq.visible=false;
  const tv=S.mode==='use'&&!KDG?TUBE:0;K.dstLiq.visible=tv>0;if(tv>0){const h=Math.min(2.6,.15+tv/1500*2.6);K.dstLiq.scale.y=h;K.dstLiq.position.y=1.9+h/2;K.dstLiq.material.color.set(LIQ[T().liq||'su'].c)}
  K.tipBoxM.color.set(PIP[S.pip].col[1]);K.tipRackM.color.set(TIPC[S.pip]);
- {const txt=fmt(S.dst,S.task==='stok'?2:1)+' µL';if(K.balTxt!==txt){K.balTxt=txt;const c=K.balC.getContext('2d');c.fillStyle='#1B2428';c.fillRect(0,0,512,128);c.fillStyle='#7CF2D8';c.font='700 72px "IBM Plex Mono",monospace';c.textAlign='right';c.fillText(txt,490,92);c.font='600 26px "IBM Plex Mono",monospace';c.textAlign='left';c.fillStyle='#9BB0B6';c.fillText('TARTI',16,40);K.balT.needsUpdate=true}}
+ {const txt=window.__mg(S.dst);if(K.balTxt!==txt){K.balTxt=txt;const c=K.balC.getContext('2d');c.fillStyle='#1B2428';c.fillRect(0,0,512,128);c.fillStyle='#7CF2D8';c.font='700 72px "IBM Plex Mono",monospace';c.textAlign='right';c.fillText(txt,490,92);c.font='600 26px "IBM Plex Mono",monospace';c.textAlign='left';c.fillStyle='#9BB0B6';c.fillText('TARTI',16,40);K.balT.needsUpdate=true}}
  K.spillM.forEach((m,i)=>{const s=S.spills[i];m.visible=S.mode==='use'&&!!s;if(s){m.position.x=s.x;const r=Math.min(1.6,.4+s.v*.06);m.scale.set(r,r*.7,1)}});
  curWarn.forEach(o=>{const k=.55+.45*Math.sin(t/160);o.material.opacity=k;o.children[0].material.opacity=.06+.12*k});
  /* el chip */
@@ -804,7 +810,7 @@ tekrarDugme($('#vpM'),-1,vStep,()=>vOpen&&izin('ring'));tekrarDugme($('#vpP'),1,
 window.__adimDegisti=()=>{if(vOpen){vOpen=false;$('#vpop').hidden=true}};
 
 function choosePip(n){if(S.mode!=='use')return;if(S.tip){say('Pipet değiştirmeden önce ucu at.');return}S.loc='ready';S.pip=n;const p=P();S.vol=Math.min(p.max,Math.max(p.min,S.vol));checkSetup();
- const t=T();if(t.vol){say(t.vol>p.max?`${S.pip} en fazla ${fmt(p.max)} µL çeker; ${t.vol} µL için daha büyük bir pipet gerek.`:t.vol<p.min?`${S.pip}’nin alt sınırı ${fmt(p.min,p.dp)} µL; ${t.vol} µL bu pipetle ölçülemez.`:S.pip===t.pip?`Doğru seçim: ${t.vol} µL, ${S.pip}’nin aralığında ve üst sınırına yakın; doğruluk en iyi bu bölgede. Şimdi hacmi ayarla.`:`${S.pip} bu hacmi çekebilir ama ${t.vol} µL aralığın alt kısmında kalır; doğruluk düşer. Daha küçük pipet var mı?`)}render()}
+ const t=T();if(t.vol){say(t.vol>p.max?`${S.pip} en fazla ${fmt(p.max)} µL çeker; ${t.vol} µL için daha büyük bir pipet gerek.`:t.vol<p.min?`${S.pip}’nin alt sınırı ${fmt(p.min,p.dp)} µL; ${t.vol} µL bu pipetle ölçülemez.`:S.pip===t.pip?`Doğru seçim: ${t.vol} µL, ${S.pip}’nin aralığında. Şimdi hacmi ayarla.`:`${S.pip} bu hacmi çekebilir ama ${t.vol} µL aralığın alt kısmında kalır; doğruluk düşer. Daha küçük pipet var mı?`)}render()}
 /* girişler */
 $('#mTasks').onclick=$('#tOpen').onclick=()=>$('#tdlg').showModal();$('#tClose').onclick=()=>$('#tdlg').close();
 function goLab(e){if(e&&e.preventDefault)e.preventDefault();const ret=new URLSearchParams(location.search).get('ret');location.href=(/github\.io$/.test(location.hostname)?'':'https://spemrt.github.io/toksilab/')+'lab_giris.html'+(ret?'#'+ret:'')}

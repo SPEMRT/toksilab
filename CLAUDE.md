@@ -238,6 +238,12 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   (`.ask.kotu`), maskot nedeni söyler (`S.res.neden`), "↺ Aktarımı yeniden yap" (`kotuGeri`: geri al yığınıyla uç takıldıktan sonraki
   adıma döner; ortak motor). Ters pipetajda hedefte 1. durak adımı ucu çıkarınca geçer (2. durağa basılırsa uyarı + halka ↶ Geri al);
   ileri pipetajda "ucu çıkarın" adımı açıklama kartı gösterir. Derste hedef tüp hacmi `S.dst`'ye uyar (geri alınca tüp de döner).
+  **Parça 2 (metin ve quiz):** pipet seçimi açıklaması bölüme göre (`aktarim` `o.secim`); tanıtımda 5 pipet (P10, P20, P200, P1000,
+  P5000; standdaki P100 Parça 5'te kalkacak); P10 bölümünde daldırma 1–2 mm (`o.derin`) ve uç notu "MeOH/EtOH da uçucu" (`o.ucNot`).
+  Terazi **mg** gösterir (`LIQ.ro`: su 0,998, kan 1,06, ara stok 0,79, DCM 1,33; `window.__mg`); sonuç kartında "133,0 mg ÷ 1,33 mg/µL =
+  100,0 µL" ve kabul sınırı; doğru işlemde sonuca ±0,3–0,8 % rastgele sapma (`evaluate`). Bitirmede yeni adım: standa asmadan önce hacim
+  en üst değere (`MX`; kanda zaten 200 µL → yalnız açıklama). Quizler: kan "uçla birlikte tıbbi atığa", P10 sorusunda P20 seçeneği,
+  piptani 3. soru "Sıvı çekmeden önce pistona nerede basılır?", seçenekler benzer uzunlukta (doğru yanıt en uzun seçenek değil).
 - Vorteks, ultrasonik banyo ve ultra saf su Kendini Dene'de yok (kullanıcı kararı; ileride zincir görevlerin adımı): cihaz
   listesinden çıkarıldı, bu yüzden sayfalarında Kendini Dene düğmesi/kartı da çıkmaz.
 - Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince
