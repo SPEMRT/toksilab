@@ -132,7 +132,7 @@ html.dersOn body::after{content:"";position:fixed;z-index:19;top:0;right:0;botto
  <div class="hdr"><div class="brand"><b>MY_<i>ToksiLab</i></b><span class="pill">GAZ TÜP ODASI · GERÇEKÇİ PİLOT</span></div><a href="https://spemrt.github.io/toksilab/lab_giris.html" id="hLab">‹ Laboratuvar</a></div>
  <div class="grid">
   <div style="display:grid;gap:12px">
-   <div class="stage" id="stg"><nav class="snav" aria-label="Gaz odası menüsü"><button id="mHome" title="Laboratuvara dön"><span>⌂</span>Laboratuvar</button><button id="mTasks"><span>☰</span>Görevler</button><button id="mParts" class="on"><span>◫</span>Parçalar</button><button id="mUse"><span>✋</span>Kullanım</button><button id="mPanel"><span>⚙</span>Kontroller</button><button id="mReset"><span>↺</span>Sıfırla</button><button id="mPerf" title="Zayıf ekran kartlarında akıcılık için: gölgeler kapanır, çözünürlük ve kare hızı düşer"><span>⚡</span>Performans</button></nav>
+   <div class="stage" id="stg"><nav class="snav" aria-label="Gaz odası menüsü"><button id="mHome" title="Laboratuvara dön"><span>⌂</span>Laboratuvar</button><button id="mTasks"><span>☰</span>Görevler</button><button id="mParts" class="on"><span>◫</span>Parçalar</button><button id="mUse"><span>✋</span>Kullanım</button><button id="mPanel"><span>⚙</span>Kontroller</button><button id="mReset"><span>↺</span>Sıfırla</button><button id="mPerf" style="display:none" title="Zayıf ekran kartlarında akıcılık için: gölgeler kapanır, çözünürlük ve kare hızı düşer"><span>⚡</span>Performans</button></nav>
     <div id="cv3"><svg id="ov"></svg>
      <div class="dsp" id="dsp" hidden><small id="dSt">HAT</small><div class="val" id="dR">—</div><div class="mg" id="dT"></div><div class="st"><span id="dV" style="color:#EAF2F3"></span><span id="dB" style="color:#9BB0B6"></span></div></div>
      <div class="bpop" id="bpop" hidden></div>
@@ -592,7 +592,7 @@ function finish(ok,msg){const t=T();S.res={ok};if(ok)S.done[t.id]=1;const f=S.fl
 let liveT=0;
 /* ---------- performans: kare hızı sınırı, boşta yavaşlama, otomatik kalite (simülasyon mantığına dokunmaz) ---------- */
 const PERF={on:false,lvl:0,lastIn:performance.now(),lastR:0,ema:16.7,lastDrop:0,shadows:true,applied:false,mv:false};
-try{PERF.on=localStorage.getItem('toksilab_perf')==='1'}catch(e){}
+try{PERF.on=true/* performans modu hep açık (kullanıcı kararı) */}catch(e){}
 ['pointerdown','pointermove','wheel','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{PERF.lastIn=performance.now()},{passive:true,capture:true}));
 function perfApply(){if(!R3)return;PERF.applied=true;const r=R3.renderer,c=r.domElement;
  const pr=Math.min(devicePixelRatio,PERF.on?1:[1.5,1.25,1][PERF.lvl]);

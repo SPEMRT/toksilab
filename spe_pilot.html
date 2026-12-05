@@ -296,7 +296,7 @@ html.dersOn body::after{content:"";position:fixed;z-index:19;top:0;right:0;botto
     <div class="mlz" id="mlz" role="group" aria-label="Tezgâh malzemeleri"><span>🧰 Tezgâh</span></div>
     <div class="status" id="statusBox"><span class="dot" id="dot"></span><span id="statusTxt"></span></div>
     <button class="btn" id="btnYer" type="button" hidden title="Tezgâhtaki malzemeleri sürükleyip istediğin yere koy">✋ Yerleşim</button>
-    <button class="btn" id="btnPerf" type="button" title="Zayıf ekran kartlarında akıcılık için: gölgeler kapanır, çözünürlük ve kare hızı düşer">⚡ Performans</button>
+    <button class="btn" id="btnPerf" style="display:none" type="button" title="Zayıf ekran kartlarında akıcılık için: gölgeler kapanır, çözünürlük ve kare hızı düşer">⚡ Performans</button>
     <div class="speed">Hız
       <div class="seg" role="group" aria-label="Simülasyon hızı" id="speedSeg">
         <button type="button" data-speed="1" aria-pressed="false">1×</button>
@@ -1705,7 +1705,7 @@ let last = performance.now(), uiTick = 0, flowOn = false, sealed = false;
 
 /* ---------- performans: gerektiğinde çiz, kare hızı sınırı, otomatik kalite ---------- */
 const PERF = { on: false, lvl: 0, lastIn: performance.now(), lastR: 0, ema: 16.7, lastDrop: 0, shadows: true };
-try { PERF.on = localStorage.getItem('toksilab_perf') === '1'; } catch (e) {}
+try { PERF.on = true/* performans modu hep açık (kullanıcı kararı) */; } catch (e) {}
 ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { PERF.lastIn = performance.now(); }, { passive: true, capture: true }));
 function perfApply() {
   const pr = Math.min(window.devicePixelRatio || 1, PERF.on ? 1 : [1.5, 1.25, 1][PERF.lvl]);
