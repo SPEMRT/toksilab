@@ -206,6 +206,22 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   kapağı açıkken vortekslenirse sıçrar (`vtxSiz`); TL-02 santrifüj görevine `vorteks` denetimi (makale, küçük); zincirde
   vortekssiz tüp ⚠ "proteinler tam çökmedi". Sızıntı kaybı tüp hacminin %10'u; 4 °C notu `hedef.sicakNot`. Kilit (tekGizli): terazi,
   pipet ve santrifüj dersleri. Not (kullanıcıya söylendi): terazi görevi ±0,10 mg'ı doğru sayar, zincirde ise %2 üstü ⚠.
+- Terazi dersi (`ter10` vb.), Chrome'daki Claude'un öğrenci testi bulgularıyla (Aralık 2026): ter10 artık 21 adım: birim mg (Ayarlar →
+  mg), şişe kapağını aç (boş elle şişeye tıkla: `S.viKapali`, derste kapalı başlar), temiz spatula, ekleme, **Az adımı ekrandaki
+  kararlı değerle geçer** (kapı kapalı, `stable()`, 9,900–10,100; gizli "gerçek kütle" panelde gösterilmez), kullanılmış spatula
+  **kirli spatula kabına** (`item:kir`, `S.kirN`), şişeyi kapat, Kaydet, balon jojeye aktar (stok derişimi kaydedilen kütleyle),
+  boş kayığı **atık** kutusuna (`item:atik`, `S.atikN`; aktarımdan sonra boş kayık elde kalır, `S.heldKul`), kapıyı kapat.
+  Kontrollü hatalar (yalnız derste; hata adımı geçirmez, halka **↶ Geri al**'ı gösterir): plastik kayık kefede değeri kaydırır,
+  KARARLI gelmez (`statikVar`, `S.stat`; yalnız w10 görevi, Kendini Dene etkilenmez); kapı açıkken Kaydet kırmızı kayıt
+  (`S.res.acik`); kullanılmış spatula temiz kaba → kap kırmızı (`S.temizKirli`). Eğik terazi hatası derste yok (ter10 düz başlar).
+  **Azalan ipucu** (`cihaz_ders.js`, adımda `azIpucu:1`; ter10 Kayıt/Aktarım/Toparlama): halka başta yok, `IPUCU_GECIKME_SN` (15) sn
+  işlem yapılmazsa, `IPUCU_YANLIS` (2) yanlış tıklamada ya da "💡 İpucu göster" ile çıkar. Seviye adımı: ipucu ve tek ayak halkası
+  2 çevirmeden sonra (`S.levTik`), önce iki ayakta halka; kural ("kabarcık yüksek tarafa kaçar") önceki adımda anlatılır.
+  Ayrıca: fare nesnenin üstüne gelince adı yazar (`adTipAt`, `#adTip`; derste/görevde sensör fareyle açılmaz, `window.__izin`
+  varken), parça tanımada sensör/kapı tıklanınca kapı açılır ve yakın ekran kutusu görünür, "−0,000" yazılmaz (`fmt`), seviye
+  bozukken KARARLI işareti soluk, alüminyum kayık açık gri, plastik kayık mavi saydam, toz sarımsı, Az = 0,20–0,35 mg (önce
+  0,04–0,26), tıklama toleransı 10 piksel. Terazi Kendini Dene "Yakında": TL-02 zinciri `gizli:true` (kullanıcı isteği).
+  Dolu kayık kefeden alınınca ekranın −(kayık) göstermesi doğru: dara sonrası +madde varken kayık+madde kalkar.
 - Vorteks, ultrasonik banyo ve ultra saf su Kendini Dene'de yok (kullanıcı kararı; ileride zincir görevlerin adımı): cihaz
   listesinden çıkarıldı, bu yüzden sayfalarında Kendini Dene düğmesi/kartı da çıkmaz.
 - Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince

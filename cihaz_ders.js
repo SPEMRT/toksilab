@@ -166,20 +166,20 @@ terani:{ad:'Cihazı tanıma',ozet:'Mikroterazi neden kapalı bir kutudur; ekran,
   b:'Tezgâhtaki malzemeler',html:'<p>Tartımda kullanacağınız malzemeler:</p><ul><li><b>Tartım kayığı</b> (alüminyum ya da plastik): maddenin konduğu küçük kap.</li><li><b>Temiz spatula kabı</b>: her madde için yeni, temiz bir spatula alınır.</li><li><b>Referans standart</b>: sertifikalı saf madde. Fazla alınan madde <b>asla şişeye geri konmaz</b>.</li><li><b>Balon joje</b>: tartılan madde içine aktarılır ve çözücüyle çizgisine tamamlanır.</li></ul>'},
  {bolum:'Kontrol',test:1}],
  soru:[
- ['Terazi neden camdan bir kutunun içindedir?',['Tozdan korumak için, başka nedeni yok','Hava akımı ve titreşim okunan değeri değiştirdiği için','Işıktan korumak için'],1,'Bu yüzden değer kapılar kapalıyken okunur.'],
- ['Madde nereye konur?',['Doğrudan kefeye','Kefedeki tartım kayığına','Ekranın üstüne'],1,'Kefeye dökülen madde hem kaybolur hem kefeyi kirletir.'],
- ['Fazla alınan referans standart ne yapılır?',['Şişeye geri konur','Atığa atılır','Başka bir kayığa konur'],1,'Şişeye geri konan madde stok standardı kirletebilir.']],
+ ['Terazi neden camdan bir kutunun içindedir?',['Toz ve kir kefeye düşmesin diye','Hava akımı ve titreşim değeri değiştirir','Ekran ışıktan etkilenmesin diye'],1,'Bu yüzden değer kapılar kapalıyken okunur.'],
+ ['Madde nereye konur?',['Doğrudan kefenin ortasına','Kefedeki tartım kayığına','Önce erlene, sonra kefeye'],1,'Kefeye dökülen madde hem kaybolur hem kefeyi kirletir.'],
+ ['Fazla alınan referans standart ne yapılır?',['Standart şişesine geri konur','Atığa atılır, şişeye konmaz','Sonraki tartım için saklanır'],1,'Şişeye geri konan madde stok standardı kirletebilir.']],
  bitti:function(){S().done.parts=1}},
 
 terkal:{ad:'Seviye ve iç kalibrasyon',ozet:'Kabarcığı ayaklarla ortalama ve terazinin kendini referans ağırlıkla ayarlaması.',baslik:'TERAZİ · SEVİYE VE KALİBRASYON',mod:'use',gorev:'level',
- once:function(s){s.lev={x:3,y:-1};s.cal=false},
+ once:function(s){s.lev={x:3,y:-1};s.cal=false;s.levTik=0},
  adim:[
  {bolum:'Giriş',b:'Ne yapacaksınız?',
   html:'<p>Her gün tartıma başlamadan önce iki şey yapılır:</p><ul><li><b>Seviye:</b> Terazi düz mü? Su terazisindeki kabarcık ortada olmalı.</li><li><b>İç kalibrasyon:</b> Terazi, içindeki bilinen bir ağırlıkla kendini ayarlar.</li></ul><p>Sağ üstteki kutu ekranın yakından görünüşüdür. Kabarcığa bakın: <b>kırmızı ve kenarda</b>. Terazi şu an eğik.</p>'},
  {bolum:'Seviye',ask:'Yanıp sönen halkanın gösterdiği <b>ayağa</b> tıklayın.',halka:function(){var g=window.sugg();return [g&&g[0]==='L'?'footL':'footR',0,44]},ok:function(){var f=document.getElementById('fpop');return f&&!f.hidden},
-  b:'Ayak seçildi',html:'<p>Ayağın üstünde iki düğme açıldı:</p><ul><li><b>↻</b> saat yönünde çevirir.</li><li><b>↺</b> saat yönünün tersine çevirir.</li></ul><p>Her çevirmede ayak biraz yükselir ya da alçalır; kabarcık yer değiştirir.</p>'},
- {bolum:'Seviye',ask:'Kabarcığı ortalayın. Aşağıdaki ipucuna göre <b>↻</b> ya da <b>↺</b> düğmesine tıklayın; gerekirse öbür ayağa geçin.',canli:function(){var g=window.sugg();return window.levelOk()?'Kabarcık ortada ✓':g?'İpucu: '+(g[0]==='L'?'sol':'sağ')+' ayağı '+(g[1]>0?'↻':'↺')+' çevirin':'…'},
-  halka:function(){var g=window.sugg();return [g&&g[0]==='L'?'footL':'footR',0,44]},ok:function(){return window.levelOk()},
+  b:'Ayak seçildi',html:'<p>Ayağın üstünde iki düğme açıldı:</p><ul><li><b>↻</b> saat yönünde çevirir.</li><li><b>↺</b> saat yönünün tersine çevirir.</li></ul><p>Her çevirmede ayak biraz yükselir ya da alçalır; kabarcık yer değiştirir.</p><p><b>Kural:</b> kabarcık her zaman <b>yüksek tarafa</b> kaçar. Bir kez çevirip kabarcığa bakın: merkeze yaklaşıyorsa aynı yöne devam edin, uzaklaşıyorsa öbür yöne çevirin. Gerekirse öbür ayağa geçin.</p>'},
+ {bolum:'Seviye',ask:'Kabarcığı ortalayın: <b>↻</b> ya da <b>↺</b> ile ayağı çevirin, kabarcığın nereye gittiğine bakın; gerekirse öbür ayağa geçin.',canli:function(s){var g=window.sugg();return window.levelOk()?'Kabarcık ortada ✓':(s.levTik||0)<2?'Kabarcığa bakın: yüksek tarafa kaçar. Çevirip izleyin.':g?'İpucu: '+(g[0]==='L'?'sol':'sağ')+' ayağı '+(g[1]>0?'↻':'↺')+' çevirin':'…'},
+  halka:function(s){var g=window.sugg(),a=g&&g[0]==='L'?'footL':'footR',b=a==='footL'?'footR':'footL';return (s.levTik||0)<2?[[a,0,44],[b,0,44]]:[a,0,44]},ok:function(){return window.levelOk()},
   b:'Terazi düz',html:'<p>Kabarcık ortada ve <b>yeşil</b>. Terazi artık düz duruyor.</p><p>Kural: kabarcık her zaman <b>yüksek tarafa</b> kaçar. Hangi taraf yüksekse o taraftaki ayak alçaltılır.</p><p>Eğik bir terazide kefeye gelen yük doğru ölçülmez; sonuç her tartımda biraz sapar.</p>'},
  {bolum:'Kalibrasyon',ask:'Ekrandaki <b>Ayarlar</b> tuşuna tıklayın.',halka:['keyc',0,40],ok:function(s){return s.menu||s.calRun>0||s.cal},
   b:'Ayarlar menüsü',html:'<p>Menüde iki seçenek var: <b>iç kalibrasyon</b> ve tartım birimi (g / mg).</p><p>Kalibrasyondan önce iki koşul aranır: <b>kapılar kapalı</b> ve <b>kefe boş</b>. Şu an ikisi de sağlanıyor.</p>'},
@@ -189,48 +189,60 @@ terkal:{ad:'Seviye ve iç kalibrasyon',ozet:'Kabarcığı ayaklarla ortalama ve 
  {bolum:'Kontrol',test:1}],
  soru:[
  ['Kabarcık sağa kaçmışsa terazinin hangi tarafı yüksektir?',['Sağ taraf','Sol taraf','Kabarcık yükseklikle ilgili değildir'],0,'Kabarcık her zaman yüksek tarafa kaçar.'],
- ['İç kalibrasyondan önce hangi koşullar sağlanmalıdır?',['Kefede kayık olmalı','Kapılar kapalı, kefe boş ve terazi düz olmalı','Bir kapı açık kalmalı'],1,'Aksi hâlde terazi kendini yanlış ayarlar.'],
- ['İç kalibrasyon ne zaman yapılır?',['Yalnızca terazi ilk alındığında','Her gün işe başlarken ve sıcaklık değişince','Hiç yapılmaz'],1,'Terazi yerinden oynatılınca da yinelenir.']],
+ ['İç kalibrasyondan önce hangi koşullar sağlanmalıdır?',['Kefede boş bir kayık bulunmalı','Kapılar kapalı, kefe boş, terazi düz','Bir kapı açık, kefe boş olmalı'],1,'Aksi hâlde terazi kendini yanlış ayarlar.'],
+ ['İç kalibrasyon ne zaman yapılır?',['Yalnızca terazi ilk alındığında','Her gün başlarken, sıcaklık değişince','Yalnızca terazi hata verdiğinde'],1,'Terazi yerinden oynatılınca da yinelenir.']],
  bitti:function(){S().done.level=1}},
 
-ter10:{ad:'10,00 mg referans standart tartımı',ozet:'Kayık, dara, spatulayla ekleme, kararlı değeri kaydetme ve balon jojeye aktarma.',baslik:'TERAZİ · 10 mg TARTIM',mod:'use',gorev:'w10',
- once:function(s){s.lev={x:0,y:0};s.cal=true},
+ter10:{ad:'10,00 mg referans standart tartımı',ozet:'Birim, kayık, dara, spatulayla ekleme, kararlı değeri kaydetme, balon jojeye aktarma ve toparlama.',baslik:'TERAZİ · 10 mg TARTIM',mod:'use',gorev:'w10',
+ once:function(s){s.lev={x:0,y:0};s.cal=true;s.unit='g'},kur:function(){var s=S();s.viKapali=true;s.unit='g'},
  adim:[
  {bolum:'Giriş',b:'Ne yapacaksınız?',
-  html:'<p>Bir referans standarttan <b>10,00 mg</b> tartacaksınız. Kabul edilen aralık <b>± 0,10 mg</b>: 9,90 ile 10,10 mg arası.</p><p>Bu madde bir balon jojeye aktarılıp çözülecek ve kalibrasyon çözeltisi olacak. Tartımdaki her hata, o çözeltiyle yapılan bütün ölçümlere geçer.</p><p>Terazi düzlendi ve kalibre edildi; doğrudan tartıma başlayabilirsiniz.</p>'},
- {bolum:'Kayık',ask:'Sağ yan kapıyı açın: ekranın sağ üstündeki <b>sensöre</b> tıklayın.',halka:['sensR',0,44],ok:function(s){return acik(s)},
+  html:'<p>Bir referans standarttan <b>10,00 mg</b> tartacaksınız. Kabul edilen aralık <b>± 0,10 mg</b>: 9,90 ile 10,10 mg arası.</p><p>Bu madde bir balon jojeye aktarılıp çözülecek ve kalibrasyon çözeltisi olacak. Tartımdaki her hata, o çözeltiyle yapılan bütün ölçümlere geçer.</p><p>Terazi düzlendi ve kalibre edildi. Ekran şu an <b>gram</b> gösteriyor; miligram tartımda önce birimi <b>mg</b> yapacaksınız.</p>'},
+ {bolum:'Birim',ask:'Ekrandaki <b>Ayarlar</b> tuşuna tıklayın.',halka:['keyc',0,40],izin:['key:c'],ok:function(s){return s.menu||s.unit==='mg'}},
+ {bolum:'Birim',ask:'Açılan menüde birimi <b>mg</b> yapın.',oto:1,halka:function(s){return s.menu?['#smMg',0,0]:['keyc',0,40]},izin:['key:c'],ok:function(s){return s.unit==='mg'},
+  b:'Birim: mg',html:'<p>Ekran artık miligram gösteriyor: <b>0,000 mg</b>. Miligram tartımda değer bu birimde okunur ve kaydedilir; gram ile miligram karıştırılırsa sonuç 1000 kat sapar.</p>'},
+ {bolum:'Kayık',ask:'Sağ yan kapıyı açın: ekranın sağ üstündeki <b>sensöre</b> tıklayın.',halka:['sensR',0,44],izin:['sens'],ok:function(s){return acik(s)},
   b:'Kapı açıldı',html:'<p>Sağ üstteki ekran kutusuna bakın: kapı açılınca değer <b>oynamaya</b> başladı. Bu, içeri giren hava akımıdır.</p><p>Kapı açıkken okunan hiçbir değere güvenilmez.</p>'},
- {bolum:'Kayık',ask:'Tezgâhtaki <b>alüminyum tartım kayığına</b> tıklayarak kayığı alın.',halka:['ital',-14,60],ok:function(s){return s.held==='al'||s.boat==='al'},hata:function(){var s=S();if(s.held==='pl'){window.item('pl');return 'Plastik kayığı aldınız; yerine kondu. Bu tartımda alüminyum kayık kullanılır.'}if(s.held==='sp'){window.item('sh');return 'Spatulayı aldınız; yerine kondu. Önce kayık alınır.'}return ''},
+ {bolum:'Kayık',ask:'Tezgâhtaki <b>alüminyum tartım kayığına</b> tıklayarak kayığı alın.',halka:function(s){return s.boat==='pl'?['#dGeri',0,0]:['ital',-14,60]},izin:['item:al','item:pl','pan','sens'],ok:function(s){return s.held==='al'||s.boat==='al'},
+  hata:function(){var s=S();if(s.boat==='pl')return 'Plastik kayık <b>statik yük</b> tutar: ekrandaki değer yavaşça kayıyor ve <b>KARARLI</b> gelmiyor. <b>↶ Geri al</b> ile geri alıp alüminyum kayığı seçin.';if(s.held==='pl')return 'Bu <b>plastik</b> kayık. İsterseniz kefeye koyup ne olduğunu görün; sonra <b>↶ Geri al</b> ile geri alıp alüminyum kayığı seçin.';if(s.held==='sp'){window.item('sh');return 'Spatulayı aldınız; yerine kondu. Önce kayık alınır.'}return ''},
   b:'Alüminyum kayık',html:'<p>Alüminyum kayık hafiftir ve <b>statik elektrik</b> tutmaz. Plastik kaplar statik yüklenebilir; toz tanecikleri kenarlara yapışır ve değer kayar.</p>'},
  {bolum:'Kayık',ask:'Kayığı yerleştirin: içerideki <b>tartım kefesine</b> tıklayın.',halka:kapiYaHedef(['panHot',0,60]),ok:function(s){return s.boat==='al'},hata:kapiUyari,
-  b:'Kayık kefede',html:'<p>Kayık kefenin <b>ortasına</b> kondu. Kenara konan yük, bazı terazilerde küçük bir sapma yaratır.</p><p>Ekran şimdi kayığın kendi ağırlığını gösteriyor (yaklaşık 148 mg). Bu ağırlığı birazdan sıfırlayacaksınız.</p>'},
+  b:'Kayık kefede',html:'<p>Kayık kefenin <b>ortasına</b> kondu. Kenara konan yük, bazı terazilerde küçük bir sapma yaratır.</p><p>Değer durulunca ekran kayığın kendi ağırlığını gösterir (yaklaşık 148,6 mg). Bu ağırlığı birazdan dara ile düşeceksiniz.</p>'},
  {bolum:'Dara',ask:'Kapıyı kapatın: <b>sağ sensöre</b> yeniden tıklayın.',oto:1,halka:['sensR',0,44],ok:function(s){return !acik(s)}},
  {bolum:'Dara',ask:'Değer durulunca ekranda <b>● KARARLI</b> yazar. Sonra <b>→T← Dara</b> tuşuna tıklayın.',canli:ekran,halka:function(s){return acik(s)?[s.tR?'sensR':'sensL',0,44]:['keyt',0,40]},ok:function(s){return s.ev.tare&&s.boat==='al'},hata:function(){var s=S();return acik(s)?'Kapı açık. Dara kapılar kapalıyken alınır.':s.pendingTare?'Terazi değerin durulmasını bekliyor; durulunca dara kendiliğinden alınacak.':''},
   b:'Dara alındı',html:'<p>Ekran <b>sıfır</b> oldu. Kayığın ağırlığı artık hesaba katılmıyor; bundan sonra ekran yalnızca <b>eklediğiniz maddeyi</b> gösterir.</p><p>Dara, kefede bir kap varken kullanılır. Boş kefe için <b>Sıfırla</b> tuşu vardır.</p>'},
- {bolum:'Ekleme',ask:'Tezgâhtaki <b>temiz spatula kabına</b> tıklayarak bir spatula alın.',halka:['itsh',0,60],ok:function(s){return s.held==='sp'},
-  b:'Temiz spatula',html:'<p>Her standart için <b>yeni ve temiz</b> bir spatula kullanılır. Başka bir maddeye değmiş spatula, standarda o maddeyi bulaştırır (<b>çapraz bulaşma</b>).</p>'},
- {bolum:'Ekleme',ask:'<b>Referans standart</b> şişesine tıklayarak spatulaya biraz madde alın.',oto:1,halka:['itvi',0,60],ok:function(s){return s.spLoad}},
- {bolum:'Ekleme',ask:'Kapıyı açın (<b>sağ sensör</b>), sonra <b>kayığa</b> (kefeye) tıklayarak madde ekleyin. Hedefe yaklaşana kadar (8,5 mg üstü) birkaç kez ekleyin.',canli:function(s){return 'Kayıktaki madde ≈ '+mg(s.powder)+' · hedef 10,00 mg'},halka:kapiYaHedef(['panHot',0,60]),
+ {bolum:'Ekleme',ask:'<b>Referans standart</b> şişesinin kapağını açın: boş elle şişeye tıklayın.',halka:['itvi',0,60],izin:['item:vi'],ok:function(s){return !s.viKapali},
+  b:'Şişe açık',html:'<p>Standart şişesi yalnız madde alınırken açık tutulur. İş bitince hemen kapatılır: açık şişede madde nem çeker ve kirlenebilir.</p>'},
+ {bolum:'Ekleme',ask:'Tezgâhtaki <b>temiz spatula kabına</b> tıklayarak bir spatula alın.',halka:['itsh',0,60],izin:['item:sh'],ok:function(s){return s.held==='sp'},
+  b:'Temiz spatula',html:'<p>Her standart için <b>yeni ve temiz</b> bir spatula kullanılır. Başka bir maddeye değmiş spatula, standarda o maddeyi bulaştırır (<b>çapraz bulaşma</b>).</p><p>İşi biten spatula temiz kaba değil, sağdaki <b>kirli spatula kabına</b> bırakılır.</p>'},
+ {bolum:'Ekleme',ask:'<b>Referans standart</b> şişesine tıklayarak spatulaya biraz madde alın.',oto:1,halka:['itvi',0,60],izin:['item:vi'],ok:function(s){return s.spLoad}},
+ {bolum:'Ekleme',ask:'Kapıyı açın (<b>sağ sensör</b>), sonra <b>kayığa</b> (kefeye) tıklayarak madde ekleyin. Ekran 8,5 mg’ı geçene kadar birkaç kez ekleyin.',canli:function(s){return 'Ekran: '+mg(s.disp)+(acik(s)?' · kapı açık: değer oynar':'')+' · hedef 10,00 mg'},halka:kapiYaHedef(['panHot',0,60]),
   ok:function(s){return s.powder>=8.5},
-  b:'Hedefe yaklaştınız',html:function(){return (S().powder>HEDEF+TOL?'<p><b>Hedef aşıldı</b> ('+mg(S().powder)+'). Sıradaki adımda fazlalığı alacaksınız.</p>':'')+'<p>Spatuladan her seferinde 1–4 mg kadar madde düştü. Hedefe çok yaklaşınca bu kadar büyük adımlarla devam edilmez: hedef kolayca aşılır.</p><p>Son miligramlar için spatulaya <b>hafifçe vurarak</b> birkaç tanecik düşürülür.</p>'}},
- {bolum:'Ekleme',ask:'Aşağıdan <b>Az (hafif vur)</b> düğmesine basın, sonra kayığa tıklayarak <b>9,90–10,10 mg</b> aralığına getirin. Aşarsanız <b>Fazlayı al</b> düğmesini kullanın.',canli:function(s){var d=s.powder-HEDEF;return 'Kayıktaki madde ≈ '+mg(s.powder)+(Math.abs(d)<=TOL?' · aralıkta ✓':d>0?' · hedef aşıldı':' · '+mg(-d)+' eksik')+' · mod: '+(s.sp==='az'?'Az':'Bol')},
-  dugme:[['Az (hafif vur)',function(){S().sp='az';window.render()}],['Fazlayı al',function(){window.removeExcess()}]],halka:kapiYaHedef(['panHot',0,60]),
-  ok:function(s){return Math.abs(s.powder-HEDEF)<=TOL-.005},hata:function(){var s=S();return !acik(s)?'Kapı kapalı. Önce <b>sağ sensöre</b> tıklayın.':s.powder>HEDEF+TOL?'Hedef aşıldı. <b>Fazlayı al</b> düğmesine basın. Alınan madde şişeye değil, atığa gider.':''},
-  b:'Aralıktasınız',html:'<p>Kayıktaki madde 9,90–10,10 mg aralığında.</p><p>Hedef aşılırsa fazlalık spatulayla alınır ve <b>atığa</b> atılır. Stok şişesine geri konmaz: şişedeki saf maddeyi kirletebilir.</p>'},
- {bolum:'Kayıt',ask:'Spatulayı bırakın: <b>spatula kabına</b> tıklayın.',oto:1,halka:['itsh',0,60],ok:function(s){return s.held!=='sp'}},
- {bolum:'Kayıt',ask:'Kapıyı kapatın: <b>sağ sensöre</b> tıklayın.',oto:1,halka:['sensR',0,44],ok:function(s){return !acik(s)}},
- {bolum:'Kayıt',ask:'<b>● KARARLI</b> yazısını bekleyin, sonra ekrandaki <b>Kaydet</b> tuşuna tıklayın.',canli:ekran,halka:['keys',0,40],ok:function(s){return s.res&&s.res.ok},
-  hata:function(){var s=S();return acik(s)?'Kapı açık. Kayıt kapılar kapalıyken alınır.':s.res&&!s.res.ok?'Kayıt kabul edilmedi: değer aralık dışında. Kapıyı açıp Az ya da Fazlayı al ile düzeltin, sonra yeniden kaydedin.':''},
-  b:function(){return 'Kaydedildi: '+mg(S().res.v)},html:'<p>Değer kapılar kapalı ve <b>kararlıyken</b> kaydedildi. Kayıt tarih, saat, terazi numarası ve kullanıcı adıyla laboratuvarın kayıt sistemine (LIMS) geçer.</p><p>Ekran gram biriminde: 0,010000 g = 10,000 mg.</p><p>Kâğıda elle yazılan değerlerde okuma ve yazım hatası olabilir; bu yüzden değer terazinin kendi kaydından alınır.</p>'},
- {bolum:'Aktarım',ask:'Kapıyı açın (<b>sağ sensör</b>), sonra <b>kefeye</b> tıklayarak dolu kayığı alın.',oto:1,halka:kapiYaHedef(['panHot',0,60]),ok:function(s){return (s.held==='al'&&s.heldPow>0)||s.ev.transfer}},
- {bolum:'Aktarım',ask:'Tezgâhtaki <b>balon jojeye</b> tıklayarak maddeyi aktarın.',halka:['itvol',0,70],ok:function(s){return s.ev.transfer&&s.fl.vol>0},hata:function(){var s=S();if(s.fl.erl>0)return 'Madde erlene boşaltıldı. Kalibrasyon çözeltisi kesin hacim ister; balon joje kullanılır. Bölümü yeniden deneyin.';return ''},
-  b:'Madde balon jojede',html:'<p>Kayıktaki madde <b>10 mL’lik balon jojeye</b> aktarıldı. Ardından:</p><ul><li>Kayık az miktar çözücüyle (ör. metanol) jojenin içine <b>durulanır</b>; kayıkta tanecik kalmaz.</li><li>Madde çözülür, joje çözücüyle <b>çizgisine</b> tamamlanır.</li></ul><p>Sonuç: 10 mg / 10 mL = <b>1 mg/mL</b> stok çözelti.</p>'},
+  b:'Hedefe yaklaştınız',html:function(){return (S().powder>HEDEF+TOL?'<p><b>Hedef aşıldı</b>. Sıradaki adımda fazlalığı alacaksınız.</p>':'')+'<p>Spatuladan her seferinde 1–4 mg kadar madde düştü. Hedefe çok yaklaşınca bu kadar büyük adımlarla devam edilmez: hedef kolayca aşılır.</p><p>Son miligramlar için spatulaya <b>hafifçe vurarak</b> birkaç tanecik düşürülür.</p>'}},
+ {bolum:'Ekleme',ask:'<b>Az (hafif vur)</b> ile kayığa ekleyin. Kontrol için kapıyı kapatın ve <b>● KARARLI</b> olunca ekranı okuyun: <b>9,900–10,100 mg</b> arasındaysa adım geçer. Değilse kapıyı açıp düzeltin (aştıysanız <b>Fazlayı al</b>).',canli:function(s){return 'Ekran: '+mg(s.disp)+' · '+(acik(s)?'kapı açık: değer oynar':window.stable()?'● KARARLI':'bekleniyor…')+' · mod: '+(s.sp==='az'?'Az':'Bol')},
+  dugme:[['Az (hafif vur)',function(){S().sp='az';window.render()}],['Fazlayı al',function(){window.removeExcess()}]],halka:function(s){return acik(s)?['panHot',0,60]:Math.abs(s.disp-HEDEF)<=TOL&&!window.stable()?null:['sensR',0,44]},
+  ok:function(s){return !acik(s)&&window.stable()&&Math.abs(s.disp-HEDEF)<=TOL},hata:function(){var s=S();if(acik(s)||!window.stable())return '';var d=s.disp-HEDEF;return d>TOL?'Ekran '+mg(s.disp)+': hedef aşıldı. Kapıyı açıp <b>Fazlayı al</b> düğmesine basın. Alınan madde şişeye değil, atığa gider.':d<-TOL?'Ekran '+mg(s.disp)+': '+mg(-d)+' eksik. Kapıyı açıp <b>Az</b> ile biraz daha ekleyin.':''},
+  b:'Aralıktasınız',html:function(){return '<p>Kapılar kapalı, değer kararlı: <b>'+mg(S().disp)+'</b>. Aralıktasınız.</p><p>Kapı açıkken ekrandaki değer hava akımıyla oynar; aralık kararı her zaman kapı kapalı ve <b>● KARARLI</b> değerle verilir.</p><p>Hedef aşılırsa fazlalık spatulayla alınır ve <b>atığa</b> atılır. Stok şişesine geri konmaz.</p>'}},
+ {bolum:'Kayıt',azIpucu:1,ask:'Spatulayı bırakın: kullanılmış spatula <b>kirli spatula kabına</b> gider.',halka:function(s){return s.temizKirli?['#dGeri',0,0]:['itkir',0,60]},izin:['item:kir','item:sh'],ok:function(s){return s.held!=='sp'&&!s.temizKirli},
+  hata:function(){return S().temizKirli?'Kullanılmış spatula <b>temiz</b> kaba konmaz: kaptaki temiz spatulalar kirlendi (çapraz bulaşma). <b>↶ Geri al</b> ile geri alıp kirli spatula kabına bırakın.':''},
+  b:'Spatula kirli kapta',html:'<p>Kullanılmış spatula yıkamaya gider. Temiz kaba konan bir spatula, sıradaki tartımda başka bir standarda bu maddeyi taşır.</p>'},
+ {bolum:'Kayıt',azIpucu:1,ask:'Standart şişesinin <b>kapağını kapatın</b>: boş elle şişeye tıklayın.',halka:['itvi',0,60],izin:['item:vi'],ok:function(s){return s.viKapali},oto:1},
+ {bolum:'Kayıt',azIpucu:1,ask:'<b>● KARARLI</b> yazısını bekleyin, sonra ekrandaki <b>Kaydet</b> tuşuna tıklayın.',canli:ekran,halka:function(s){return s.res&&s.res.acik?['#dGeri',0,0]:['keys',0,40]},izin:['key:s','sens'],ok:function(s){return s.res&&s.res.ok},
+  hata:function(){var s=S();return s.res&&s.res.acik?'Kapı açıkken kaydettiniz: değer güvenilmez, kayıt kırmızı işaretlendi. <b>↶ Geri al</b> ile geri alın, kapıyı kapatıp <b>● KARARLI</b> olunca kaydedin.':s.res&&!s.res.ok?'Kayıt kabul edilmedi: değer aralık dışında. Kapıyı açıp Az ya da Fazlayı al ile düzeltin, sonra yeniden kaydedin.':''},
+  b:function(){return 'Kaydedildi: '+mg(S().res.v)},html:'<p>Değer kapılar kapalı ve <b>kararlıyken</b> kaydedildi. Kayıt tarih, saat, terazi numarası ve kullanıcı adıyla laboratuvarın kayıt sistemine (LIMS) geçer.</p><p>Ekran miligram biriminde: 10,000 mg = 0,010000 g.</p><p>Kâğıda elle yazılan değerlerde okuma ve yazım hatası olabilir; bu yüzden değer terazinin kendi kaydından alınır.</p>'},
+ {bolum:'Aktarım',azIpucu:1,ask:'Kapıyı açın (<b>sağ sensör</b>), sonra <b>kefeye</b> tıklayarak dolu kayığı alın.',oto:1,halka:kapiYaHedef(['panHot',0,60]),izin:['sens','pan'],ok:function(s){return (s.held==='al'&&s.heldPow>0)||s.ev.transfer}},
+ {bolum:'Aktarım',azIpucu:1,ask:'Tezgâhtaki <b>balon jojeye</b> tıklayarak maddeyi aktarın.',halka:['volMid',0,80],izin:['item:vol'],ok:function(s){return s.ev.transfer&&s.fl.vol>0},hata:function(){var s=S();if(s.fl.erl>0)return 'Madde erlene boşaltıldı. Kalibrasyon çözeltisi kesin hacim ister; balon joje kullanılır. Bölümü yeniden deneyin.';return ''},
+  b:'Madde balon jojede',html:function(){var s=S(),v=s.res&&s.res.v||s.fl.vol,c=(v/10).toFixed(3).replace('.',',');return '<p>Kayıktaki madde <b>10 mL’lik balon jojeye</b> aktarıldı. Ardından:</p><ul><li>Kayık az miktar çözücüyle (ör. metanol) jojenin içine <b>durulanır</b>; kayıkta tanecik kalmaz.</li><li>Madde çözülür, joje çözücüyle <b>çizgisine</b> tamamlanır.</li></ul><p>Stok derişimi <b>kaydedilen kütleyle</b> hesaplanır: '+mg(v)+' / 10 mL = <b>'+c+' mg/mL</b> (yaklaşık 1 mg/mL). Etikete ve hesaba bu gerçek değer yazılır.</p>'}},
+ {bolum:'Toparlama',azIpucu:1,ask:'Boş kayık elinizde: <b>atık</b> kutusuna tıklayarak atın.',halka:['itatik',0,60],izin:['item:atik'],ok:function(s){return !s.held&&(s.atikN||0)>0},
+  b:'Kayık atıldı',html:'<p>Tartım kayığı tek kullanımlıktır. Kullanılmış kayık yığına geri konmaz: üzerinde madde kalıntısı vardır.</p>'},
+ {bolum:'Toparlama',azIpucu:1,ask:'Terazinin <b>kapısını kapatın</b> (sağ sensör).',halka:['sensR',0,44],izin:['sens'],ok:function(s){return !acik(s)},
+  b:'Tartım tamam',html:'<p>Terazi kapısı kapalı bırakılır: içeri toz girmez, sıradaki kullanıcı için hazırdır. Standart şişesi kapalı, spatula kirli kapta, kayık atıkta.</p>'},
  {bolum:'Kontrol',test:1}],
  soru:[
- ['Dara tuşu ne yapar?',['Teraziyi kapatır','Kefedeki kabın ağırlığını düşer, ekran sıfırlanır','Değeri kaydeder'],1,'Böylece ekran yalnızca eklenen maddeyi gösterir.'],
- ['Değer ne zaman kaydedilir?',['Kapı açıkken, hemen','Kapılar kapalı ve ekranda ● KARARLI yazarken','Herhangi bir anda'],1,'Açık kapıda değer hava akımıyla oynar.'],
- ['Hedef aşıldı. Ne yaparsınız?',['Fazlayı spatulayla alıp atığa atarım','Fazlayı şişeye geri koyarım','Değeri olduğu gibi kaydederim'],0,'Şişeye geri konan madde stoku kirletebilir.'],
- ['Hedefe yaklaşınca nasıl eklenir?',['Spatulaya hafifçe vurarak az az','Bol miktarda, hızlıca','Kayığı sallayarak'],0,'Büyük adımlarla hedef kolayca aşılır.']],
+ ['Dara tuşu ne yapar?',['Boş kefede ekranı sıfırlar','Kabın ağırlığını düşer, ekran sıfır olur','Değeri LIMS kaydına gönderir'],1,'Böylece ekran yalnızca eklenen maddeyi gösterir.'],
+ ['Değer ne zaman kaydedilir?',['Kapı açıkken, madde eklenir eklenmez','Kapılar kapalı, ● KARARLI yazarken','Ekrandaki değer en yükseğe çıkınca'],1,'Açık kapıda değer hava akımıyla oynar.'],
+ ['±0,10 mg aralığı aşıldı (ekranda 10,25 mg). Ne yaparsınız?',['Fazlayı spatulayla alıp atığa atarım','Fazlayı standart şişesine geri koyarım','Değeri 10,00 mg olarak kaydederim'],0,'Şişeye geri konan madde stoku kirletir; kaydedilen değer her zaman ekrandaki gerçek değerdir.'],
+ ['Hedefe yaklaşınca nasıl eklenir?',['Spatulaya hafifçe vurarak, az az','Bol miktarda, tek seferde, hızlıca','Kayığı sallayarak, tozu yayarak'],0,'Büyük adımlarla hedef kolayca aşılır.']],
  bitti:function(){S().done.w10=1}}
 };
 /* rehberli derste her adımda yalnız yönlendirilen parça etkileşimli (adım metnine göre) */
@@ -243,8 +255,8 @@ return {sayfa:'terazi_pilot.html',hazir:'__bal',ad:'ANALİTİK TERAZİ',model:'M
  acl:'Teraziyi üç kısa bölümde, adım adım öğrenin. Sırayla ilerlemeniz önerilir; her bölüm 3–6 dakika sürer.',
  GM:{parts:'terani',level:'terkal',w10:'ter10',w5:'ter10'},AD:AD,ADI:ADI,DERS:DERS,SIRA:['terani','terkal','ter10'],
  senkron:function(s,o){if(o.terani&&o.terani.bitti)s.done.parts=1;if(o.terkal&&o.terkal.bitti)s.done.level=1;if(o.ter10&&o.ter10.bitti)s.done.w10=1},
- /* fareyle sensörün üstünde durmak kapıyı kendiliğinden açar; derste tıklamayla çakışmasın diye kullanım kipinde fare gezinmesi sahneye iletilmez (sürükleme etkilenmez) */
- kur:function(){addEventListener('pointermove',function(e){if(e.pointerType==='mouse'&&!e.buttons&&e.target.tagName==='CANVAS'&&S()&&S().mode==='use')e.stopPropagation()},true)}};
+ /* derste ve görevde fareyle sensörün üstünde durmak kapıyı açmaz (sayfa window.__izin varken bekler); fare nesnenin adını gösterir */
+ kur:function(){}};
 }
 /* ---------- ultrasonik banyo ---------- */
 function ultra(){
@@ -1352,12 +1364,14 @@ function ciz(){
   else if(uyari)h+='<div class="ask"><small style="margin-top:0">'+uyari+'</small></div>';
   if(bek&&a.canli)h+='<div class="canli" id="dCanli"></div>';
   if(bek&&a.tut)h+='<div class="alt"><button class="is" id="dTut">✋ Bastır (basılı tutun)</button></div>';
+  if(bek&&a.azIpucu&&!ipucuDurum().acik)h+='<div class="alt"><button class="ince" id="dIpucu">💡 İpucu göster</button></div>';
   if(bek&&a.dugme)h+='<div class="alt">'+dugmeler(a).map(function(d,k){return '<button class="is" data-dg="'+k+'">'+(typeof d[0]==='function'?d[0](S()):d[0])+'</button>'}).join('')+'</div>';
   if(!a.ask||gecti)h+=aciklama(a);
   var gd=geriDurum();h+='<div class="alt"><button id="dGeri" class="geriAl"'+(gd?'':' disabled')+'>'+(gd==='al'?'↶ Geri al':'‹ Geri')+'</button><button class="p" id="dIleri"'+(a.ask&&!gecti?' disabled':'')+'>Devam ›</button></div>'}
  h+=mkart.apply(null,ruh(a))+cikis();P.innerHTML=h;cikisBagla();canli();
  var g=P.querySelector('#dGeri'),n=P.querySelector('#dIleri');
  if(g)g.onclick=geriAl;if(n)n.onclick=function(){adimKaydi();git(i+1)};
+ var ib=P.querySelector('#dIpucu');if(ib)ib.onclick=function(){ipucuDurum().acik=true;ib.hidden=true};
  var t=P.querySelector('#dTut');if(t){t.addEventListener('pointerdown',function(e){e.preventDefault();try{t.setPointerCapture(e.pointerId)}catch(_){}window.startPress()});['pointerup','pointercancel'].forEach(function(ev){t.addEventListener(ev,function(){window.endPress()})})}
  P.querySelectorAll('[data-dg]').forEach(function(b){b.onclick=function(){if(GY){GY.once();GY.eylem()}dugmeler(a)[+b.dataset.dg][1]();if(dugmeler(a).some(function(d){return typeof d[0]==='function'}))ciz()}});
  P.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){if(cevap!==null)return;cevap=+b.dataset.c;if(cevap===SORU[sn][2])puan++;ciz()}});
@@ -1370,6 +1384,7 @@ function ruh(a){
  if(a.kocT!=null&&!gecti&&window.speKoc){var k=window.speKoc(a.kocT),ss=S(),lx=ss&&ss.log&&ss.log[0],sp=lx&&!lx.info&&ss.time-lx.t<150?(lx.ciddi?'':'⚠ ')+lx.msg:'';return [sp?'yanlis':k.ops?'bekle':k.h?'bak':'bekle',(sp?'<b style="color:#B3261E">'+sp+'</b><br>':'')+k.is]}
  if(a.test){if(sn>=SORU.length)return ['dogru','Tebrikler! Bölümü bitirdin.'];if(cevap===null)return ['bekle','Soruyu dikkatle oku, sonra yanıtla.'];return cevap===SORU[sn][2]?['dogru','Doğru!']:['yanlis','Olmadı; doğru yanıt işaretlendi. Açıklamayı oku.']}
  if(uyari&&!gecti)return ['yanlis','Hmm… İpucunu okuyup bir daha dene.'];
+ if(a.ask&&!gecti&&a.azIpucu&&!ipucuDurum().acik)return ['bak','Bu adımda halka yok: ne yapacağını görev metninden bul. Takılırsan <b>💡 İpucu göster</b>.'];
  if(a.ask&&!gecti&&a.bekle)return ['bekle','Biraz bekle: cihaz çalışıyor. Bitince adım kendiliğinden geçer.'];
  if(a.ask&&!gecti&&!a.halka&&a.dugme)return ['bak','Görevi yap: paneldeki <b>düğmeyi</b> kullan.'];
  if(a.ask&&!gecti)return ['bak','Görevi yap: yanıp sönen <b>sarı halka</b> nereye dokunacağını gösterir.'];
@@ -1393,7 +1408,7 @@ function test(){
 var GY=null,GAD=null;
 /* geri alındıktan sonra sayfanın S dışında tuttuğu küçük pencereler: terazide ayak penceresi kapanır (adım onu açmayı ister) */
 var SONRA={'terazi_pilot.html':function(){var f=document.getElementById('fpop');if(f)f.hidden=true}};
-var YOKSAY={'su_pilot.html':{R:1,wet:1},'pipet_pilot.html':{air:1},'ultra_pilot.html':{act:1},'santrifuj_pilot.html':{lidA:1,temp:1},'terazi_pilot.html':{disp:1,hand:1},'gaz_pilot.html':{lp:1,hp:1,p:1,pigP:1},'spe_pilot.html':{time:1,p:1,flow:1,gaugeL:1,gaugeR:1,arm:1}};
+var YOKSAY={'su_pilot.html':{R:1,wet:1},'pipet_pilot.html':{air:1},'ultra_pilot.html':{act:1},'santrifuj_pilot.html':{lidA:1,temp:1},'terazi_pilot.html':{disp:1,hand:1,stat:1},'gaz_pilot.html':{lp:1,hp:1,p:1,pigP:1},'spe_pilot.html':{time:1,p:1,flow:1,gaugeL:1,gaugeR:1,arm:1}};
 function geriKur(){
  var G=window.GERIAL;if(!G||GY)return;var ad=window.__geriAdaptor||{},yok=ad.yoksay||YOKSAY[SAYFA]||null;GAD=ad;
  /* seen, part: parçanın üstüne gelince (fareyle) işaretlenir; tek başına bir işlem sayılmaz */
@@ -1453,7 +1468,7 @@ function parcaTik(){
 /* yanıp sönen halka: sahnedeki nesnenin ekrandaki yerine konur */
 function halka(){
  var a=L&&ADIM[i],y=null;
- if(!SERB&&a&&a.halka&&a.ask&&!gecti&&window.scrOf){try{y=typeof a.halka==='function'?a.halka(S()):a.halka}catch(e){y=null}}
+ if(!SERB&&a&&a.halka&&a.ask&&!gecti&&window.scrOf&&ipucuVar(a)){try{y=typeof a.halka==='function'?a.halka(S()):a.halka}catch(e){y=null}}
  var liste=!y?[]:Array.isArray(y[0])?y:[y];
  if(C.odak&&liste.length)try{C.odak(liste.map(function(q){return q[0]}))}catch(e){}
  while(HK.length<liste.length){var e=document.createElement('div');e.className='dersHalka2';e.style.cssText='position:fixed;z-index:12;pointer-events:none;border:4px solid #F2B632;box-shadow:0 0 0 3px rgba(242,182,50,.25),0 0 22px rgba(242,182,50,.9);transform:translate(-50%,-50%);animation:dersHal 1.1s infinite;display:none';document.body.appendChild(e);HK.push(e)}
@@ -1462,10 +1477,16 @@ function halka(){
    h.style.display='block';h.style.borderRadius=q[0].charAt(0)==='#'?'12px':'50%';h.style.left=p[0]+'px';h.style.top=(p[1]+q[1])+'px';h.style.width=w+'px';h.style.height=hh+'px'}catch(e){h.style.display='none'}});
  requestAnimationFrame(halka)}
 var HK=[];
+/* azalan ipucu: adımda azIpucu:1 varsa halka başta görünmez; öğrenci IPUCU_GECIKME_SN saniye bir şey yapmazsa, IPUCU_YANLIS
+   kez yanlış yere tıklarsa ya da "💡 İpucu göster"e basarsa çıkar (adım değişince sıfırlanır) */
+var IPUCU_GECIKME_SN=15,IPUCU_YANLIS=2,IP={i:-1,g:-1,t0:0,yanlis:0,acik:false};
+function ipucuDurum(){if(IP.i!==i||IP.g!==GIRIS)IP={i:i,g:GIRIS,t0:Date.now(),yanlis:0,acik:false};return IP}
+function ipucuVar(a){if(!a.azIpucu)return true;var p=ipucuDurum();if(!p.acik&&(p.yanlis>=IPUCU_YANLIS||Date.now()-p.t0>IPUCU_GECIKME_SN*1000)){p.acik=true;var b=document.getElementById('dIpucu');if(b)b.hidden=true}return p.acik}
+document.addEventListener('pointerdown',function(e){if(!e.target.closest||!e.target.closest('#dIpucu'))ipucuDurum().t0=Date.now()},true);
 /* rehberli derste her adımda yalnız o adımın parçasıyla etkileşim (sayfa onHot içinde sorar) */
 window.__izin=function(h){if(SERB||!L)return true;var a=ADIM[i];if(!a||a.test||!a.ask||gecti)return false;if(!a.izin)return true;
  return a.izin.some(function(p){return h===p||h.indexOf(p+':')===0})};
-window.__izinUyari=function(){var a=ADIM[i];uyari=!a||!a.ask||gecti?'Bu adımda cihazla işlem yapılmaz: önce açıklamayı okuyup <b>Devam</b>’a basın.':'Bu adımda o parçayla işlem yapılmaz. Yanıp sönen sarı halkanın gösterdiği yere tıklayın.';hataM=uyari;ciz()};
+window.__izinUyari=function(){var a=ADIM[i];if(a&&a.azIpucu)ipucuDurum().yanlis++;uyari=!a||!a.ask||gecti?'Bu adımda cihazla işlem yapılmaz: önce açıklamayı okuyup <b>Devam</b>’a basın.':'Bu adımda o parçayla işlem yapılmaz. Yanıp sönen sarı halkanın gösterdiği yere tıklayın.';hataM=uyari;ciz()};
 function basla(){
  if(!window[C.hazir]||!window.S||!window.scrOf||!window.GERIAL||(!window.KD&&KDB++<55)){setTimeout(basla,150);return}
  document.body.classList.add('cders');if(C.sonucKarti)document.body.classList.add('resOk');document.documentElement.classList.remove('dersOn');
