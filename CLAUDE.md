@@ -228,6 +228,16 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   boş kalır (`aciklama`; "undefined" yazmaz); adımda `geriTam(s)` varsa tek Geri al kontrollü hatanın bütün izlerini geri alır
   (plastik kayık: elden ve kefeden); azalan ipucunda halka çıkınca panel yeniden çizilir, maskot "Sarı halka…" der; adım
   değişince `#tupTip`, `#adTip`, `#kpop` kapanır.
+- Pipet dersi (`pipdcm` vb.), öğrenci testi bulguları (skill `toksilab-pipet-duzeltme`, 5 parça; Aralık 2026). **Parça 1 (hatalar):**
+  DCM'de "uçta 55 µL / −53 %" hatasının nedeni hacim kutusuydu: adım geçince açık kalıyor, − / + izin sormuyordu; hızlı tıklamaların
+  fazlası hacmi 100'den 55'e indiriyordu. Şimdi − / + `tekrarDugme` (her basış sayılır, basılı tutunca hızlanır, tekrar aralık sınırında
+  durur; sınırı zorlamak yalnız tek basışla), derste yalnız hacim adımında (`izin('ring')`); adım geçince/değişince kutu kapanır
+  (`cihaz_ders.js` `git`/`tamam` → sayfanın `window.__adimDegisti`). DCM damlaması: sayaç yalnız uç havadayken ve açıklama kartı
+  okunmuyorken işler (`window.__dersOkuma`); ön ıslatılmamış uç 3 sn, ön ıslatılmış uç `DAMLAMA_GECIKME_SN` (8) sn sonra damlar.
+  PİSTON paneli elde pipet yokken (`S.loc==='rest'`) `—` ve soluk (`#loupe.bos`). Sonuç ±2 % dışındaysa adım `kotu(s)`: panel turuncu
+  (`.ask.kotu`), maskot nedeni söyler (`S.res.neden`), "↺ Aktarımı yeniden yap" (`kotuGeri`: geri al yığınıyla uç takıldıktan sonraki
+  adıma döner; ortak motor). Ters pipetajda hedefte 1. durak adımı ucu çıkarınca geçer (2. durağa basılırsa uyarı + halka ↶ Geri al);
+  ileri pipetajda "ucu çıkarın" adımı açıklama kartı gösterir. Derste hedef tüp hacmi `S.dst`'ye uyar (geri alınca tüp de döner).
 - Vorteks, ultrasonik banyo ve ultra saf su Kendini Dene'de yok (kullanıcı kararı; ileride zincir görevlerin adımı): cihaz
   listesinden çıkarıldı, bu yüzden sayfalarında Kendini Dene düğmesi/kartı da çıkmaz.
 - Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince

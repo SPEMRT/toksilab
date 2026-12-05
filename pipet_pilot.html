@@ -117,6 +117,7 @@ body.panel #side{transform:none}body.panel .mentor{left:294px;transform:none;wid
 .rot{position:absolute;top:12px;left:calc(100vw - 540px);z-index:3;font:600 11px var(--f-mono);color:#3E4C52;background:rgba(255,255,255,.75);border-radius:999px;padding:4px 10px;pointer-events:none}
 .nogl{position:absolute;inset:0;display:grid;place-items:center;color:#132228}.nogl[hidden]{display:none}
 .kpop{position:absolute;z-index:6;transform:translate(-50%,-50%);background:#16242A;border-radius:12px;padding:7px;display:grid;gap:5px;box-shadow:0 8px 20px rgba(0,0,0,.4);text-align:center}.kpop[hidden]{display:none}.kpop b{font-size:12px;color:#fff}.kpop div{display:flex;gap:6px;align-items:center}.kpop button{width:44px;height:40px;border:0;border-radius:9px;background:#2F7DE1;color:#fff;font-size:24px;font-weight:700}.kpop span{font:700 20px var(--f-mono);color:#fff;min-width:54px}
+#loupe.bos #lsv,#loupe.bos .bt{opacity:.45;filter:grayscale(.6)}
 @keyframes hwP{0%,100%{box-shadow:0 0 0 2px #E5484D}50%{box-shadow:0 0 0 4px #FF1F1F,0 0 16px rgba(255,40,40,.85)}}.hw{animation:hwP 1s infinite}
 @media (max-width:900px){.rot{display:none}.held{top:auto;bottom:calc(28vh + 20px)}}
 .kdRaf{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important}.kdRaf .bt{font-size:12px;padding:6px 4px}.kdRaf .bt.on{outline:2px solid #F2C230}
@@ -200,12 +201,12 @@ function reset(task){const t=TASKS.find(x=>x.id===(task||'parts'));const keep=S&
 const say=t=>{$('#say').innerHTML=t;const b=$('#sbub');if(b)b.innerHTML=t};
 const P=()=>PIP[S.pip];const T=()=>TASKS.find(x=>x.id===S.task);
 function dispTxt(){const v=S.vol;return S.pip==='P10'?fmt(v,1):String(Math.round(v))}
-function drawLoupe(){const L=$('#loupe');L.hidden=S.mode!=='use';L.classList.toggle('left',!L.classList.contains('tasindi')&&narrow()&&(S.loc==='waste'||S.loc==='dst'));$('#sbub').classList.toggle('parts',S.mode!=='use');if(S.mode!=='use')return;const p=P(),d=S.depth,cy=12+d*45;
+function drawLoupe(){const L=$('#loupe');L.hidden=S.mode!=='use';L.classList.toggle('left',!L.classList.contains('tasindi')&&narrow()&&(S.loc==='waste'||S.loc==='dst'));$('#sbub').classList.toggle('parts',S.mode!=='use');if(S.mode!=='use')return;const bos=S.loc==='rest';L.classList.toggle('bos',bos);const p=bos?{col:['#C9D0D4','#8E989D']}:P(),d=S.depth,cy=12+d*45;
  $('#lsv').innerHTML=`<defs><linearGradient id="lc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${p.col[1]}"/><stop offset=".45" stop-color="${p.col[0]}"/><stop offset="1" stop-color="${p.col[1]}"/></linearGradient><linearGradient id="lw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B9C3C8"/><stop offset=".45" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9B4B9"/></linearGradient></defs>
   ${[[0,'0'],[1,'1'],[1.2,'2']].map(([v,l])=>`<line x1="66" y1="${12+v*45}" x2="80" y2="${12+v*45}" stroke="${Math.abs(d-v)<.03?'#F2B632':'#5E6C73'}" stroke-width="2"/><text x="83" y="${v===1.2?22+v*45:10+v*45}" font-size="9" fill="${Math.abs(d-v)<.03?'#F2B632':'#9BB0B6'}" font-family="IBM Plex Mono,monospace" text-anchor="end">${l}</text>`).join('')}
   <rect x="31" y="${cy+20}" width="14" height="${Math.max(0,90-(cy+20))}" fill="url(#lw)" stroke="#AEB8BD"/>
   <rect x="16" y="90" width="44" height="18" rx="5" fill="#9AA4A9"/>${[0,1,2,3,4,5,6].map(i=>`<line x1="${20+i*6}" y1="92" x2="${20+i*6}" y2="106" stroke="#6E787D"/>`).join('')}
-  <rect x="12" y="108" width="52" height="42" rx="8" fill="url(#lw)" stroke="#AEB8BD"/><rect x="20" y="118" width="36" height="16" rx="3" fill="#2C3A40"/><text x="38" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="#EAF6F8" font-family="IBM Plex Mono,monospace">${dispTxt()}</text>
+  <rect x="12" y="108" width="52" height="42" rx="8" fill="url(#lw)" stroke="#AEB8BD"/><rect x="20" y="118" width="36" height="16" rx="3" fill="#2C3A40"/><text x="38" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="#EAF6F8" font-family="IBM Plex Mono,monospace">${bos?'—':dispTxt()}</text>
   <rect x="10" y="${cy}" width="56" height="22" rx="10" fill="url(#lc)" stroke="${p.col[1]}"/><ellipse cx="38" cy="${cy+5}" rx="18" ry="3.5" fill="#fff" opacity=".35"/>`;
  $('#lread').textContent=`${fmt(S.dst,S.task==='stok'?2:1)} µL`}
 function hint(){if(document.body.classList.contains('cders'))return null;/* rehberli derste sarı halka, serbest kullanımda hiçbir ipucu */ if(S.mode!=='use'||S.task==='parts'||S.anim)return null;const e=S.ev,t=S.tip;
@@ -215,7 +216,7 @@ function hint(){if(document.body.classList.contains('cders'))return null;/* rehb
  if(t.liq<=0&&!(t.del>0)){if(S.loc==='src'&&S.imm)return 'cap';if(S.depth<.95)return 'cap';return 'src'}
  if(t.liq>0&&!(t.del>0)){if(S.loc==='src'&&S.imm){if(T().liq==='dcm'&&!(t.pw>=2))return 'cap';return 'src'}if(S.loc!=='dst'||!S.imm)return 'dst';return 'cap'}
  if(t.del>0){if(S.imm)return S.depth>=1.15||T().mode==='ters'?'dst':'cap';return 'cap'}return null}
-function render(){if(S.mode!=='parts')hideTip();const ro=$('.rot');if(ro)ro.style.visibility=S.mode==='parts'?'hidden':'visible';panel();drawLoupe();hints3d()}
+function render(){if(S.mode!=='parts')hideTip();/* derste hedef tüp = terazi (geri al S.dst'yi geri yükler; tüpteki sıvı da ona uyar) */if(!KDG&&S.task!=='parts'&&document.body.classList.contains('cders')&&!document.body.classList.contains('serbest'))VOL.tube[S.task]=S.dst;const ro=$('.rot');if(ro)ro.style.visibility=S.mode==='parts'?'hidden':'visible';panel();drawLoupe();hints3d()}
 /* ---------- parçalar ---------- */
 function seePart(id){S.part=id;S.seen[id]=1;const p=PARTS.find(x=>x[0]===id);say(`<b>${p[1]}</b>: ${p[2]}`);if(PARTS.every(x=>S.seen[x[0]])&&!S.done.parts){S.done.parts=1;setTimeout(()=>say('Harika, pipetin bütün parçalarını tanıdın! Şimdi sağdan bir <b>görev</b> seç; üstteki <b>Kullanım</b> sekmesinde pipeti gerçekten kullanacaksın.'),1800)}render()}
 /* ---------- panel ---------- */
@@ -291,9 +292,9 @@ function evaluate(){const t=T(),D=S.dst,err=(D-t.vol)/t.vol*100;const f=[...S.fl
  if(S.pip!==t.pip)f.push(`${t.vol} µL için en uygun pipet ${t.pip}; ${S.pip} ${PIP[S.pip].max<t.vol?'bu hacmi çekemez':'ile doğruluk düşer'}.`);
  if(S.tip&&S.tip.film)f.push('Kan ileri pipetajla aktarıldı: uç duvarında kalan film hacmi azalttı. Viskoz sıvılarda ters pipetaj kullanılır.');
  if(S.tip&&S.tip.arm>=1.15&&S.tip.liq<.01)f.push('Ters pipetajda 2. durağa basılıp fazlalık da verildi.');
- if(S.tip&&S.tip.dripped)f.push('Organik çözücü uçta havada bekledi ve damladı: hacim kaybı. Ucu 2–3 kez ön ıslat ve hızlı çalış.');
+ if(S.tip&&S.tip.dripped)f.push((S.tip.pw||0)>=2?'Uç ön ıslatıldı ama havada '+DAMLAMA_GECIKME_SN+' sn’den uzun bekledi; çözücü damladı. Ucu çıkarınca oyalanmadan hedefe geç.':'Organik çözücü ön ıslatılmamış uçtan damladı: hacim kaybı. Ucu 2–3 kez ön ıslat ve hızlı çalış.');
  if(S.deepSrc)f.push('Uç derin daldırıldı: dışına yapışan sıvı hedefe fazladan gitti.');
- const ok=Math.abs(err)<=2&&!f.length;S.res={D,err,ok};S.flags=[];S.deepSrc=false;if(ok)S.done[t.id]=1;S.tip&&(S.tip.used=true);
+ const ok=Math.abs(err)<=2&&!f.length;S.res={D,err,ok,neden:ok?'':f.length?f.join(' '):'Teslim edilen hacim kabul sınırının (±2 %) dışında.'};S.flags=[];S.deepSrc=false;if(ok)S.done[t.id]=1;S.tip&&(S.tip.used=true);
  $('#res').innerHTML=`<div class="card res ${ok?'ok':'bad'}"><b class="big">${ok?'Doğru aktarım ✓':'Aktarım hatalı'}</b><div class="kv"><span>Hedef</span><b>${fmt(t.vol,t.vol<10?1:0)} µL</b><span>Teslim edilen (gravimetrik)</span><b>${fmt(D,t.vol<10?2:1)} µL</b><span>Hata</span><b style="color:${Math.abs(err)<=2?'#2DBE5B':'#E5484D'}">${err>0?'+':''}${fmt(err,1)} %</b></div>${f.length?`<ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="hint">Kabul sınırı ±2 %. Teknik doğru.</p>'}<div class="acts"><button class="bt" id="again">Aynı görevi tekrar dene</button></div></div>`;
  $('#again').onclick=()=>{reset(t.id);S.mode='use';render()};
  say(ok?'Mükemmel! Şimdi <b>uç atığına</b> dokun ve pipetin <b>ejektör düğmesine</b> basarak ucu at.':'Sonuç kabul sınırının dışında ya da teknikte hata var. Aşağıdaki notları oku; önce ucu atığa at, sonra tekrar dene.')}
@@ -360,7 +361,10 @@ function pressStart(e,ppu){if(S.mode!=='use')return;e.preventDefault();e.stopPro
  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
 let drag=null;
 function svgY(e){const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(sv.getScreenCTM().inverse()).y}
-setInterval(()=>{const t=S&&S.tip;if(!t||t.kind!=='dcm'||KDG||!(t.liq>0)||S.imm||S.mode!=='use')return;t.air=(t.air||0)+.25;const onset=(t.pw||0)>=2?14:3;
+/* uçucu çözücü damlaması (yalnız derste ve eski serbest kullanımda): sayaç yalnız uç havadayken işler; derste açıklama kartı okunurken durur.
+   Ön ıslatılmamış uç 3 sn sonra, ön ıslatılmış uç DAMLAMA_GECIKME_SN sonra damlar. Uç sıvıdayken kayıp yok. */
+const DAMLAMA_GECIKME_SN=8;
+setInterval(()=>{const t=S&&S.tip;if(!t||t.kind!=='dcm'||KDG||!(t.liq>0)||S.imm||S.mode!=='use')return;if(window.__dersOkuma&&window.__dersOkuma())return;t.air=(t.air||0)+.25;const onset=(t.pw||0)>=2?DAMLAMA_GECIKME_SN:3;
  if(t.air<onset)return;const loss=Math.min(t.liq,S.vol*.035*.25);t.liq-=loss;{const x=KDG&&kdCur()?kdCur().x:LOCX[S.loc]||0;const sp=S.spills.find(o=>Math.abs(o.x-x)<20);if(sp)sp.v+=loss;else S.spills.push({x,v:loss})}if(!t.drip){t.drip=true;t.dripped=true;say('<b>Uçtan damlıyor!</b> DCM uçucu ve yüzey gerilimi düşük; uçtaki hava ısınıp genleşir ve çözücüyü dışarı iter. Hızlı çalış ya da ucu ön ıslat.')}render()},250);
 let relT=null;function slowRelease(){clearInterval(relT);relT=setInterval(()=>{const d=S.depth-.06;if(d<=0){clearInterval(relT);setDepth(0,false)}else setDepth(d,false)},40)}
 /* ===== Kendini Dene (kendini_dene.js + kendini_dene_veri.js): pipet görevi =====
@@ -786,7 +790,18 @@ let vOpen=false;function showVpop(){if(S.mode!=='use')return;vOpen=true;$('#vpop
 function hideVpop(h){if(vOpen&&h!=='ring'){vOpen=false;$('#vpop').hidden=true}}
 function placeVpop(){const el=$('#vpop');if(!vOpen||S.mode!=='use'){el.hidden=true;return}el.hidden=false;$('#vpV').textContent=dispTxt();const g=K.models[S.pip];tmpV.set(0,16.1,0);g.localToWorld(tmpV);const v=tmpV.project(R3.cam);el.style.left=Math.max(80,Math.min(box.clientWidth-80,(v.x+1)/2*box.clientWidth+90))+'px';el.style.top=Math.max(120,(1-v.y)/2*box.clientHeight+40)+'px'}
 const vStep=()=>P().step*(S.pip==='P10'?5:S.pip==='P200'?5:10);
-$('#vpM').onclick=()=>setVol(S.vol-vStep());$('#vpP').onclick=()=>setVol(S.vol+vStep());
+/* − / + düğmeleri: her basış sayılır (pointerdown); basılı tutunca hızlanarak tekrarlar, aralık sınırında durur (sınırı zorlamak yalnız tek basışla).
+   Derste yalnız hacim adımında çalışır (izin 'ring'); adım geçince kutu kapanır (__adimDegisti). */
+function tekrarDugme(el,yon,adim,izinli){let t=null,atla=false;
+ const bir=()=>{if(izinli&&!izinli())return false;setVol(S.vol+yon*adim());return true};
+ const sinirda=()=>{const p=P(),v=S.vol+yon*adim();return v>p.max+1e-9||v<p.min-1e-9};
+ const dur=()=>{clearTimeout(t);t=null};
+ el.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();atla=true;dur();if(!bir())return;let n=0;
+  const dongu=()=>{if(sinirda()){dur();return}if(!bir()){dur();return}n++;t=setTimeout(dongu,n<4?150:n<12?80:40)};t=setTimeout(dongu,450)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,dur));
+ el.addEventListener('click',()=>{if(atla){atla=false;return}bir()})}
+tekrarDugme($('#vpM'),-1,vStep,()=>vOpen&&izin('ring'));tekrarDugme($('#vpP'),1,vStep,()=>vOpen&&izin('ring'));
+window.__adimDegisti=()=>{if(vOpen){vOpen=false;$('#vpop').hidden=true}};
 
 function choosePip(n){if(S.mode!=='use')return;if(S.tip){say('Pipet değiştirmeden önce ucu at.');return}S.loc='ready';S.pip=n;const p=P();S.vol=Math.min(p.max,Math.max(p.min,S.vol));checkSetup();
  const t=T();if(t.vol){say(t.vol>p.max?`${S.pip} en fazla ${fmt(p.max)} µL çeker; ${t.vol} µL için daha büyük bir pipet gerek.`:t.vol<p.min?`${S.pip}’nin alt sınırı ${fmt(p.min,p.dp)} µL; ${t.vol} µL bu pipetle ölçülemez.`:S.pip===t.pip?`Doğru seçim: ${t.vol} µL, ${S.pip}’nin aralığında ve üst sınırına yakın; doğruluk en iyi bu bölgede. Şimdi hacmi ayarla.`:`${S.pip} bu hacmi çekebilir ama ${t.vol} µL aralığın alt kısmında kalır; doğruluk düşer. Daha küçük pipet var mı?`)}render()}
@@ -796,7 +811,7 @@ function goLab(e){if(e&&e.preventDefault)e.preventDefault();const ret=new URLSea
 $('#mHome').onclick=goLab;{const a=document.getElementById('hLab');if(a)a.onclick=goLab}$('#mReset').onclick=()=>{VOL.src={su:1500,kan:1500,stok:1500,dcm:1500};VOL.tube={};S.done={};S.seen={};reset('parts');S.mode='parts';render()};
 $('#mParts').onclick=()=>{if(S.task!=='parts')reset('parts');S.mode='parts';render()};$('#mUse').onclick=()=>{if(S.task==='parts'){reset('su')}S.mode='use';render()};
 function setVol(v){const p=P();if(v>p.max+1e-9||v<p.min-1e-9){if(KDG){kdHata('aralik',S.pip+': '+fmt(v,p.dp)+' µL');kn(S.pip+' hacim halkası aralığın ('+fmt(p.min,p.dp)+'–'+fmt(p.max)+' µL) dışına zorlandı!')}if(ot()){const m=S.pip+' hacim halkası aralığının ('+fmt(p.min,p.dp)+'–'+fmt(p.max)+' µL) dışına zorlandı';if(OT.tehlike.indexOf(m)<0)OT.tehlike.push(m)}say(`<b>Dur!</b> ${S.pip}’nin aralığı ${fmt(p.min,p.dp)}–${fmt(p.max)} µL. Halkayı aralığın dışına zorlamak pipetin mekanizmasını bozar ve kalibrasyonu kaydırır.`);v=Math.min(p.max,Math.max(p.min,v))}S.vol=Math.round(v/p.step)*p.step;checkSetup();if(S.ev.vol)say(`Hacim ${fmt(S.vol,p.dp)} µL. Göstergeyi karşıdan okuyarak kontrol ettin. Şimdi <b>uç kutusuna</b> git ve uç tak.`);render()}
-$('#vM').onclick=()=>setVol(S.vol-P().step*(S.pip==='P10'?5:S.pip==='P200'?5:10));$('#vP').onclick=()=>setVol(S.vol+P().step*(S.pip==='P10'?5:S.pip==='P200'?5:10));
+tekrarDugme($('#vM'),-1,vStep);tekrarDugme($('#vP'),1,vStep);
 $('#vI').onchange=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isNaN(v))setVol(v);else render()};
 $('#p1').onclick=()=>setDepth(1);$('#p2').onclick=()=>setDepth(1.2);$('#rS').onclick=slowRelease;$('#rF').onclick=()=>{clearInterval(relT);setDepth(0,true)};
 $('#lT').onclick=()=>go('tips');$('#lS').onclick=()=>go('src');$('#lD').onclick=()=>go('dst');$('#lW').onclick=()=>go('waste');
