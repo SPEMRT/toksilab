@@ -578,14 +578,21 @@ function aktarim(o){var P=o.pip,V=o.vol,ters=o.ters,hac=V+' µL';
  {bolum:'Boşaltma',ask:'Hedef tüpe <b>yeniden tıklayın</b>: uç tüpün iç duvarına değer.',halka:H('loc:dst',0,60),izin:['loc:dst'],ok:function(s){return !!s.imm},
   b:'Uç duvarda',html:'<p>Uç tüpün <b>iç duvarına</b>, hafif eğik değdirilir. Sıvı duvardan aşağı süzülür, son damla duvarda kalmaz.</p>'},
  ters?
- {bolum:'Boşaltma',ask:'Pistona <b>bir kez tıklayın</b>: yalnız <b>1. durağa</b> iner. İkinci kez tıklamayın.',halka:lupHalka,izin:['piston'],canli:teraziC,ok:function(s){return s.tip&&s.tip.del>0&&s.depth>=.95&&s.depth<1.15},
+ /* ters: 1. duraktan sonra adım kendiliğinden geçmez; öğrenci ucu çıkarınca geçer (2. durağa basma hatası yapılabilsin) */
+ {bolum:'Boşaltma',ask:'Pistona <b>bir kez tıklayın</b>: yalnız <b>1. durağa</b> iner. Sonra piston basılıyken hedef tüpe tıklayarak <b>ucu çıkarın</b>.',halka:function(s){return s.depth>=1.15&&s.tip&&s.tip.del>0?['#dGeri',0,0]:s.tip&&s.tip.del>0&&s.depth>=.95?H('loc:dst',0,60):lupHalka()},izin:['piston','loc:dst'],canli:teraziC,ok:function(s){return s.tip&&s.tip.del>0&&s.depth>=.95&&s.depth<1.15&&!s.imm},
+  hata:function(){var s=S();return s.depth>=1.15&&s.tip&&s.tip.del>0?'Piston <b>2. durağa</b> indi: uçta kalması gereken fazla kan da hedefe gitti. <b>↶ Geri al</b> ile geri alın, sonra yalnız <b>1. durağa</b> basın.':''},
   b:'Ayarlanan hacim verildi',html:'<p>1. durakta tam <b>'+hac+'</b> verildi; fazlası uçta kaldı. Ters pipetajda 2. durağa <b>basılmaz</b>: basılırsa fazlalık da hedefe gider.</p><p>Uçta kalan kan, uçla birlikte atılır.</p>'}
  :{bolum:'Boşaltma',ask:'Pistona <b>iki kez tıklayın</b>: önce 1. durak (sıvı verilir), sonra 2. durak (son damla üflenir).',halka:lupHalka,izin:['piston'],canli:teraziC,ok:function(s){return s.tip&&s.tip.del>0&&s.depth>=1.15},
   hata:function(){var s=S();return s.depth>=.95&&s.depth<1.15?'Piston 1. durakta. Pistona <b>bir kez daha</b> tıklayın: 2. durağa insin.':''},
   b:'Sıvı verildi',html:'<p>1. durakta sıvının büyük kısmı verildi; 2. durakta uçta kalan <b>son damla</b> da üflendi.</p><p>Şimdi piston <b>basılı kalırken</b> uç sıvıdan çıkarılacak. Piston uç sıvıdayken bırakılırsa sıvı uca geri çekilir.</p>'},
- {bolum:'Boşaltma',ask:'Piston basılıyken hedef tüpe tıklayarak <b>ucu çıkarın</b>.',oto:1,halka:H('loc:dst',0,60),izin:['loc:dst'],ok:function(s){return !s.imm}},
+ ters?{bolum:'Boşaltma',ask:'Piston basılıyken hedef tüpe tıklayarak <b>ucu çıkarın</b>.',oto:1,halka:H('loc:dst',0,60),izin:['loc:dst'],ok:function(s){return !s.imm}}
+ :{bolum:'Boşaltma',ask:'Piston basılıyken hedef tüpe tıklayarak <b>ucu çıkarın</b>.',halka:H('loc:dst',0,60),izin:['loc:dst'],ok:function(s){return !s.imm},
+  b:'Uç çıktı',html:'<p>Uç, piston <b>basılı</b> kalırken sıvıdan çıkarıldı. Piston uç sıvıdayken bırakılsaydı, verilen sıvının bir kısmı uca geri çekilirdi.</p>'},
+ /* sonuç kabul sınırı dışındaysa (kotu): panel turuncu, maskot nedeni söyler, "Aktarımı yeniden yap" uç takıldıktan sonraki adıma döner */
  {bolum:'Boşaltma',ask:'Şimdi pistonu bırakın: <b>⬆ BIRAK</b> düğmesine basın.',halka:birakHalka,izin:['piston'],ok:function(s){return !!s.res},
-  b:'Sonuç',html:function(){var r=S().res;return r?'<p>Hedef tüp terazinin üstünde: teslim edilen hacim tartımla ölçüldü. Sol üstteki kartta sonucu görüyorsunuz.</p><p>Teslim: <b>'+r.D.toFixed(1).replace('.',',')+' µL</b> · hata <b>'+(r.err>0?'+':'')+r.err.toFixed(1).replace('.',',')+' %</b>. Kabul sınırı <b>±2 %</b>.</p>':''}},
+  kotu:function(s){var r=s.res;return r&&!r.ok?'Sonuç kabul sınırının dışında. '+r.neden:''},
+  kotuGeri:['Aktarımı yeniden yap',function(A){for(var k=0;k<A.length;k++)if(A[k].b==='Uç takıldı')return k+1;return 0}],
+  b:'Sonuç',html:function(){var r=S().res;return r?'<p>Hedef tüp terazinin üstünde: teslim edilen hacim tartımla ölçüldü. Sonucu <b>sonuç kartında</b> görüyorsunuz.</p><p>Teslim: <b>'+r.D.toFixed(1).replace('.',',')+' µL</b> · hata <b>'+(r.err>0?'+':'')+r.err.toFixed(1).replace('.',',')+' %</b>. Kabul sınırı <b>±2 %</b>.</p>':''}},
  {bolum:'Bitirme',ask:'<b>Uç atığına</b> (kırmızı kap) tıklayın.',oto:1,halka:H('loc:waste',0,70),izin:['loc:waste'],ok:function(s){return s.loc==='waste'}},
  {bolum:'Bitirme',ask:'<b>Ejektöre</b> basın: piston panelindeki turuncu <b>EJEKTÖR</b> düğmesi (ya da pipetteki turuncu düğme).',halka:['#lej',0,0],izin:['ej'],ok:function(s){return !s.tip&&!s.ej},
   b:'Uç atıldı',html:'<p>Uç ele dokunmadan, ejektörle doğrudan atığa atıldı. '+(o.pip&&V===200?'Kanlı uç <b>tıbbi atık</b> kabına gider.':'Kullanılmış uç bir daha kullanılmaz.')+'</p>'},
@@ -1218,6 +1225,7 @@ css.textContent=
 '#dersP .bol i.g{border-color:#2DBE5B;color:#8FE0A8}#dersP .bol i.s{border-color:#2BD9C0;color:#EAF2F3}'+
 '#dersP .ask{background:#F1F6F7;color:#16242A;border-radius:12px;padding:11px 13px;border-left:5px solid #F2B632;font-size:16px}'+
 '#dersP .ask.tamam{border-left-color:#2DBE5B;background:#E6F6EB}'+
+'#dersP .ask.kotu{border-left-color:#F07C1F;background:#FFF1E2}'+
 '#dersP .ask small{display:block;margin-top:5px;color:#B3261E;font-weight:600;font-size:13.5px}'+
 '#dersP .canli{font:600 13px "IBM Plex Mono",monospace;color:#7CF2D8;background:#16242A;border-radius:10px;padding:8px 10px;white-space:pre-line;line-height:1.5}'+
 '#dersP .kart{background:#25333A;border-radius:12px;padding:12px 13px;display:grid;gap:8px}'+
@@ -1364,7 +1372,9 @@ function ciz(){
  if(a.test){h+=test()}
  else{
   var bek=!!a.ask&&!gecti;
-  if(a.ask)h+='<div class="ask'+(gecti?' tamam':'')+'">'+(gecti?(a.bekle?'✓ Açıklamayı okuyun, sonra devam edin.':'✓ Doğru. Açıklamayı okuyun, sonra devam edin.'):a.ask)+(uyari?'<small>'+uyari+'</small>':'')+'</div>';
+  var km=gecti&&a.kotu?a.kotu(S()):'';
+  if(km)h+='<div class="ask kotu">⚠ '+km+(a.kotuGeri?'<div class="alt" style="margin-top:8px"><button class="is" id="dKotu">↺ '+a.kotuGeri[0]+'</button></div>':'')+'</div>';
+  else if(a.ask)h+='<div class="ask'+(gecti?' tamam':'')+'">'+(gecti?(a.bekle?'✓ Açıklamayı okuyun, sonra devam edin.':'✓ Doğru. Açıklamayı okuyun, sonra devam edin.'):a.ask)+(uyari?'<small>'+uyari+'</small>':'')+'</div>';
   else if(uyari)h+='<div class="ask"><small style="margin-top:0">'+uyari+'</small></div>';
   if(bek&&a.canli)h+='<div class="canli" id="dCanli"></div>';
   if(bek&&a.tut)h+='<div class="alt"><button class="is" id="dTut">✋ Bastır (basılı tutun)</button></div>';
@@ -1375,6 +1385,7 @@ function ciz(){
  h+=mkart.apply(null,ruh(a))+cikis();P.innerHTML=h;cikisBagla();canli();
  var g=P.querySelector('#dGeri'),n=P.querySelector('#dIleri');
  if(g)g.onclick=geriAl;if(n)n.onclick=function(){adimKaydi();git(i+1)};
+ var kb=P.querySelector('#dKotu');if(kb)kb.onclick=kotuGeri;
  var ib=P.querySelector('#dIpucu');if(ib)ib.onclick=function(){ipucuDurum().acik=true;ciz()};
  var t=P.querySelector('#dTut');if(t){t.addEventListener('pointerdown',function(e){e.preventDefault();try{t.setPointerCapture(e.pointerId)}catch(_){}window.startPress()});['pointerup','pointercancel'].forEach(function(ev){t.addEventListener(ev,function(){window.endPress()})})}
  P.querySelectorAll('[data-dg]').forEach(function(b){b.onclick=function(){if(GY){GY.once();GY.eylem()}dugmeler(a)[+b.dataset.dg][1]();if(dugmeler(a).some(function(d){return typeof d[0]==='function'}))ciz()}});
@@ -1393,6 +1404,7 @@ function ruh(a){
  if(a.ask&&!gecti&&a.bekle)return ['bekle','Biraz bekle: cihaz çalışıyor. Bitince adım kendiliğinden geçer.'];
  if(a.ask&&!gecti&&!a.halka&&a.dugme)return ['bak','Görevi yap: paneldeki <b>düğmeyi</b> kullan.'];
  if(a.ask&&!gecti)return ['bak','Görevi yap: yanıp sönen <b>sarı halka</b> nereye dokunacağını gösterir.'];
+ if(gecti&&a.kotu){var km=a.kotu(S());if(km)return ['yanlis',km+(a.kotuGeri?' <b>↺ '+a.kotuGeri[0]+'</b> ile yeniden dene.':'')]}
  if(gecti)return ['dogru','Harika! Açıklamayı oku, sonra <b>Devam</b>’a bas.'];
  return ['bekle','Açıklamayı oku; hazırsan <b>Devam</b>’a bas.']}
 function dugmeler(a){return typeof a.dugme[0]==='string'?[a.dugme]:a.dugme}
@@ -1449,6 +1461,10 @@ function geriAl(){if(!GY)return;
  /* adım geriTam(s) derse: kontrollü hatanın bütün izleri gidene kadar (aynı adımda) geri almayı sürdür; tek basış yeter */
  for(var gn=0;gn<6&&a0&&a0.geriTam&&i===i0&&a0.geriTam(S())&&GY.say()>0;gn++)GY.geri();
  geriGuncelle()}
+function kotuGeri(){var a=ADIM[i];if(!GY||!a||!a.kotuGeri)return;if(GY.mesgul()){uyari='Hareket sürüyor; bitince yeniden dene.';ciz();return}var h=a.kotuGeri[1](ADIM);
+ for(var n=0;n<300&&GY.say()>0&&(i>h||(i===h&&gecti));n++)if(!GY.geri())break;
+ /* hedef adımın başında kopya yoksa (önceki adımın Devam ekranına dönüldü) hedef adıma geç */
+ if(i<h)git(h);geriGuncelle();ciz()}
 /* düğmelerin yazısı ve etkinliği (panel her işlemde yeniden çizilmediği için tik içinde güncellenir) */
 
 function geriGuncelle(){if(!GY)return;var d=geriDurum();
@@ -1458,9 +1474,9 @@ function geriDugmeEk(){if(!SERB||document.getElementById('mGeri'))return;var b=d
  var nav=document.querySelector('.snav');if(nav)nav.insertBefore(b,document.getElementById('mRapor'));else{b.classList.add('yuzen');document.body.appendChild(b)}}
 function git(n){if(n<0||n>=ADIM.length)return;GIRIS++;
  if(n<=UST&&i<UST){while(n<UST&&ADIM[n].oto)n++;i=n;gecti=n<UST?!!ADIM[n].ask:ustG;uyari='';hataM='';ciz();return}
- ['tupTip','adTip','kpop'].forEach(function(id){var t=document.getElementById(id);if(t)t.hidden=true});
+ ['tupTip','adTip','kpop'].forEach(function(id){var t=document.getElementById(id);if(t)t.hidden=true});if(window.__adimDegisti)try{window.__adimDegisti()}catch(e){}
  i=n;UST=Math.max(UST,n);ustG=false;gecti=false;uyari='';hataM='';SONP=null;ciz()}
-function tamam(){var a=ADIM[i];if(a.oto){git(i+1);return}gecti=true;if(i===UST)ustG=true;uyari='';ciz()}
+function tamam(){var a=ADIM[i];if(a.oto){git(i+1);return}if(window.__adimDegisti)try{window.__adimDegisti()}catch(e){}gecti=true;if(i===UST)ustG=true;uyari='';ciz()}
 function tik(){
  if(GY)geriGuncelle();
  if(SERB)return;var a=ADIM[i],s=S();if(!s||!a||a.test)return;
@@ -1486,6 +1502,8 @@ function halka(){
    h.style.display='block';h.style.borderRadius=q[0].charAt(0)==='#'?'12px':'50%';h.style.left=p[0]+'px';h.style.top=(p[1]+q[1])+'px';h.style.width=w+'px';h.style.height=hh+'px'}catch(e){h.style.display='none'}});
  requestAnimationFrame(halka)}
 var HK=[];
+/* sayfa için: öğrenci şu an açıklama kartını mı okuyor (görev yok ya da görev bitti, Devam bekleniyor). Pipet: DCM damlama sayacı durur */
+window.__dersOkuma=function(){var a=L&&!SERB&&ADIM&&ADIM[i];return !!a&&!a.test&&(!a.ask||gecti)};
 /* azalan ipucu: adımda azIpucu:1 varsa halka başta görünmez; öğrenci IPUCU_GECIKME_SN saniye bir şey yapmazsa, IPUCU_YANLIS
    kez yanlış yere tıklarsa ya da "💡 İpucu göster"e basarsa çıkar (adım değişince sıfırlanır) */
 var IPUCU_GECIKME_SN=15,IPUCU_YANLIS=2,IP={i:-1,g:-1,t0:0,yanlis:0,acik:false};
