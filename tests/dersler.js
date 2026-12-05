@@ -71,12 +71,17 @@ const COZUM = [
       if (L.length) koy(L[0], yer());
     }
   } },
+  { sayfa: 'santrifuj_pilot.html', ask: /tüplerden birinin/, fn: () => {
+    // Gevşek kapaklı tüpü öğrenci bulur (halka bütün tüpleri gösterir): kapağı gevşek olanı seç.
+    const s = window.S, t = s.tray.find(x => x.cap === false);
+    if (t && s.sel !== t.id) window.pickTube(t.id);
+  } },
   { sayfa: 'santrifuj_pilot.html', ask: /denge (mikro)?tüpü hazırlayın/i, fn: () => {
     // Hacim düğmelerini sırayla dene; denge tüpünü karşısız tüpün karşısına koy, olmazsa geri al.
     const s = window.S, N = s.slots.length, h = N / 2;
     const bal = () => s.tray.find(t => /^w/.test(t.kind));
     const b = bal();
-    if (b && b.where != null) { if (s.f.placed) return; window.slot(b.where); }
+    if (b && b.where != null) { if (s.f.placed && (s.set !== 'kan' || /^4,2/.test(b.info))) return; window.slot(b.where); }
     const dg = document.querySelectorAll('#dersP [data-dg]');
     window.__coz = (window.__coz || 0); if (dg.length) dg[window.__coz++ % dg.length].click();
     const t = bal(); if (!t) return;
