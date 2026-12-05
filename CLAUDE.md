@@ -251,6 +251,15 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   hedefte de), C6 ön ıslatmada pistonu uç dışarıdayken bırakma. Havada durak adımlarında `geriTam` kabarcığı ve daldırmayı birlikte
   geri alır. Bitirmeye kaynak tüp kapağını kapatma adımı (`srckapak`, `S.srcKapali`; kapalı tüpe girilmez). pipstok ve pipdcm'de
   azalan ipucu (`azIpucu`); `tests/dersler.js` gerekirse "💡 İpucu göster"e basar. Ön ıslatılmamış DCM ucu 1 sn'de damlar.
+  **Parça 4 (görünüş):** ortak sıvı dolgusu `dolguYap`/`siviDolgu` (uç, kaynak, hedef tüp; LatheGeometry, seviye ~0,7 sn'de yumuşak
+  değişir, üstte menisküs halkası, uçta koyu kontur); belirgin renkler `ucRenk` (su mavi, ara stok lila, DCM sarımsı, kan kendi rengi).
+  Hedef mikrotüpün gri tutucusu alçaltıldı (eskiden konik dibi ve sıvıyı örtüyordu; seviye `dstH`). Sağ üstte "🔍 Uç yakın görünüm"
+  (`yakinCiz`, ikinci kamera, scissor; uç takılı pipet elde iken). DCM/ara stokta kaynağa geri verince ucun yanında "Ön ıslatma n/2"
+  (`#onIs`, 2,6 sn). Fare 3B nesnenin üstüne gelince adı (`#adTip`, `adMetin`; derste de). DCM bölümünde çeker ocak (`K.ocak`, yalnız
+  `T().liq==='dcm'`). Derste pipet seçilmeden uç kutusu bölümün pipetinin renginde (`tipKutuPip`). Hazır duruş uç kutusunun hemen
+  üstünde (y 7,6). Tanıma dersi: pipet tezgâhın önünde dik ve uçsuz (`pose` parts), uç konisi tanınınca (`S.seen.sleeve`, `partsUc`) uç
+  takılı görünür; kamera standı da görür; PİSTON paneli solda soluk görünür; hacim halkasına tıklayınca hacim kutusu açılır (parts'ta
+  adım geçince kapanmaz). Stand düzeni (üst üste binme) Parça 5'te (dönen stand).
 - Vorteks, ultrasonik banyo ve ultra saf su Kendini Dene'de yok (kullanıcı kararı; ileride zincir görevlerin adımı): cihaz
   listesinden çıkarıldı, bu yüzden sayfalarında Kendini Dene düğmesi/kartı da çıkmaz.
 - Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince

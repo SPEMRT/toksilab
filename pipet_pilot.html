@@ -845,7 +845,7 @@ function adTipAt(h,e){const el=$('#adTip');const t=S.mode==='parts'&&!document.d
  el.textContent=t;el.hidden=false;const rc=box.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top,W=box.clientWidth;let lx=x+16;if(lx+el.offsetWidth>W-8)lx=x-el.offsetWidth-16;el.style.left=Math.max(8,lx)+'px';el.style.top=Math.max(8,y-34)+'px'}
 let tipId=null;function hideTip(){tipId=null;$('#tip').hidden=true}
 function tipAt(h,e){const id=partOf(h),inf=id&&INFO[id];if(!inf){hideTip();return}const tp=$('#tip'),rc=box.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;
- if(tipId!==id){tipId=id;tp.innerHTML=`<b>${inf[0]}</b><span>${inf[1]}</span>`;tp.hidden=false;if(PARTS.some(p=>p[0]===id)&&!S.seen[id]){S.seen[id]=1;panel();if(PARTS.every(p=>S.seen[p[0]])&&!S.done.parts){S.done.parts=1;panel();say('Harika, pipetin bütün parçalarını tanıdın! Şimdi <b>Görevler</b>’den bir görev seç.')}}}
+ if(tipId!==id){tipId=id;tp.innerHTML=`<b>${inf[0]}</b><span>${inf[1]}</span>`;tp.hidden=false}{if(PARTS.some(p=>p[0]===id)&&!S.seen[id]){S.seen[id]=1;panel();if(PARTS.every(p=>S.seen[p[0]])&&!S.done.parts){S.done.parts=1;panel();say('Harika, pipetin bütün parçalarını tanıdın! Şimdi <b>Görevler</b>’den bir görev seç.')}}}
  const W=box.clientWidth,H=box.clientHeight,tw=tp.offsetWidth,th=tp.offsetHeight;let lx=x+18,ly=y+18;if(lx+tw>W-8)lx=x-tw-18;if(ly+th>H-8)ly=y-th-18;tp.style.left=Math.max(8,lx)+'px';tp.style.top=Math.max(8,ly)+'px'}
 /* hacim popup */
 let vOpen=false;function showVpop(){if(S.mode!=='use'&&S.mode!=='parts')return;vOpen=true;$('#vpop').hidden=false;$('#vpV').textContent=dispTxt()}
