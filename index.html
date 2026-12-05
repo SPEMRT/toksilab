@@ -228,7 +228,7 @@ body{overflow-x:hidden}button{font:inherit;color:inherit;cursor:pointer;border:0
  <div class="top">
   <a class="brand" href="#" id="logoTop"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="none" stroke="#2BD9C0" stroke-width="10"/><text x="100" y="120" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="64" fill="#fff">MY</text></svg>
    <div><b>MY_<i>ToksiLab</i></b><small>ADLİ TOKSİKOLOJİ EĞİTİM LABORATUVARI</small></div></a>
-  <nav class="tnav"><button data-p="nasil" class="hm">Nasıl kullanılır?</button><button id="perf" title="Zayıf ekran kartlarında akıcılık için">⚡ Performans</button></nav>
+  <nav class="tnav"><button data-p="nasil" class="hm">Nasıl kullanılır?</button><button id="perf" style="display:none" title="Zayıf ekran kartlarında akıcılık için">⚡ Performans</button></nav>
  </div>
  <div class="wrap">
   <section class="hero yeni"><div><div class="k">HOŞ GELDİN</div>
@@ -265,7 +265,7 @@ body{overflow-x:hidden}button{font:inherit;color:inherit;cursor:pointer;border:0
 <script>
 window.TLE_CUBUK_YOK=true;
 const $=s=>document.querySelector(s),T=window.TLE;
-let PERF=false;try{PERF=localStorage.getItem('toksilab_perf')==='1'}catch(e){}
+let PERF=false;try{PERF=true/* performans modu hep açık (kullanıcı kararı) */}catch(e){}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- arka plan: yavaş dönen molekül ağı ---------- */
@@ -471,11 +471,11 @@ const NS_A=[['#2BD9C0','🏛️','Laboratuvarı tanı','Koridoru ve odaları gez
  ['#5B9BFF','🎓','Öğrenme yolunu seç','Eğitimler’de 5 adımlık yol var. Sıradaki konu sarı etiketle işaretli; istediğin konuya da atlayabilirsin.'],
  ['#F2B632','👆','Sarı halkayı izle','Derslerde yanıp sönen sarı halka nereye dokunacağını gösterir. Maskotun ipucu verir; hata yapmak serbest.'],
  ['#F2C230','📝','Kendini dene','Cihaz derslerini bitirince Kendini Dene açılır: bir makalenin protokolünü baştan sona ipucusuz uygula, raporunu gör.']];
-const NS_I=[['💾','İlerleme','Bitirdiğin bölümler bu tarayıcıda saklanır; aynı cihazdan kaldığın yerden devam edersin.'],['⌨️','3B kontroller','Sürükle: bak · W A S D: yürü · tekerlek: yakınlaş. Telefonda dokun ve kaydır.'],['⚡','Performans','Ekran takılıyorsa üstteki Performans modunu aç: gölgeler kapanır, akıcılık artar.']];
+const NS_I=[['💾','İlerleme','Bitirdiğin bölümler bu tarayıcıda saklanır; aynı cihazdan kaldığın yerden devam edersin.'],['⌨️','3B kontroller','Sürükle: bak · W A S D: yürü · tekerlek: yakınlaş. Telefonda dokun ve kaydır.'],['⚡','Hafif mod','Site zayıf bilgisayarlarda da akıcı çalışsın diye hep hafif modda açılır: gölgeler kapalıdır.']];
 const NS_F=[['💾','İlerlemem nerede saklanıyor?','Bu tarayıcıda. Hesap ya da giriş gerekmez, kişisel bilgi toplanmaz. Başka tarayıcıda, başka bilgisayarda ya da gizli pencerede ilerleme görünmez; tarayıcı verilerini silersen ilerleme de silinir.'],
  ['🧪','Yanlış yaparsam ne olur?','Hiçbir şey bozulmaz. Maskot ne yanlış gittiğine dair ipucu verir; tekrar denersin. Son yaptığını <b>↶ Geri al</b> ile geri alabilirsin (art arda basınca adım adım geriye gider). Bir bölümü baştan almak için <b>☰ Bölümler</b>’den seçmen yeterli.'],
  ['🧭','Nereden başlamalıyım?','Önce <b>Laboratuvarı Tanı</b> ile kısa bir tur, sonra <b>Eğitimler</b>’deki yolun 1. adımı: Temel beceriler. Ana sayfadaki <b>Devam et</b> her zaman sıradaki konuyu açar.'],
- ['🐢','Ekran takılıyor ya da 3B sahne yavaş','Üstteki <b>⚡ Performans</b> modunu aç: gölgeler kapanır, sahne akıcılaşır. Mümkünse bilgisayardan ve güncel bir tarayıcıdan (Chrome, Edge, Firefox) kullan.'],
+ ['🐢','Ekran takılıyor ya da 3B sahne yavaş','Site zaten hafif modda çalışır (gölgeler kapalı). Yine de yavaşsa tarayıcıdaki öteki sekmeleri kapat; mümkünse bilgisayardan ve güncel bir tarayıcıdan (Chrome, Edge, Firefox) kullan.'],
  ['📱','Telefonda kullanabilir miyim?','Evet. Ders paneli ekranın altına geçer; 3B sahnede dokunup kaydırarak bakarsın. En rahat deneyim bilgisayarda.'],
  ['⌨️','3B sahnede nasıl gezerim?','Sürükleyerek etrafına bak; <b>W A S D</b> ile yürü; fare tekerleğiyle yakınlaş. Telefonda dokun ve kaydır.'],
  ['🎓','Rehberli ders ile Kendini Dene farkı ne?','Rehberli derste her adım sırayla ve açıklamalıdır; sarı halka yol gösterir. <b>Kendini Dene</b>’de her makalenin protokolü, içindeki cihazların dersleri bitince açılır (TL-01: santrifüj, pipet, SPE · TL-02: terazi, pipet, santrifüj). Kurgusal makalenin örnek hazırlama adımlarını aynı örneklerle ipucusuz uygularsın. Sonunda uygulama puanını ve örneklerinin sonucunu (güvenilir, şüpheli, geçersiz) görürsün.']];

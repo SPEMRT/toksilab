@@ -266,6 +266,10 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   Pipet alınınca yuvası öne gelir. Derste halka istenen pipet önde değilse önce oku gösterir (`window.__standHalka(P)`). Ara stok ve DCM
   bölümlerinde (`aktarim` `serbest:true`) görev yalnız hacmi söyler, pipeti öğrenci seçer; yanlış seçim C1 (aralığın altında kalan hacim
   için "en az … µL" mesajı); uç kutusu seçime kadar nötr gri (`SECIM_SERBEST`, cevabı vermesin).
+- **Performans modu hep açık** (kullanıcı kararı, Aralık 2026; 11 sayfa: ana sayfa, lab turu, bütün cihaz sayfaları): `toksilab_perf`
+  okunmaz, `PERF.on` true başlar (gölgeler kapalı, çözünürlük/kare hızı düşük); ⚡ Performans düğmeleri (`#mPerf`, SPE `#btnPerf`, ana
+  sayfa `#perf`) `display:none`, kodları duruyor. "Nasıl kullanılır?" ipucu ve SSS buna göre yazıldı ("hafif mod"). Pipet "Uç yakın
+  görünüm" sahneyi saniyede ~10 kez bir render target'a çizer, her karede yalnız o görüntüyü kopyalar (`yakRT`, `yakQ`).
 - Vorteks, ultrasonik banyo ve ultra saf su Kendini Dene'de yok (kullanıcı kararı; ileride zincir görevlerin adımı): cihaz
   listesinden çıkarıldı, bu yüzden sayfalarında Kendini Dene düğmesi/kartı da çıkmaz.
 - Kendini Dene genel kullanıcı kararları: makalesi olmayan cihazlarda kart "Yakında" kilitli, dersler bitince

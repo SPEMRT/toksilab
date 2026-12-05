@@ -132,7 +132,7 @@ html.dersOn body::after{content:"";position:fixed;z-index:19;top:0;right:0;botto
  <div class="hdr"><div class="brand"><b>MY_<i>ToksiLab</i></b><span class="pill">SANTRİFÜJ · GERÇEKÇİ PİLOT</span></div><a href="https://spemrt.github.io/toksilab/lab_giris.html" id="hLab">‹ Laboratuvar</a></div>
  <div class="grid">
   <div style="display:grid;gap:12px">
-   <div class="stage" id="stg"><nav class="snav" aria-label="Santrifüj menüsü"><button id="mHome" title="Laboratuvara dön"><span>⌂</span>Laboratuvar</button><button id="mTasks"><span>☰</span>Görevler</button><button id="mParts" class="on"><span>◫</span>Parçalar</button><button id="mUse"><span>✋</span>Kullanım</button><button id="mPanel"><span>⚙</span>Kontroller</button><button id="mReset"><span>↺</span>Sıfırla</button><button id="mPerf" title="Zayıf ekran kartlarında akıcılık için: gölgeler kapanır, çözünürlük ve kare hızı düşer"><span>⚡</span>Performans</button></nav>
+   <div class="stage" id="stg"><nav class="snav" aria-label="Santrifüj menüsü"><button id="mHome" title="Laboratuvara dön"><span>⌂</span>Laboratuvar</button><button id="mTasks"><span>☰</span>Görevler</button><button id="mParts" class="on"><span>◫</span>Parçalar</button><button id="mUse"><span>✋</span>Kullanım</button><button id="mPanel"><span>⚙</span>Kontroller</button><button id="mReset"><span>↺</span>Sıfırla</button><button id="mPerf" style="display:none" title="Zayıf ekran kartlarında akıcılık için: gölgeler kapanır, çözünürlük ve kare hızı düşer"><span>⚡</span>Performans</button></nav>
     <div id="cv3"><svg id="ov"></svg>
      <div class="dsp" id="dsp" hidden><small id="dPh">HAZIR</small><div class="val" id="dRpm">0 rpm</div><div class="mg" id="dTgt"></div><div class="st"><span id="dLeft" style="color:#EAF2F3"></span><span id="dTmp" style="color:#9BB0B6"></span></div><div class="bar"><i id="dBar"></i></div><div class="imbrow"><svg id="dImb" viewBox="-50 -50 100 100"></svg><span id="dImbT"></span></div></div>
      <div class="tip" id="tip" hidden></div><div class="held" id="held" hidden></div><div class="rot">Sürükle: döndür · Tekerlek: yakınlaş</div><div class="nogl" id="nogl" hidden>3B görüntü için tarayıcının WebGL desteği gerekiyor. Lütfen güncel Chrome, Edge ya da Safari ile aç.</div></div></div>
@@ -425,7 +425,7 @@ function drawLcd(t){const v=S.phase==='idle'?S.rpm:Math.round(S.cur/10)*10;const
  if(S.phase==='idle'&&!S.msg&&!rcfG){c.fillRect(S.sel2==='t'?400:140,128,S.sel2==='t'?228:230,6)}lcdTex.needsUpdate=true}
 /* ---------- performans: kare hızı sınırı, boşta yavaşlama, otomatik kalite (simülasyon mantığına dokunmaz) ---------- */
 const PERF={on:false,lvl:0,lastIn:performance.now(),lastR:0,ema:16.7,lastDrop:0,shadows:true,applied:false,mv:false};
-try{PERF.on=localStorage.getItem('toksilab_perf')==='1'}catch(e){}
+try{PERF.on=true/* performans modu hep açık (kullanıcı kararı) */}catch(e){}
 ['pointerdown','pointermove','wheel','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{PERF.lastIn=performance.now()},{passive:true,capture:true}));
 function perfApply(){if(!R3)return;PERF.applied=true;const r=R3.renderer,c=r.domElement;
  const pr=Math.min(devicePixelRatio,PERF.on?1:[1.5,1.25,1][PERF.lvl]);

@@ -147,7 +147,7 @@ body.cders.serbest.sbk.panel .loupe:not(.left){right:310px}body.cders.serbest.sb
  <div class="hdr"><div class="brand"><b>MY_<i>ToksiLab</i></b><span class="pill">PİPET · GERÇEKÇİ PİLOT</span></div><a href="https://spemrt.github.io/toksilab/lab_giris.html" id="hLab">‹ Laboratuvar</a></div>
  <div class="grid">
   <div style="display:grid;gap:12px">
-   <div class="stage"><nav class="snav" aria-label="Pipet menüsü"><button id="mHome" title="Laboratuvara dön"><span>⌂</span>Laboratuvar</button><button id="mTasks"><span>☰</span>Görevler</button><button id="mParts" class="on"><span>◫</span>Parçalar</button><button id="mUse"><span>✋</span>Kullanım</button><button id="mPanel"><span>⚙</span>Kontroller</button><button id="mReset"><span>↺</span>Sıfırla</button><button id="mPerf" title="Zayıf ekran kartlarında akıcılık için: gölgeler kapanır, çözünürlük ve kare hızı düşer"><span>⚡</span>Performans</button></nav><div id="cv3"><div class="tip" id="tip" hidden></div><div class="adTip" id="adTip" hidden></div><div class="onIs" id="onIs" hidden></div><div class="yakin" id="yakin" hidden><span>🔍 Uç yakın görünüm</span></div><div class="held" id="held" hidden></div><div class="kpop" id="vpop" hidden><b>Hacim (µL)</b><div><button id="vpM">−</button><span id="vpV"></span><button id="vpP">+</button></div><small id="vpN"></small></div><div class="rot">Sürükle: döndür · pipeti tutup taşı</div><div class="nogl" id="nogl" hidden>3B görüntü için tarayıcının WebGL desteği gerekiyor.</div></div>
+   <div class="stage"><nav class="snav" aria-label="Pipet menüsü"><button id="mHome" title="Laboratuvara dön"><span>⌂</span>Laboratuvar</button><button id="mTasks"><span>☰</span>Görevler</button><button id="mParts" class="on"><span>◫</span>Parçalar</button><button id="mUse"><span>✋</span>Kullanım</button><button id="mPanel"><span>⚙</span>Kontroller</button><button id="mReset"><span>↺</span>Sıfırla</button><button id="mPerf" style="display:none" title="Zayıf ekran kartlarında akıcılık için: gölgeler kapanır, çözünürlük ve kare hızı düşer"><span>⚡</span>Performans</button></nav><div id="cv3"><div class="tip" id="tip" hidden></div><div class="adTip" id="adTip" hidden></div><div class="onIs" id="onIs" hidden></div><div class="yakin" id="yakin" hidden><span>🔍 Uç yakın görünüm</span></div><div class="held" id="held" hidden></div><div class="kpop" id="vpop" hidden><b>Hacim (µL)</b><div><button id="vpM">−</button><span id="vpV"></span><button id="vpP">+</button></div><small id="vpN"></small></div><div class="rot">Sürükle: döndür · pipeti tutup taşı</div><div class="nogl" id="nogl" hidden>3B görüntü için tarayıcının WebGL desteği gerekiyor.</div></div>
     <div class="loupe" id="loupe" hidden><small class="lhd" title="Sürükleyerek taşı · çift tıkla: yerine dön">⠿ PİSTON</small><svg id="lsv" viewBox="0 0 84 150" role="button" aria-label="Piston: dokun bas, basılı tut 2. durak, tekrar dokun bırak"></svg><small>Tıkla: bir durak bas<br>1. → 2. durak</small><button class="bt" id="lrel" style="width:100%;padding:6px 4px;font-size:11.5px;background:#2F7DE1;border-color:#2F7DE1">⬆ BIRAK</button><button class="bt" id="lej" style="width:100%;padding:6px 4px;font-size:11.5px;background:#F07C1F;border-color:#F07C1F;color:#fff">EJEKTÖR</button><div class="lread"><span>TARTI · DARA</span><b id="lread"></b></div></div>
     <div class="sbub" id="sbub"></div></div>
    <div class="mentor"><img id="av" alt=""><div><div class="nm">UZM. MY</div><p id="say"></p></div></div>
@@ -814,7 +814,7 @@ function sync(t){const now=performance.now(),dt=Math.min(.1,(now-lastF)/1000);la
  const hd=$('#held');const dr=S.tip&&S.tip.drip&&S.tip.liq>0;hd.hidden=!(S.mode==='use'&&dr);if(dr){hd.textContent='⚠ UÇTAN DAMLIYOR!';hd.style.background='#E5484D'}}
 /* ---------- performans: kare hızı sınırı, boşta yavaşlama, otomatik kalite (simülasyon mantığına dokunmaz) ---------- */
 const PERF={on:false,lvl:0,lastIn:performance.now(),lastR:0,ema:16.7,lastDrop:0,shadows:true,applied:false,mv:false};
-try{PERF.on=localStorage.getItem('toksilab_perf')==='1'}catch(e){}
+try{PERF.on=true/* performans modu hep açık (kullanıcı kararı) */}catch(e){}
 ['pointerdown','pointermove','wheel','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{PERF.lastIn=performance.now()},{passive:true,capture:true}));
 function perfApply(){if(!R3)return;PERF.applied=true;const r=R3.renderer,c=r.domElement;
  const pr=Math.min(devicePixelRatio,PERF.on?1:[1.5,1.25,1][PERF.lvl]);
@@ -835,10 +835,14 @@ function animate(t){requestAnimationFrame(animate);if(!R3)return;const ck=S.mode
  if(camAnim){const k=Math.min(1,(performance.now()-camAnim.s)/700),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;R3.cam.position.lerpVectors(camAnim.p0,camAnim.p,e);R3.ctl.target.lerpVectors(camAnim.t0,camAnim.t,e);if(k>=1)camAnim=null}
  PERF.mv=R3.ctl.update();sync(t||0);if(perfShouldRender()){R3.renderer.render(R3.scene,R3.cam);yakinCiz()}placeVpop()}
 /* uç yakın görünüm: uç takılı pipet elde iken köşede ucu ~3–4 kat büyük gösterir (uçtaki sıvı, ön ıslatma, damla) */
-let yakCam=null;function yakinCiz(){const el=$('#yakin'),m=K.models[S.pip];const on=S.mode==='use'&&!!S.tip&&!!m&&S.loc!=='rest'&&!S.drag&&box.clientWidth>420;el.hidden=!on;if(!on)return;
- if(!yakCam)yakCam=new THREE.PerspectiveCamera(30,1,.2,200);const L=TL[S.pip],sz=narrow()?130:190,W=box.clientWidth,r=R3.renderer;
- const t=m.getWorldPosition(new THREE.Vector3());t.y-=L*.45;yakCam.position.set(t.x+L*.5,t.y+L*.35,t.z+L*2.6);yakCam.lookAt(t);
- const x=W-sz-12,y=box.clientHeight-sz-34;r.setScissorTest(true);r.setScissor(x,y,sz,sz);r.setViewport(x,y,sz,sz);r.render(R3.scene,yakCam);r.setScissorTest(false);r.setViewport(0,0,W,box.clientHeight);
+let yakCam=null,yakRT=null,yakQ=null,yakT=0;function yakinCiz(){const el=$('#yakin'),m=K.models[S.pip];const on=S.mode==='use'&&!!S.tip&&!!m&&S.loc!=='rest'&&!S.drag&&box.clientWidth>420;el.hidden=!on;if(!on){yakT=0;return}
+ const L=TL[S.pip],sz=narrow()?130:190,W=box.clientWidth,r=R3.renderer,pr=r.getPixelRatio(),px=Math.round(sz*pr);
+ if(!yakCam){yakCam=new THREE.PerspectiveCamera(30,1,.2,200);yakRT=new THREE.WebGLRenderTarget(px,px);yakRT.texture.colorSpace=THREE.SRGBColorSpace;
+  const oc=new THREE.OrthographicCamera(-1,1,1,-1,0,2);const qs=new THREE.Scene();qs.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:yakRT.texture,toneMapped:false})));yakQ={oc,qs}}
+ if(yakRT.width!==px)yakRT.setSize(px,px);
+ /* sahne pencereye saniyede ~10 kez çizilir (her karede değil: zayıf bilgisayarda yük az); her karede yalnız hazır görüntü kopyalanır */
+ const now=performance.now();if(now-yakT>100){yakT=now;const t=m.getWorldPosition(new THREE.Vector3());t.y-=L*.45;yakCam.position.set(t.x+L*.5,t.y+L*.35,t.z+L*2.6);yakCam.lookAt(t);r.setRenderTarget(yakRT);r.render(R3.scene,yakCam);r.setRenderTarget(null)}
+ const x=W-sz-12,y=box.clientHeight-sz-34;r.setScissorTest(true);r.setScissor(x,y,sz,sz);r.setViewport(x,y,sz,sz);r.render(yakQ.qs,yakQ.oc);r.setScissorTest(false);r.setViewport(0,0,W,box.clientHeight);
  el.style.width=el.style.height=(sz+6)+'px'}
 /* açıklama balonu */
 const INFO=Object.fromEntries(PARTS.map(p=>[p[0],[p[1],p[2]]]));INFO.stand=['Döner pipet standı','Pipetler kullanılmadığında dik asılır; uçta kalan sıvı pipetin içine akmaz. Çevirerek istediğin pipete kolayca ulaşırsın.'];

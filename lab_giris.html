@@ -185,7 +185,7 @@ body.fps #gmode{background:rgba(14,21,24,.8);color:#EAF2F3}body.fps .moves,body.
 #pv .pvB{display:flex;gap:6px}#pv .pvB button,#pv .pvB a{border:0;border-radius:9px;background:#25333A;color:#fff;min-width:36px;height:36px;display:grid;place-items:center;font:700 17px sans-serif;text-decoration:none;cursor:pointer}#pv .pvB .pvX{background:#8E2A2E}
 #pv .pvA{overflow:auto;display:grid;place-items:center;padding:0 8px 8px}#pv .pvA img{display:block;background:#fff;cursor:zoom-in;max-width:none}#pv .pvA img.sig{max-width:100%;max-height:calc(100vh - 70px);width:auto}#pv .pvA.yak{place-items:start}#pv .pvA.yak img{cursor:grab}
 </style>
-<nav class="snav2" aria-label="Menü"><button id="mHome"><span>⌂</span>Ana Sayfa</button><button id="mIntro"><span>↺</span>Baştan</button><button id="mVid"><span>🎬</span>Karşılama</button><button id="mHelp" title="Laboratuvarda nasıl gezilir: kısa tanıtım"><span>❔</span>Nasıl gezilir</button><button id="mPerf" title="Zayıf ekran kartlarında akıcılık için: gölgeler kapanır, çözünürlük ve kare hızı düşer"><span>⚡</span>Performans</button></nav>
+<nav class="snav2" aria-label="Menü"><button id="mHome"><span>⌂</span>Ana Sayfa</button><button id="mIntro"><span>↺</span>Baştan</button><button id="mVid"><span>🎬</span>Karşılama</button><button id="mHelp" title="Laboratuvarda nasıl gezilir: kısa tanıtım"><span>❔</span>Nasıl gezilir</button><button id="mPerf" style="display:none" title="Zayıf ekran kartlarında akıcılık için: gölgeler kapanır, çözünürlük ve kare hızı düşer"><span>⚡</span>Performans</button></nav>
 <div id="wv" hidden><div class="wvb"><div class="wvt" id="wvT"></div><video id="wvV" playsinline preload="none" crossorigin="anonymous"></video><div class="wvc"><button id="wvS" aria-label="Sesi aç/kapat">🔊</button><label class="wvo"><input type="checkbox" id="wvO"> Tanıtım videolarını otomatik oynatma</label><span style="flex:1"></span><button id="wvX">Geç ›</button></div></div></div>
 <div class="hdr2"><b>MY_<i>ToksiLab</i></b><span class="pill">LABORATUVAR GİRİŞİ · 3B</span></div>
 <div id="cv3"></div>
@@ -1018,7 +1018,7 @@ function drawMap(){const s=$('#mapS');const zx=z=>14+(-z)/30*190;let h=`<rect x=
 let mapT=0;
 /* ---------- performans: kare hızı sınırı, boşta yavaşlama, otomatik kalite ---------- */
 const PERF={on:false,lvl:0,lastIn:performance.now(),lastR:0,ema:16.7,lastDrop:0,shadows:!LOW};
-try{PERF.on=localStorage.getItem('toksilab_perf')==='1'}catch(e){}
+try{PERF.on=true/* performans modu hep açık (kullanıcı kararı) */}catch(e){}
 ['pointerdown','pointermove','wheel','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{PERF.lastIn=performance.now()},{passive:true,capture:true}));
 function perfApply(){
  const pr=Math.min(devicePixelRatio,PERF.on?1:LOW?1.25:[1.5,1.25,1][PERF.lvl]);
