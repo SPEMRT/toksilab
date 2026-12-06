@@ -127,7 +127,7 @@ body.panel #side{transform:none}body.panel .mentor{left:294px;transform:none;wid
 html.dersOn .mentor,html.dersOn #stepc,html.dersOn #tband,html.dersOn #side,html.dersOn #res,html.dersOn .rot,html.dersOn #mTasks,html.dersOn #mParts,html.dersOn #mUse,html.dersOn #mPanel,html.dersOn #mReset,html.dersOn #egCubuk,html.dersOn #mHome,html.dersOn #hLab{display:none!important}
 html.dersOn #tip{visibility:hidden!important}
 .adTip{position:absolute;z-index:6;background:rgba(22,32,38,.92);color:#fff;font:600 13px 'Source Sans 3',sans-serif;padding:4px 10px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.25)}.adTip[hidden],.onIs[hidden],.yakin[hidden]{display:none}
-.yakin{position:absolute;right:9px;top:31px;box-sizing:border-box;z-index:4;border:3px solid #2C9EA3;border-radius:12px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}.yakin span{position:absolute;left:0;right:0;top:-24px;text-align:center;font:700 12px 'Source Sans 3',sans-serif;color:#fff;background:#2C9EA3;border-radius:8px 8px 0 0;padding:3px 0}
+.yakin{position:absolute;right:9px;bottom:12px;box-sizing:border-box;z-index:4;border:3px solid #2C9EA3;border-radius:12px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}.yakin span{position:absolute;left:0;right:0;top:-24px;text-align:center;font:700 12px 'Source Sans 3',sans-serif;color:#fff;background:#2C9EA3;border-radius:8px 8px 0 0;padding:3px 0}
 .onIs{position:absolute;z-index:6;transform:translateY(-50%);background:#2C9EA3;color:#fff;font:700 14px 'Source Sans 3',sans-serif;padding:4px 12px;border-radius:999px;pointer-events:none;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 html.dersOn .stage{right:390px}html.dersOn #cv3{width:calc(100vw - 390px)!important}
 html.dersOn body::after{content:"";position:fixed;z-index:19;top:0;right:0;bottom:0;width:390px;background:#1E2A30;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
@@ -205,7 +205,7 @@ const VOL={src:{su:1500,kan:1500,stok:1500,dcm:1500},tube:{}};
 function reset(task){const t=TASKS.find(x=>x.id===(task||'parts'));const keep=S&&S.done||{};
  prevSayKey='';S={spills:[],task:t.id,standOn:S&&S.standOn!=null?S.standOn:SLOTS.indexOf('P1000'),mode:S?S.mode:'parts',pip:'P1000',vol:1000,depth:0,press:null,loc:'rest',imm:null,tip:null,src:t.liq?{liq:t.liq,get v(){return VOL.src[t.liq]},set v(x){VOL.src[t.liq]=Math.max(0,x)}}:null,dst:0,flags:[],done:keep,seen:S?S.seen:{},ev:{},res:null,ej:0,anim:null,usedTipWarn:false,srcKapali:false,kab:null};
  if(t.id!=='parts'&&S.mode==='parts')S.mode='use';$('#res').innerHTML='';
- say(t.id==='parts'?'Merhaba! Bu bizim otomatik pipetimiz. Önce parçalarını tanıyalım: fareyi merak ettiğin parçanın üzerine getir, açıklaması çıksın (telefonda dokun). Arkadaki <b>döner pipet standında</b> diğer pipetler asılı duruyor.':`Görev: <b>${t.t}</b>. Önce bu hacim için <b>uygun pipeti</b> seç ve hacmi ayarla.${t.liq==='dcm'?' Bu iş <b>çeker ocakta</b> yapılır; DCM uçucudur.':''} ${LIQ[t.liq].n} kaynak tüpte, hedef tüp boş.`);render()}
+ say(t.id==='parts'?'Merhaba! Bu bizim otomatik pipetimiz. Önce parçalarını tanıyalım: fareyi merak ettiğin parçanın üzerine getir, açıklaması çıksın (telefonda dokun). Arkadaki <b>döner pipet standında</b> diğer pipetler asılı duruyor.':`Görev: <b>${t.t}</b>. Önce bu hacim için <b>uygun pipeti</b> seç ve hacmi ayarla.${t.liq==='dcm'?' DCM uçucudur: hızlı çalış.':''} ${LIQ[t.liq].n} kaynak tüpte, hedef tüp boş.`);render()}
 const say=t=>{$('#say').innerHTML=t;const b=$('#sbub');if(b)b.innerHTML=t};
 const P=()=>PIP[S.pip];const T=()=>TASKS.find(x=>x.id===S.task);
 function dispTxt(){const v=S.vol;return S.pip==='P10'?fmt(v,1):String(Math.round(v))}
@@ -216,7 +216,9 @@ function drawLoupe(){const L=$('#loupe'),lg=S.mode==='use'||(S.mode==='parts'&&d
   <rect x="16" y="90" width="44" height="18" rx="5" fill="#9AA4A9"/>${[0,1,2,3,4,5,6].map(i=>`<line x1="${20+i*6}" y1="92" x2="${20+i*6}" y2="106" stroke="#6E787D"/>`).join('')}
   <rect x="12" y="108" width="52" height="42" rx="8" fill="url(#lw)" stroke="#AEB8BD"/><rect x="20" y="118" width="36" height="16" rx="3" fill="#2C3A40"/><text x="38" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="#EAF6F8" font-family="IBM Plex Mono,monospace">${bos?'—':dispTxt()}</text>
   <rect x="10" y="${cy}" width="56" height="22" rx="10" fill="url(#lc)" stroke="${p.col[1]}"/><ellipse cx="38" cy="${cy+5}" rx="18" ry="3.5" fill="#fff" opacity=".35"/>`;
- $('#lread').textContent=window.__mg(S.dst)}
+ $('#lread').textContent=window.__mg(tartiV())}
+/* terazi yalnız hedef tüpteki sıvıyı tartar (başka yere damlayan, uçta kalan sayılmaz) */
+function tartiV(){return S.mode==='use'&&!KDG?TUBE:S.dst}
 function hint(){if(document.body.classList.contains('cders'))return null;/* rehberli derste sarı halka, serbest kullanımda hiçbir ipucu */ if(S.mode!=='use'||S.task==='parts'||S.anim)return null;const e=S.ev,t=S.tip;
  if(!e.pip)return 'pip';if(!e.vol)return 'vol';
  if(!t)return S.res&&e.ejt?null:'tips';
@@ -794,14 +796,14 @@ function sync(t){const now=performance.now(),dt=Math.min(.1,(now-lastF)/1000);la
    siviDolgu(g.userData.dolgu,L*f,tp.kind?ucRenk(tp.kind):null,dt);const fv=g.userData.dolgu.hv/L;
    g.userData.film.visible=!!tp.film;g.userData.bub.visible=!!tp.bub&&fv>0;g.userData.bub.position.y=-L+.25+L*fv*.45;g.userData.out.visible=!!tp.out;
    const dr=g.userData.drop;dr.visible=!!(tp.drip&&tp.liq>0);if(dr.visible){const ph=(now/700)%1;dr.position.set(0,-L+.1-ph*3,0);dr.material.opacity=1-ph}}else{g.userData.drop.visible=false;g.userData.dolgu.hv=0}});
- K.ocak.visible=!KDG&&S.mode==='use'&&T().liq==='dcm';
+ K.ocak.visible=false;/* kullanıcı kararı: DCM derslerinde çeker ocak gösterilmez */
  /* kaynak, hedef, uç kutusu */
  kdCiz();
  if(K.srcCap&&!KDG){const k=S.srcKapali&&S.mode==='use';K.srcCap.position.set(k?LOCX.src:LOCX.src+2.8,k?6.75:.5,k?LZ:LZ+1.4)}
  {const on=!!S.src&&!KDG&&S.mode==='use';siviDolgu(K.srcD,on?Math.max(.02,srcTop()-.15):0,on?ucRenk(S.src.liq):null,dt)}
  const tv=S.mode==='use'&&!KDG?TUBE:0;siviDolgu(K.dstD,dstH(tv),tv>0?ucRenk(T().liq||'su'):null,dt);
  {const bp=tipKutuPip();K.tipBoxM.color.set(bp?PIP[bp].col[1]:'#9AA4A9');K.tipRackM.color.set(bp?TIPC[bp]:'#F4F6F7')}
- {const txt=window.__mg(S.dst);if(K.balTxt!==txt){K.balTxt=txt;const c=K.balC.getContext('2d');c.fillStyle='#1B2428';c.fillRect(0,0,512,128);c.fillStyle='#7CF2D8';c.font='700 72px "IBM Plex Mono",monospace';c.textAlign='right';c.fillText(txt,490,92);c.font='600 26px "IBM Plex Mono",monospace';c.textAlign='left';c.fillStyle='#9BB0B6';c.fillText('TARTI',16,40);K.balT.needsUpdate=true}}
+ {const txt=window.__mg(tartiV());{const lr=$('#lread');if(lr&&lr.textContent!==txt)lr.textContent=txt}if(K.balTxt!==txt){K.balTxt=txt;const c=K.balC.getContext('2d');c.fillStyle='#1B2428';c.fillRect(0,0,512,128);c.fillStyle='#7CF2D8';c.font='700 72px "IBM Plex Mono",monospace';c.textAlign='right';c.fillText(txt,490,92);c.font='600 26px "IBM Plex Mono",monospace';c.textAlign='left';c.fillStyle='#9BB0B6';c.fillText('TARTI',16,40);K.balT.needsUpdate=true}}
  {const kb=S.mode==='use'&&!KDG?S.kab:null;K.kopuk.visible=!!kb;K.kabM.forEach(m=>m.visible=false);
   if(kb){const src=kb.loc==='src',x=src?LOCX.src:LOCX.dst,r=src?1.25:.56,top=src?Math.max(.3,srcTop()-.15)+.1:1.85+dstH(TUBE),el=(Date.now()-kb.t)/1000;
    K.kopuk.position.set(x,top,LZ);K.kopuk.scale.set(r*.82,r*.82,src?1:.6);
@@ -836,20 +838,20 @@ function animate(t){requestAnimationFrame(animate);if(!R3)return;const ck=S.mode
  PERF.mv=R3.ctl.update();sync(t||0);if(perfShouldRender()){R3.renderer.render(R3.scene,R3.cam);yakinCiz()}placeVpop()}
 /* uç yakın görünüm: uç takılı pipet elde iken köşede ucu ~3–4 kat büyük gösterir (uçtaki sıvı, ön ıslatma, damla) */
 let yakCam=null,yakRT=null,yakQ=null,yakT=0;function yakinCiz(){const el=$('#yakin'),m=K.models[S.pip];const on=S.mode==='use'&&!!S.tip&&!!m&&S.loc!=='rest'&&!S.drag&&box.clientWidth>420;el.hidden=!on;if(!on){yakT=0;return}
- const L=TL[S.pip],sz=narrow()?130:190,W=box.clientWidth,r=R3.renderer,pr=r.getPixelRatio(),px=Math.round(sz*pr);
+ const W0=box.clientWidth,L=TL[S.pip],sz=narrow()?130:Math.max(120,Math.min(190,Math.round(W0*.14-12))),W=W0,r=R3.renderer,pr=r.getPixelRatio(),px=Math.round(sz*pr);
  if(!yakCam){yakCam=new THREE.PerspectiveCamera(30,1,.2,200);yakRT=new THREE.WebGLRenderTarget(px,px);yakRT.texture.colorSpace=THREE.SRGBColorSpace;
   const oc=new THREE.OrthographicCamera(-1,1,1,-1,0,2);const qs=new THREE.Scene();qs.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:yakRT.texture,toneMapped:false})));yakQ={oc,qs}}
  if(yakRT.width!==px)yakRT.setSize(px,px);
  /* sahne pencereye saniyede ~10 kez çizilir (her karede değil: zayıf bilgisayarda yük az); her karede yalnız hazır görüntü kopyalanır */
  const now=performance.now();if(now-yakT>100){yakT=now;const t=m.getWorldPosition(new THREE.Vector3());t.y-=L*.45;yakCam.position.set(t.x+L*.5,t.y+L*.35,t.z+L*2.6);yakCam.lookAt(t);r.setRenderTarget(yakRT);r.render(R3.scene,yakCam);r.setRenderTarget(null)}
- const x=W-sz-12,y=box.clientHeight-sz-34;r.setScissorTest(true);r.setScissor(x,y,sz,sz);r.setViewport(x,y,sz,sz);r.render(yakQ.qs,yakQ.oc);r.setScissorTest(false);r.setViewport(0,0,W,box.clientHeight);
+ const x=W-sz-12,y=15;/* sağ alt köşe: sağ üstte piston paneli var */r.setScissorTest(true);r.setScissor(x,y,sz,sz);r.setViewport(x,y,sz,sz);r.render(yakQ.qs,yakQ.oc);r.setScissorTest(false);r.setViewport(0,0,W,box.clientHeight);
  el.style.width=el.style.height=(sz+6)+'px'}
 /* açıklama balonu */
 const INFO=Object.fromEntries(PARTS.map(p=>[p[0],[p[1],p[2]]]));INFO.stand=['Döner pipet standı','Pipetler kullanılmadığında dik asılır; uçta kalan sıvı pipetin içine akmaz. Çevirerek istediğin pipete kolayca ulaşırsın.'];
 function partOf(h){if(!h)return null;const [a,b]=h.split(':');if(a==='part')return b;if(a==='cap')return 'cap';if(a==='ring')return 'ring';if(a==='ej')return 'ej';if(a==='stand')return 'stand';if(a==='body')return b===S.pip?'body':'stand';if(a==='loc')return null;return null}
 INFO.body=['Pipet gövdesi','Elinle tuttuğun kısım. Isı iletimini azaltmak için uzun süre avuçta tutma; pipeti dik tut.'];
 function adMetin(h){if(!h)return '';const i=h.indexOf(':'),a=i<0?h:h.slice(0,i),b=i<0?'':h.slice(i+1);
- if(a==='loc'){if(b==='tips'){const bp=tipKutuPip();return bp?'Uç kutusu ('+bp+' uçları)':'Uç kutusu'}if(b==='src')return S.src?'Kaynak tüp · '+LIQ[S.src.liq].n+(S.srcKapali?' · kapağı kapalı':''):'Kaynak tüp';if(b==='dst')return 'Hedef tüp (terazinin üstünde) · '+window.__mg(S.dst);if(b==='waste')return 'Uç atığı';if(b==='rest')return 'Pipet standı';return ''}
+ if(a==='loc'){if(b==='tips'){const bp=tipKutuPip();return bp?'Uç kutusu ('+bp+' uçları)':'Uç kutusu'}if(b==='src')return S.src?'Kaynak tüp · '+LIQ[S.src.liq].n+(S.srcKapali?' · kapağı kapalı':''):'Kaynak tüp';if(b==='dst')return 'Hedef tüp (terazinin üstünde) · '+window.__mg(tartiV());if(b==='waste')return 'Uç atığı';if(b==='rest')return 'Pipet standı';return ''}
  if(a==='body')return PIP[b]?PIP[b].n:DECOR[b]?DECOR[b].n:'';if(a==='stand')return b==='sol'?'◀ Standı çevir':b==='sag'?'Standı çevir ▶':S.loc==='rest'?'Döner pipet standı · tıkla: çevir':'Döner pipet standı · tıkla: pipeti as';if(a==='srckapak')return 'Kaynak tüpün kapağı';
  if(a==='kap'||a==='kapak'){const c=S.kap&&S.kap.find(x=>x.id===b);return c?c.etiket+(a==='kapak'?' · kapak':''):''}
  const id=partOf(h);return id&&INFO[id]?INFO[id][0]:''}
