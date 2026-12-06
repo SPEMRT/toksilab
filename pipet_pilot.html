@@ -290,23 +290,24 @@ function release(ctx,fast){const t=S.tip;if(!t)return;const Sv=S.vol;
  if(S.loc==='src'&&S.imm){if(t.liq>0)return;const a=ctx.max;let A=a>=1.15?Sv*1.2:a>=.95?Sv:Sv*a;if(a<.95)S.flags.push('Pistona 1. durağa kadar basılmadı: eksik çekildi.');
   if(fast){A*=.95;t.bub=true;S.flags.push('Piston hızlı bırakıldı: uçta hava kabarcığı, eksik hacim.')}
   S.dst=0;S.res=null;$('#res').innerHTML='';t.del=0;t.film=false;t.air=0;t.drip=false;
-  t.liq=A;t.kind=S.src.liq;t.arm=a;t.out=!!S.deepSrc;S.src.v-=A;S.ev.asp=!fast&&a>=.95;if(KDG)kdCekti(t);
+  t.liq=A;t.kind=S.src.liq;t.f=KDG||ot()?1:1+(Math.random()<.5?-1:1)*(.3+Math.random()*.5)/100;t.arm=a;t.out=!!S.deepSrc;S.src.v-=A;S.ev.asp=!fast&&a>=.95;if(KDG)kdCekti(t);
   if(!fast&&!KDG&&S.src.liq==='dcm'){say((t.pw||0)>=2?'DCM çekildi; uç ön ıslatıldığı için damlatmaz. Yine de oyalanma: ucu çıkar ve <b>hedef tüpe</b> geç.':'DCM çekildi. <b>Dikkat:</b> organik çözücüler uçucudur; uç havada beklerse çözücü damlar. Ya hızlı ol ya da önce ucu <b>2 kez ön ıslat</b>: daldırılmışken pistona dokun (kaynağa ver), sonra tekrar dokun (çek).');return}
   say(fast?'<b>Hızlı bıraktın!</b> Sıvı uca sıçradı, içeride hava kabarcığı var ve hacim eksik. Pistonu her zaman yavaş bırak.':`Sıvı uca çekildi${a>=1.15?' (ters pipetajda ayarlanandan biraz fazla çekilir, bu normal)':''}. Kaynak tüpe tekrar dokunarak <b>ucu çıkar</b>, sonra <b>hedef tüpe</b> dokun.`);return}
- if(S.loc==='dst'&&S.imm&&t.del>0){t.geri=true;const back=t.del*.3;t.del-=back;S.dst-=back;TUBE-=back;t.liq+=back;S.flags.push('Piston uç sıvıdayken bırakıldı: sıvının bir kısmı geri çekildi.');say('<b>Hata:</b> pistonu uç hâlâ sıvıdayken bıraktın; sıvının bir kısmı uca geri çekildi. Önce ucu çıkar, sonra bırak.');if(KDG)kdAktar();return}
+ if(S.loc==='dst'&&S.imm&&t.del>0){t.geri=true;const back=t.del*.3;t.del-=back;S.dst-=back*(t.f||1);TUBE-=back*(t.f||1);t.liq+=back;S.flags.push('Piston uç sıvıdayken bırakıldı: sıvının bir kısmı geri çekildi.');say('<b>Hata:</b> pistonu uç hâlâ sıvıdayken bıraktın; sıvının bir kısmı uca geri çekildi. Önce ucu çıkar, sonra bırak.');if(KDG)kdAktar();return}
  if(S.loc==='dst'&&!S.imm&&t.del>0){S.ev.fin=true;if(KDG){kdAktar();return}evaluate();return}}
 function dispense(){const t=S.tip,m=S.press.max,Sv=S.vol,blood=t.kind==='kan',rev=t.arm>=1.15;const L0=t.liq+t.del;let tgt;
  if(m<.95)tgt=Math.min(L0,Sv*m);else if(m<1.15)tgt=rev?Math.min(L0,Sv):L0*(blood?.92:.97);else tgt=L0*(blood?.96:1);
- if(!S.imm)tgt*=.98;if(tgt>t.del){const add=tgt-t.del;t.del=tgt;t.liq=Math.max(0,L0-tgt);S.dst+=add+(t.out?Sv*.02:0);TUBE+=add+(t.out?Sv*.02:0);t.out=false;
+ if(!S.imm)tgt*=.98;if(tgt>t.del){const add=tgt-t.del,ver=add*(t.f||1);t.del=tgt;t.liq=Math.max(0,L0-tgt);S.dst+=ver+(t.out?Sv*.02:0);TUBE+=ver+(t.out?Sv*.02:0);t.out=false;
   if(blood&&!rev&&m>=.95)t.film=true;t.bub=false;S.ev.disp=true;
   if(KDG&&rev&&m>=1.15&&S.flags.indexOf('Ters pipetajda 2. durağa basıldı: fazladan çekilen sıvı da verildi.')<0)S.flags.push('Ters pipetajda 2. durağa basıldı: fazladan çekilen sıvı da verildi.');
   if(rev&&m>=1.15&&!S.kab)S.kab={loc:'dst',t:Date.now()};
   if(m>=1.15&&prevSayKey!=='bo'){prevSayKey='bo';say(rev?'<b>Dikkat:</b> ters pipetajda 2. durağa basmazsın; fazladan çekilen sıvı da hedefe gitti.':'2. durağa bastın; uçta kalan son damla da üflendi. Şimdi pistonu basılı tutarak hedef tüpe tekrar dokun ve <b>ucu çıkar</b>.')}
   else if(m>=.95&&m<1.15&&prevSayKey!=='fs'){prevSayKey='fs';say(rev?'1. durağa bastın; ayarlanan hacim tam olarak verildi, fazlası uçta kaldı. Pistonu basılı tutarak hedef tüpe tekrar dokun ve <b>ucu çıkar</b>.':blood?'1. durağa bastın. Uç duvarında ince bir <b>kan filmi</b> kaldığını görüyor musun? Şimdi pistonu <b>basılı tut</b>: 2. durak.':'1. durağa bastın. Şimdi pistonu <b>basılı tut</b> (2. durak) ve son damlayı üfle.')}}}
 let prevSayKey='';
-function evaluate(){const t=T();if(!ot()&&!S.flags.length&&S.pip===t.pip&&!(S.tip&&(S.tip.film||S.tip.dripped))&&Math.abs(S.dst-t.vol)/t.vol<.002){
-  /* doğru işlemde de gerçekte küçük sapma olur: ±0,3–0,8 % (kabul sınırı içinde) */const e=(Math.random()<.5?-1:1)*(.3+Math.random()*.5)/100;S.dst=t.vol*(1+e);VOL.tube[S.task]=S.dst}
- const D=S.dst,err=(D-t.vol)/t.vol*100;const f=[...S.flags];if(ot()){otKaydet(t,D,err);return}
+/* doğru işlemde de gerçekte küçük sapma olur (±0,3–0,8 %): çekişte uca girer (t.f), terazi verileni tartar; sonuç terazideki değerdir, sonradan değiştirilmez */
+function evaluate(){const t=T();
+ /* hacim, terazinin GÖSTERDİĞİ (yuvarlanmış) mg değerinden hesaplanır: öğrencinin elle yaptığı hesap da aynı sonucu verir */
+ const mgR=ot()?S.dst:Math.round(S.dst*LIQ[t.liq].ro*Math.pow(10,mgDp()))/Math.pow(10,mgDp()),D=ot()?S.dst:mgR/LIQ[t.liq].ro,err=(D-t.vol)/t.vol*100;const f=[...S.flags];if(ot()){otKaydet(t,D,err);return}
  if(S.pip!==t.pip)f.push(`${t.vol} µL için en uygun pipet ${t.pip}; ${S.pip} ${PIP[S.pip].max<t.vol?'bu hacmi çekemez':'ile doğruluk düşer'}.`);
  if(S.tip&&S.tip.film)f.push('Kan ileri pipetajla aktarıldı: uç duvarında kalan film hacmi azalttı. Viskoz sıvılarda ters pipetaj kullanılır.');
  if(S.tip&&S.tip.arm>=1.15&&S.tip.liq<.01)f.push('Ters pipetajda 2. durağa basılıp fazlalık da verildi.');
