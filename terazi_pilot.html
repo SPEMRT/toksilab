@@ -164,6 +164,7 @@ const TASKS=[{id:'parts',t:'Parçaları tanı',d:'Fareyi parçaların üzerine g
  {id:'level',t:'Seviye ve iç kalibrasyon',d:'Su terazisini ortala, kalibre et'},
  {id:'w10',t:'10,00 mg referans standart tart',d:'Dara · spatula · kayıt · balon jojeye aktarım',target:10,tol:.1,boat:'al'},
  {id:'w5',t:'Plastik kayıkla 5,00 mg (mg biriminde)',d:'Birim değiştirme · tartım · aktarım',target:5,tol:.1,boat:'pl',unit:'mg'},
+ {id:'ws',t:'Sıra sende: 5,00 mg',d:'Komutsuz tartım',target:5,tol:.1,boat:'al',unit:'mg',gizli:1},
  {id:'free',t:'Serbest tartım',d:'Görev yok: istediğin gibi tart, kaydet, aktar'},
  {id:'kd',t:'Kendini Dene',d:'Makaledeki tartım',gizli:1}];
 const PARTS=[['scr','Dokunmatik ekran (terminal)','Tartım değeri, kararlılık işareti ve Sıfır / Dara / Kaydet / Ayarlar tuşları burada. 6 ondalık: 0,000001 g = 1 µg.'],
@@ -177,7 +178,7 @@ const PARTS=[['scr','Dokunmatik ekran (terminal)','Tartım değeri, kararlılık
 let S;let KDG=null,KDL=null;/* Kendini Dene görevi ve hata kaydı (aşağıda KENDİNİ DENE bölümü) */
 function reset(task){const t=TASKS.find(x=>x.id===(task||'parts'));const keep=S&&S.done||{},seen=S?S.seen:{},lev=S?S.lev:{x:3,y:-1},cal=S?S.cal:false,unit=S?S.unit:'g',log=S?S.log:[];
  S={task:t.id,mode:S?S.mode:'parts',doorL:0,doorR:0,tL:0,tR:0,boat:null,powder:0,spill:0,tare:0,zero:0,disp:0,lastDist:performance.now(),hand:0,held:null,heldPow:0,spLoad:false,fl:{erl:0,vol:0},sp:'bol',flags:[],done:keep,seen,lev,cal,unit,log,calRun:0,ev:{},res:null,pendingTare:false,part:null,menu:false};
- if(t.id==='w10'||t.id==='w5'){S.ev.lev=levelOk()&&S.cal}
+ if(t.id==='w10'||t.id==='w5'||t.id==='ws'){S.ev.lev=levelOk()&&S.cal}
  $('#res').innerHTML='';
  say(t.id==='parts'?'Merhaba! Bu bizim mikroterazimiz: 0,000001 g’a (1 µg) kadar okur. Önce parçalarını tanıyalım: fareyi merak ettiğin parçanın üzerine getir, açıklaması çıksın (telefonda parçaya dokun). Tezgahtaki malzemelerin de açıklaması var. Sahneyi sürükleyerek döndürebilirsin.':t.id==='level'?'Görev: <b>seviye ve iç kalibrasyon</b>. Ekranın sol üstündeki su terazisine bak: kabarcık ortada değil. Öndeki <b>ayaklara</b> dokunup çevirerek ortala.':t.id==='free'?'<b>Serbest tartım:</b> görev yok. Kayık al, kefeye koy, darasını al, spatulayla istediğin kadar ekle, <b>Kaydet</b> ile kayda geçir. Sonra kayığı alıp <b>erlene</b> ya da <b>balon jojeye</b> boşaltabilirsin. Birimi ekrandaki <b>Ayarlar</b>’dan değiştirebilirsin.':`Görev: <b>${t.t}</b>. ${levelOk()&&S.cal?'Terazi düz ve kalibre. ':'<b>Dikkat:</b> önce seviye ve kalibrasyon görevini yap. '}${t.unit?'Önce ekrandaki <b>Ayarlar</b> tuşundan birimi <b>mg</b> yap. ':''}Sonra yan kapıyı aç: ekranın üstündeki <b>sensöre</b> elini yaklaştır (dokun).`);render()}
 const say=t=>{if(S&&S.task==='free'&&document.body.classList.contains('serbest'))return;$('#say').innerHTML=t};
@@ -201,7 +202,7 @@ function reading(){let r=trueMass()-S.tare-S.zero+(S.stat||0);if(!levelOk())r+=.
 function disturb(){S.lastDist=performance.now()}
 function amp(){const open=(S.doorL>.5)+(S.doorR>.5);let a=open===0?.0004:open===1?.012:.035;if(S.hand>0)a=Math.max(a,.06);if(S.calRun)a=.0005;return a}
 /* kararlı: kapılar kapalı, dokunulmamış, 2,2 sn geçmiş ve ekran değeri gerçek okumaya oturmuş (1 mg tartımda %3 fark bile önemli) */
-const statikVar=()=>S.boat==='pl'&&S.task==='w10'&&!KDG;
+const statikVar=()=>S.boat==='pl'&&(S.task==='w10'||S.task==='ws')&&!KDG;
 function stable(){return !statikVar()&&S.doorL<.05&&S.doorR<.05&&S.hand<=0&&!S.calRun&&performance.now()-S.lastDist>2200&&Math.abs(S.disp-reading())<.003}
 let lastT=performance.now(),dIc=0,dGos=0,dT=0;
 function tick(){const now=performance.now(),dt=Math.min(.3,(now-lastT)/1000);lastT=now;
@@ -635,7 +636,7 @@ function foot(k,dir){const kalVardi=S.cal;S.levTik=(S.levTik||0)+1;S.lev.x+=(k==
 const dv=v=>S.unit==='mg'?{n:fmt(v,3),u:'mg'}:{n:g6(v),u:'g'};
 function showLog(){$('#res').innerHTML=`<div class="card"><h3>Tartım kayıtları</h3>${S.log.length?`<div class="kv">${S.log.map((r,i)=>`<span>${i+1}. ${r.tm}</span><b>${r.u==='mg'?fmt(r.v,3)+' mg':g6(r.v)+' g'}</b>`).join('')}</div>`:'<p class="sub">Henüz kayıt yok.</p>'}<p class="sub" style="font-size:12.5px">Erlen: ${fmt(S.fl.erl,3)} mg · Balon joje: ${fmt(S.fl.vol,3)} mg</p></div>`}
 function evaluate(){const t=T(),v=S.disp,err=v-t.target;const f=[...S.flags];
- if(!S.ev.lev)f.push('Terazi düzlenmemiş ya da kalibre edilmemişken tartım yapıldı.');
+ if(!(S.task==='ws'?levelOk()&&S.cal:S.ev.lev))f.push('Terazi düzlenmemiş ya da kalibre edilmemişken tartım yapıldı.');
  if(t.unit&&S.unit!==t.unit)f.push('Görev mg biriminde kayıt istiyordu; birim değiştirilmedi.');
  if(!S.ev.tare)f.push('Kayığın darası alınmadı.');
  const ok=Math.abs(err)<=t.tol&&!f.length&&Math.abs(S.powder-t.target)<=t.tol+.01;S.ev.saved=true;S.res={v,ok};if(ok)S.done[t.id]=1;S.ev.inRange=Math.abs(err)<=t.tol;const d=dv(v);

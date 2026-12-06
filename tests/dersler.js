@@ -169,6 +169,7 @@ async function dersOynat(tarayici, port, hedef) {
           dugme: P.querySelectorAll('[data-dg]').length,
           tut: !!q('#dTut'),
           ipucu: !!q('#dIpucu') && !q('#dIpucu').hidden,
+          sira: !!q('.sraB'),
           canli: (q('#dCanli') || {}).textContent || '',
           halkalar,
         };
@@ -207,7 +208,7 @@ async function dersOynat(tarayici, port, hedef) {
       // Son tıklamadan sonra canlı gösterge değiştiyse işlem sürüyor: yeniden tıklama, bekle.
       else if (sonTik && d.canli !== canliTik && Date.now() - sonTik < 60000) { canliTik = d.canli; sonTik = Date.now(); }
       // Ders düğmeleri bütün bir işlemi başlatır (kafa iner, raf değişir): sonrasında daha uzun bekle.
-      else if (Date.now() - sonTik > (d.dugme ? 8000 : 1500)) {
+      else if (Date.now() - sonTik > (d.dugme && !d.sira ? 8000 : 1500)) {
         canliTik = d.canli;
         // Adım öğrenciden bir işlem bekliyor: düğme, basılı tutma ya da halkaya tıklama.
         sonTik = Date.now(); deneme++;
@@ -217,6 +218,7 @@ async function dersOynat(tarayici, port, hedef) {
         if (coz && (await sayfa.evaluate(coz.fn)) !== 'halka') { gCoz = true; /* çözüm uygulandı (sayfa işleviyle: geri al testi bu adımda karşılaştırma yapmaz) */ }
         else if (coz) { const [x, y] = d.halkalar[0] || []; if (x != null) await sayfa.mouse.click(x, y); }
         else if (d.ipucu && !d.halkalar.length) await bas('#dIpucu'); // azalan ipucu: halka yoksa öğrenci gibi 💡 İpucu göster
+        else if (d.sira && !d.halkalar.length) { /* Sıra sende: ipucu da halka da yok → beklenen bir şey var (soğuma, rotor), araçlara rastgele basma */ }
         else if (d.dugme) await bas(`#dersP [data-dg="${(deneme - 1) % d.dugme}"]`);
         else if (d.tut) {
           const b = await sayfa.locator('#dTut').boundingBox();
