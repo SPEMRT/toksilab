@@ -252,7 +252,13 @@ tersira:{ad:'Sıra sende: 5,00 mg tart',ozet:'Komut yok: yeni bir standarttan 5,
  once:function(s){s.lev={x:2,y:0};s.cal=true;s.unit='g'},kur:function(){var s=S();s.viKapali=true;s.unit='g';s.sp='bol'},
  adim:[
  {bolum:'Giriş',b:'Sıra sende!',html:'<p>Yeni bir referans standarttan <b>5,00 mg</b> tartıp <b>balon jojeye</b> aktaracaksın. Kabul aralığı <b>± 0,10 mg</b> (4,90–5,10 mg).</p><p><b>Bu bölümde adım adım komut yok.</b> Ne yapacağını önceki derslerden biliyorsun: işe başlamadan önceki kontrollerden toparlamaya kadar kendin karar ver, kendin uygula.</p><ul><li>Takılırsan sağdaki <b>💡 İpucu</b> düğmesine bas: ilk basışta ne yapman gerektiği <b>yazar</b>, ikinci basışta <b>sarı halka</b> nereye tıklayacağını gösterir.</li><li>Ciddi bir hata yaparsan durdurulursun; ne olduğuna bak, <b>↶ Geri al</b> ile düzelt.</li><li>Spatulanın ekleme biçimi (bol / az) ve fazlayı alma düğmesi panelde <b>Araçlar</b> altında.</li><li>Sonunda bir karne alırsın: ipucusuz ve hatasız bitirirsen ⭐⭐⭐.</li></ul><p>Hazırsan <b>Devam</b>’a bas.</p>'},
- {bolum:'Uygulama',ask:'Yeni referans standarttan <b>5,00 mg</b> (± 0,10 mg) tart, kaydet, <b>balon jojeye</b> aktar ve tezgâhı toparla.',canli:function(s){return ekran(s)+(acik(s)?' · kapı açık':'')},
+ {bolum:'Uygulama',ask:'Yeni referans standarttan <b>5,00 mg</b> (± 0,10 mg) tart, kaydet, <b>balon jojeye</b> aktar ve tezgâhı toparla.',
+  /* terazinin cevabı (kayıt kabul / ret ve nedeni) görünsün: sayfanın kendi yazısı derste gizli */
+  canli:function(s){var L=[ekran(s)+(acik(s)?' · kapı açık':'')],y=(document.getElementById('say')||{}).textContent||'';
+   if(!s.res&&/kararsız/i.test(y))L.push('⏳ Kaydet: değer kararsız; ● KARARLI olunca yeniden bas');
+   if(s.res){var v=mg(s.res.v),n=s.unit!=='mg'?'birim mg değil':Math.abs(s.res.v-5)>.1?'aralık dışı (4,900–5,100 mg)':!(window.levelOk()&&s.cal)?'terazi düz ya da kalibre değil':!s.ev.tare?'dara alınmamış':'bir hazırlık eksik';
+    L.push(s.res.acik?'Son kayıt: '+v+' · ⚠ kırmızı (kapı açıktı)':s.res.ok?'Son kayıt: '+v+' · ✓ kabul edildi':'Son kayıt: '+v+' · ✗ kabul edilmedi: '+n)}
+   return L.join('\n')},
   dugme:[[function(s){return (s.sp==='bol'?'✓ ':'')+'Bol (normal ekleme)'},function(){S().sp='bol';window.render()}],[function(s){return (s.sp==='az'?'✓ ':'')+'Az (hafif vur)'},function(){S().sp='az';window.render()}],['Fazlayı al',function(){window.removeExcess()}]],
   sira:{
    adim:[
@@ -1378,6 +1384,7 @@ css.textContent=
 '#dersP .liste b{display:block;font:700 17px "Barlow Condensed",sans-serif;letter-spacing:.02em}#dersP .liste small{display:block;font-weight:400;font-size:13px;color:#B9CBD0;line-height:1.35}'+
 '#dersP .liste em{font:600 11px "IBM Plex Mono",monospace;font-style:normal;color:#7FDCD0;white-space:nowrap}'+
 '#dersP .sraB{display:block;font:700 12px "IBM Plex Mono",monospace;color:#B7791F;letter-spacing:.1em;margin-bottom:3px}'+
+'#dersP .sraN{display:block;margin-top:5px;font-size:12.5px;color:#5B6B71}'+
 '#dersP .sraA{display:grid;gap:5px;background:#25333A;border-radius:12px;padding:8px 10px}#dersP .sraA>b{font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.08em;color:#9BB0B6}#dersP .sraA button.is{flex:1 1 45%;font-size:13px;padding:8px 8px}'+
 '#dersP button.sraI{background:#3A3520;color:#FFE45C;font-weight:700;font-size:14.5px;padding:10px}#dersP .sraY{font-size:30px;letter-spacing:4px}#dersP .sraK dd ul{margin:0 0 0 16px}#dersP button.sraD{display:inline;flex:none;padding:0 4px;color:#7FDCD0;text-decoration:underline}'+
 '#dersP .liste button.sira{border:1.5px solid #B7791F}'+
@@ -1663,12 +1670,12 @@ function siraIpucu(){var a=ADIM[i];siraSR();if(SR.sev>=2)return;SR.sev++;SR.ipuc
 function siraYildiz(){var h=Object.keys(SR.kritik).length+Object.keys(SR.kucuk).length;return h?1:SR.ipucu?2:3}
 function yildizY(n){return '⭐'.repeat(n)+'<span style="opacity:.3">'+'⭐'.repeat(3-n)+'</span>'}
 function siraPanel(a){var s=S(),g=a.sira.adim[SR.k],h='';
- h+='<div class="ask"><b class="sraB">✋ SIRA SENDE</b>'+a.ask+(uyari?'<small>'+uyari+'</small>':'')+'</div>';
+ h+='<div class="ask"><b class="sraB">✋ SIRA SENDE</b>'+a.ask+'<span class="sraN">Arada <b>Devam</b> yok: bütün iş bitince karnen kendiliğinden açılır.</span>'+(uyari?'<small>'+uyari+'</small>':'')+'</div>';
  if(a.canli)h+='<div class="canli" id="dCanli"></div>';
  if(a.dugme)h+='<div class="sraA"><b>ARAÇLAR</b><div class="alt">'+dugmeler(a).map(function(d,k){return '<button class="is" data-dg="'+k+'">'+(typeof d[0]==='function'?d[0](s):d[0])+'</button>'}).join('')+'</div></div>';
  if(SR.sev>=1&&g)h+='<div class="not"><b class="nm">💡 İPUCU</b>'+g.ipucu+(SR.sev>=2?(g.halka?'<br><i>Sarı halka nereye tıklayacağını gösteriyor.</i>':''):'')+'</div>';
  if(!kH&&g&&SR.sev<2)h+='<div class="alt"><button class="ince sraI" id="dIpucu">'+(SR.sev?'💡 Daha fazla ipucu: nereye tıklayacağımı göster':'💡 İpucu')+'</button></div>';
- var gd=geriDurum();h+='<div class="alt"><button id="dGeri" class="geriAl"'+(gd?'':' disabled')+'>'+(gd==='al'?'↶ Geri al':'‹ Geri')+'</button><button class="p" id="dIleri" disabled>Devam ›</button></div>';
+ var gd=geriDurum();h+='<div class="alt"><button id="dGeri" class="geriAl"'+(gd?'':' disabled')+'>'+(gd==='al'?'↶ Geri al':'‹ Geri')+'</button></div>';
  return h}
 function siraKarne(a){var n=siraYildiz(),R=a.sira,kendi=[],ipli=[];R.adim.forEach(function(g,k){(SR.ipK[k]?ipli:kendi).push(g.ad+(SR.ipK[k]===2?' (halkayla)':''))});
  var hata=[].concat(Object.keys(SR.kritik).map(function(k){return SR.kritik[k]}),Object.keys(SR.kucuk).map(function(k){return SR.kucuk[k]}));
