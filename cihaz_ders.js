@@ -397,6 +397,8 @@ function tupHalka(tur,yk){return function(s){var L=s.tray.filter(function(t){ret
  var N=s.slots.length;if(s.sel){for(var k=0;k<N;k++){if(s.slots[k]&&!s.slots[(k+N/2)%N]){L.unshift(['slotHot.'+s.rotor+'.'+((k+N/2)%N)+'.hs',0,46]);break}}}return L.length?L:null}}
 /* ayar düğmesi açılır kutusu açıksa halka sağ/sol düğmede */
 /* seçili tüp için yuva: karşısı boş kalmış tüpün karşısı, yoksa karşısıyla birlikte boş ilk yuva */
+/* hepsi yerleşti ama karşısı boş tüp var: o tüpü göster (tıklayınca rotordan alınır, yeniden yerleştirilir) */
+function karsisizHalka(s){var N=s.slots.length;for(var k=0;k<N;k++){if(s.slots[k]&&!s.slots[(k+N/2)%N])return ['slotHot.'+s.rotor+'.'+k+'.hs',0,46]}return null}
 function yuvaHalka(s){var N=s.slots.length,h=N/2,k;for(k=0;k<N;k++){if(s.slots[k]&&!s.slots[(k+h)%N])return ['slotHot.'+s.rotor+'.'+((k+h)%N)+'.hs',0,46]}for(k=0;k<h;k++){if(!s.slots[k]&&!s.slots[k+h])return ['slotHot.'+s.rotor+'.'+k+'.hs',0,46]}return null}
 function dugmeHalka(yon){return function(){var k=document.getElementById('kpop');return k&&!k.hidden?['#'+(yon<0?'kL':'kR'),0,0]:['keys.knob',0,54]}}
 function ac_(){return {bolum:'Hazırlık',ask:'<b>Kapağa</b> tıklayarak kapağı açın.',oto:1,halka:KAPAK,izin:['lid'],ok:function(s){return s.lid==='open'}}}
@@ -592,8 +594,8 @@ sensira:{ad:'Sıra sende: kan tüplerini santrifüjle',ozet:'Komut yok: 5 kan t�
     {ad:'Kapağı açmak',ipucu:'Hazne soğudu. <b>Kapağı aç</b>.',ok:function(s){return s.f.opened},halka:KAPAK},
     {ad:'Gevşek kapaklı tüpü bulup sıkmak',ipucu:'Santrifüjden önce her tüpün kapağı kontrol edilir: <b>biri gevşek</b> (kapağı biraz yukarıda ve eğik). O tüpe tıklayıp seç, sonra Araçlar’da <b>🔒 kapağı sık</b>.',ok:function(s){return s.tray.every(function(t){return t.cap!==false})},halka:function(s){return s.sel==='K3'?['#dersP [data-dg="5"]',0,0]:['tubes.K3',-46,56]}},
     {ad:'Kan tüplerini rotora dizmek',ipucu:'Kan tüplerini rotora yerleştir: tüpe tıkla, sonra bir yuvaya. Her tüpün <b>karşısına</b> (8 yuva ötesi) bir tüp gelsin.',ok:function(s){return s.tray.filter(function(t){return t.kind==='blood'}).every(function(t){return t.where!=null})},halka:function(s){var t=s.sel&&tup(s.sel);return t&&t.kind==='blood'&&t.where==null?yuvaHalka(s):tupHalka(['blood'])(s)}},
-    {ad:'Denge tüpüyle rotoru dengelemek',ipucu:'5 tek sayı: bir tüp karşısız kaldı. Araçlar’dan kanla <b>aynı ağırlıkta</b> su dolu denge tüpü hazırla (kan ≈ 1,06 g/mL) ve karşısız tüpün karşısına koy.',ok:function(s){return s.f.placed},
-     halka:function(s){var d=s.tray.filter(function(t){return t.kind==='water'})[0];if(!d)return ['#dersP [data-dg="3"]',0,0];if(d.where==null){if(s.sel!==d.id)return ['tubes.'+d.id,-46,56];var N=s.slots.length;for(var k=0;k<N;k++){if(s.slots[k]&&!s.slots[(k+N/2)%N])return ['slotHot.'+s.rotor+'.'+((k+N/2)%N)+'.hs',0,46]}}return null}},
+    {ad:'Denge tüpüyle rotoru dengelemek',ipucu:function(s){var d=s.tray.filter(function(t){return t.kind==='water'})[0];return d&&d.where!=null&&karsisizHalka(s)?'Bir tüpün <b>karşısı boş</b>: rotor dengesiz. O tüpe tıklayıp rotordan al, sonra karşısına (8 yuva ötesi) bir tüp gelecek biçimde yeniden yerleştir.':'5 tek sayı: bir tüp karşısız kaldı. Araçlar’dan kanla <b>aynı ağırlıkta</b> su dolu denge tüpü hazırla (kan ≈ 1,06 g/mL) ve karşısız tüpün karşısına koy.'},ok:function(s){return s.f.placed},
+     halka:function(s){var d=s.tray.filter(function(t){return t.kind==='water'})[0];if(!d)return ['#dersP [data-dg="3"]',0,0];if(d.where==null){if(s.sel!==d.id)return ['tubes.'+d.id,-46,56];var N=s.slots.length;for(var k=0;k<N;k++){if(s.slots[k]&&!s.slots[(k+N/2)%N])return ['slotHot.'+s.rotor+'.'+((k+N/2)%N)+'.hs',0,46]}}return karsisizHalka(s)}},
     {ad:'Kapağı kapatmak',ipucu:'Rotor dengeli. <b>Kapağı kapat</b>.',ok:function(s){return s.f.closed||s.f.started},halka:KAPAK},
     {ad:'Hızı 4000 rpm’e ayarlamak',ipucu:'Ekrana bak: önceki kullanıcıdan kalan program duruyor. Ayar alanı <b>hız</b>dayken ayar düğmesiyle <b>4000 rpm</b> yap (kovalı rotor en fazla 4500 rpm).',ok:function(s){return (s.rpm>=4000&&s.rpm<=4500)||s.f.started},halka:function(s){return s.sel2==='v'?dugmeHalka(s.rpm>4500?-1:1)():['keys.select',0,40]}},
     {ad:'Süreyi 10 dakikaya ayarlamak',ipucu:'<b>SELECT</b> ile süre alanına geç; süreyi <b>10:00</b> yap.',ok:function(s){return (s.sec>=600&&s.sec<=900)||s.f.started},halka:function(s){return s.sel2==='t'?dugmeHalka(s.sec>900?-1:1)():['keys.select',0,40]}},
@@ -1673,7 +1675,7 @@ function siraPanel(a){var s=S(),g=a.sira.adim[SR.k],h='';
  h+='<div class="ask"><b class="sraB">✋ SIRA SENDE</b>'+a.ask+'<span class="sraN">Arada <b>Devam</b> yok: bütün iş bitince karnen kendiliğinden açılır.</span>'+(uyari?'<small>'+uyari+'</small>':'')+'</div>';
  if(a.canli)h+='<div class="canli" id="dCanli"></div>';
  if(a.dugme)h+='<div class="sraA"><b>ARAÇLAR</b><div class="alt">'+dugmeler(a).map(function(d,k){return '<button class="is" data-dg="'+k+'">'+(typeof d[0]==='function'?d[0](s):d[0])+'</button>'}).join('')+'</div></div>';
- if(SR.sev>=1&&g)h+='<div class="not"><b class="nm">💡 İPUCU</b>'+g.ipucu+(SR.sev>=2?(g.halka?'<br><i>Sarı halka nereye tıklayacağını gösteriyor.</i>':''):'')+'</div>';
+ if(SR.sev>=1&&g)h+='<div class="not"><b class="nm">💡 İPUCU</b>'+(typeof g.ipucu==='function'?g.ipucu(s):g.ipucu)+(SR.sev>=2?(g.halka?'<br><i>Sarı halka nereye tıklayacağını gösteriyor.</i>':''):'')+'</div>';
  if(!kH&&g&&SR.sev<2)h+='<div class="alt"><button class="ince sraI" id="dIpucu">'+(SR.sev?'💡 Daha fazla ipucu: nereye tıklayacağımı göster':'💡 İpucu')+'</button></div>';
  var gd=geriDurum();h+='<div class="alt"><button id="dGeri" class="geriAl"'+(gd?'':' disabled')+'>'+(gd==='al'?'↶ Geri al':'‹ Geri')+'</button></div>';
  return h}
