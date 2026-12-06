@@ -258,6 +258,9 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   hedefte de), C6 ön ıslatmada pistonu uç dışarıdayken bırakma. Havada durak adımlarında `geriTam` kabarcığı ve daldırmayı birlikte
   geri alır. Bitirmeye kaynak tüp kapağını kapatma adımı (`srckapak`, `S.srcKapali`; kapalı tüpe girilmez). pipstok ve pipdcm'de
   azalan ipucu (`azIpucu`); `tests/dersler.js` gerekirse "💡 İpucu göster"e basar. Ön ıslatılmamış DCM ucu 1 sn'de damlar.
+  Kullanıcı kararları: pipet derslerinde sonuç kartı yok (`sonucKarti` kapalı; sonuç ders panelinde), uç yakın görünüm sağ altta
+  (sağ üstte piston paneli; boyu genişliğe göre, uç atığını örtmez), çeker ocak gösterilmez ve metinlerde geçmez, terazi ve
+  piston panelindeki TARTI yalnız hedef tüpteki sıvıyı gösterir (`tartiV`).
   **Parça 4 (görünüş):** ortak sıvı dolgusu `dolguYap`/`siviDolgu` (uç, kaynak, hedef tüp; LatheGeometry, seviye ~0,7 sn'de yumuşak
   değişir, üstte menisküs halkası, uçta koyu kontur); belirgin renkler `ucRenk` (su mavi, ara stok lila, DCM sarımsı, kan kendi rengi).
   Hedef mikrotüpün gri tutucusu alçaltıldı (eskiden konik dibi ve sıvıyı örtüyordu; seviye `dstH`). Sağ üstte "🔍 Uç yakın görünüm"
