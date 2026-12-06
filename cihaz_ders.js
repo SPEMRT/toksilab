@@ -1360,7 +1360,7 @@ var L=DERS[D],ADIM=L?L.adim:[],SORU=L?L.soru:[];
    ikinci basışta halkayla gösterir. Kritik hata durdurur (↶ Geri al), küçük hatalar sonda karnede. Alt hedef = ok olmayan ilki. */
 ADIM.forEach(function(a){if(!a.sira)return;var R=a.sira;
  a.ok=function(s){return (R.bitti?R.bitti(s):siraK(a,s)>=R.adim.length)&&!siraKritik(a,s)};
- a.hata=function(){var k=siraKritik(a,S());if(!k)return '';SR.kritik[k.id]=k;return '<b>Dur!</b> '+k.m+' Bir şey ters gitti. Neden olduğunu düşün, sonra <b>↶ Geri al</b> ile geri dön ve düzelt.'};
+ a.hata=function(){var k=siraKritik(a,S());if(!k)return '';SR.kritik[k.id]=k;return '<b>Dur!</b> '+k.m+' Bir şey ters gitti. Neden olduğunu düşün (bulamazsan <b>💡 Neden durdum?</b>), sonra <b>↶ Geri al</b> ile geri dön ve düzelt.'};
  a.halka=function(s){if(kH)return ['#dGeri',0,0];if(SR.sev<2)return null;var g=R.adim[siraK(a,s)];if(!g||!g.halka)return null;return typeof g.halka==='function'?g.halka(s):g.halka}});
 
 /* ---------- görünüm ---------- */
@@ -1588,6 +1588,7 @@ function ciz(){
  var g=P.querySelector('#dGeri'),n=P.querySelector('#dIleri');
  if(g)g.onclick=geriAl;if(n)n.onclick=function(){adimKaydi();git(i+1)};
  var kb=P.querySelector('#dKotu');if(kb)kb.onclick=kotuGeri;
+ var nb=P.querySelector('#dNeden');if(nb)nb.onclick=function(){var k=siraKritik(ADIM[i],S());if(!k)return;SR.neden[k.id]=1;SR.ipucu++;ciz()};
  var ib=P.querySelector('#dIpucu');if(ib)ib.onclick=a.sira?siraIpucu:function(){ipucuDurum().acik=true;ciz()};
  P.querySelectorAll('.sraD').forEach(function(b){b.onclick=function(){ac(b.dataset.ders)}});
  var t=P.querySelector('#dTut');if(t){t.addEventListener('pointerdown',function(e){e.preventDefault();try{t.setPointerCapture(e.pointerId)}catch(_){}window.startPress()});['pointerup','pointercancel'].forEach(function(ev){t.addEventListener(ev,function(){window.endPress()})})}
@@ -1724,7 +1725,7 @@ document.addEventListener('pointerdown',function(e){if(!e.target.closest||!e.tar
 /* Sıra sende durumu: k şimdiki alt hedef, sev ipucu basamağı (0 yok, 1 yazı, 2 halka), ipucu basış sayısı, alt hedef başına en yüksek basamak,
    kritik ve küçük hatalar (geri alınsa da karnede kalır) */
 var SR={i:-1,k:-1,sev:0,ipucu:0,ipK:{},kritik:{},kucuk:{}};
-function siraSR(){if(SR.i!==i)SR={i:i,k:-1,sev:0,ipucu:0,ipK:{},kritik:{},kucuk:{}};return SR}
+function siraSR(){if(SR.i!==i)SR={i:i,k:-1,sev:0,ipucu:0,ipK:{},kritik:{},kucuk:{},neden:{}};return SR}
 function siraK(a,s){var L2=a.sira.adim;for(var k=0;k<L2.length;k++){if(!L2[k].ok(s))return k}return L2.length}
 function siraKritik(a,s){var L2=a.sira.kritik||[];for(var k=0;k<L2.length;k++){if(L2[k].kosul(s))return L2[k]}return null}
 function siraTik(a,s){siraSR();var k=siraK(a,s);if(k!==SR.k){SR.k=k;SR.sev=0;ciz()}
@@ -1737,6 +1738,10 @@ function siraPanel(a){var s=S(),g=a.sira.adim[SR.k],h='';
  if(a.canli)h+='<div class="canli" id="dCanli"></div>';
  if(a.dugme)h+='<div class="sraA"><b>ARAÇLAR</b><div class="alt">'+dugmeler(a).map(function(d,k){return '<button class="is" data-dg="'+k+'">'+(typeof d[0]==='function'?d[0](s):d[0])+'</button>'}).join('')+'</div></div>';
  if(SR.sev>=1&&g)h+='<div class="not"><b class="nm">💡 İPUCU</b>'+(typeof g.ipucu==='function'?g.ipucu(s):g.ipucu)+(SR.sev>=2?(g.halka?'<br><i>Sarı halka nereye tıklayacağını gösteriyor.</i>':''):'')+'</div>';
+ /* kritik hatada 💡 nedeni söyler (ipucu sayılır); söylenmeden önce yalnız "Dur!" */
+ var kk=kH?siraKritik(a,s):null;
+ if(kk){if(SR.neden[kk.id])h+='<div class="not"><b class="nm">💡 NEDEN DURDUN?</b>'+kk.kotu+' <b>↶ Geri al</b> ile hatadan önceki ana dön.</div>';
+  else h+='<div class="alt"><button class="ince sraI" id="dNeden">💡 Neden durdum? (ipucu sayılır)</button></div>'}
  if(!kH&&g&&SR.sev<2)h+='<div class="alt"><button class="ince sraI" id="dIpucu">'+(SR.sev?'💡 Daha fazla ipucu: nereye tıklayacağımı göster':'💡 İpucu')+'</button></div>';
  var gd=geriDurum();h+='<div class="alt"><button id="dGeri" class="geriAl"'+(gd?'':' disabled')+'>'+(gd==='al'?'↶ Geri al':'‹ Geri')+'</button></div>';
  return h}

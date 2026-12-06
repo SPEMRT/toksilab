@@ -220,7 +220,8 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   **Sıra sende** (her cihazın son dersi; santrifüj `sensira`, terazi `tersira`, pipet `pipsira`): adımda
   `sira:{adim:[{ad,ipucu,ok(s),halka}],kritik:[{id,m,ders,kotu,kosul(s)}],kucuk:[...],bitti?(s)}`. Panelde yalnız hedef +
   ARAÇLAR + 💡 İpucu (1. basış yazı, 2. basış sarı halka); geçerli alt hedef = `ok`'u yanlış olan ilki, bu yüzden `ok`'lar birikimli
-  yazılır (`||s.f.started`). Kritik hata "Dur!" + ↶ Geri al (neden söylenmez); küçük hatalar karnede. Karne: ⭐⭐⭐ ipucusuz ve
+  yazılır (`||s.f.started`). Kritik hata "Dur!" + ↶ Geri al; neden kendiliğinden söylenmez, "💡 Neden durdum?" düğmesi (`#dNeden`, kullanıcı isteği) kritiğin
+  `kotu` metnini gösterir ve ipucu sayılır (`SR.neden`, `SR.ipucu`); küçük hatalar karnede. Karne: ⭐⭐⭐ ipucusuz ve
   hatasız, ⭐⭐ ipucu, ⭐ hata; en iyi yıldız `toksilab_ders_v1`'de. Arada Devam yok, iş bitince karne açılır. Terazi `ws` görevi
   (5,00 mg, `gizli`): seviye bozuk {x:2,y:0} başlar (x+y çift olmalı, yoksa kabarcık ortalanamaz). Robot sira adımında araç
   düğmelerine basmaz; halka yoksa 💡 İpucu'na basar.
