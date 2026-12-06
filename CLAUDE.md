@@ -422,6 +422,10 @@ Testler `tests/` klasöründe; ayrıntı `tests/README.md`. İlk kullanımda bir
 | SPE Kendini Dene yerleşimi (`LAY`, `PIP_PARCA`) | `node tests/yerlesim.js` |
 | Kendini Dene (`kendini_dene*.js`, santrifüj/pipet/terazi/SPE görev kısmı) | `node tests/kendini_dene.js [TL-02-T …]` (tek görevleri `&tek=1` ile açar; 11 görev, doğru + hatalı yol; `YOL=dogru\|hatali`; SPE görevi ~3 dk; TL-01-S hatalı yol pH penceresini kapatma kurallarını da denetler) |
 
+- Kapsam (kullanıcı kararı): yalnız tek bir sayfa değiştiyse smoke testi yalnız o sayfada (`node tests/smoke.js <sayfa>.html`);
+  ortak dosya değiştiyse (`cihaz_ders.js`, `maskot.js`, `anamenu.js`, `egitim_cubugu.js`, `geri_al.js`, `kendini_dene*.js`, `ph_serit.js`)
+  bütün sayfalarda. Ders testlerinde yalnız değişen ya da etkilenen dersler (`node tests/dersler.js "<sayfa>?ders=<id>"`); bütün dersler
+  kullanıcı isteyince ya da büyük bir ortak değişiklikte.
 - Sonucu kullanıcıya bildir; başarısız test varsa nedenini incele (simülasyon hatası mı, test robotunun eksiği mi) ve açıkça söyle.
 - Yeni bir derste halkanın göstermediği, öğrencinin karar verdiği bir adım varsa robot takılabilir:
   `tests/dersler.js` içindeki `COZUM` listesine o adım için kısa bir tarif ekle.
