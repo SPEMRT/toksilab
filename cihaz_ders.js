@@ -1,7 +1,7 @@
 /* MY ToksiLab · Rehberli dersler: 3B cihaz sayfaları
    Sayfa doğrudan rehberli açılır; ?ders= yoksa bölüm listesi gösterilir.
    Serbest kullanım aynı sayfada açılır (?serbest=1): görev yok, solda yalnız ⚙ Kontroller eklenir, sağ panel küçültülebilir.
-   santrifuj_pilot.html?ders=sentani | senkan | senlle | senepp | sensic  (tanıma · kandan plazma · faz ayırma · protein çöktürme · soğutma ve kapak)
+   santrifuj_pilot.html?ders=sentani | senkan | senlle | senepp | sensic | sensira  (tanıma · kandan plazma · faz ayırma · protein çöktürme · soğutma ve kapak · sıra sende)
    vorteks_pilot.html?ders=vortani | vorkul | vorlle   (tanıma · HS viali · ekstraksiyon)
    terazi_pilot.html?ders=terani | terkal | ter10      (tanıma · seviye ve kalibrasyon · 10 mg tartım)
    ultra_pilot.html?ders=ulttani | ultdeg              (tanıma · mobil faz degazlama)
@@ -245,6 +245,49 @@ ter10:{ad:'10,00 mg referans standart tartımı',ozet:'Birim, kayık, dara, spat
  ['Değer ne zaman kaydedilir?',['Kapı açıkken, madde eklenir eklenmez','Kapılar kapalı, ● KARARLI yazarken','Ekrandaki değer en yükseğe çıkınca'],1,'Açık kapıda değer hava akımıyla oynar.'],
  ['±0,10 mg aralığı aşıldı (ekranda 10,25 mg). Ne yaparsınız?',['Fazlayı spatulayla alıp atığa atarım','Fazlayı standart şişesine geri koyarım','Değeri 10,00 mg olarak kaydederim'],0,'Şişeye geri konan madde stoku kirletir; kaydedilen değer her zaman ekrandaki gerçek değerdir.'],
  ['Hedefe yaklaşınca nasıl eklenir?',['Spatulaya hafifçe vurarak, az az','Bol miktarda, tek seferde, hızlıca','Kayığı sallayarak, tozu yayarak'],0,'Büyük adımlarla hedef kolayca aşılır.']],
+ bitti:function(){S().done.w10=1}},
+
+/* Sıra sende: komutsuz 5,00 mg tartım (ortak motor: sira:{…}); seviye biraz bozuk gelir */
+tersira:{ad:'Sıra sende: 5,00 mg tart',ozet:'Komut yok: yeni bir standarttan 5,00 mg’ı kendin tart, balon jojeye aktar ve toparla. Takılırsan 💡 İpucu.',baslik:'TERAZİ · SIRA SENDE',mod:'use',gorev:'ws',
+ once:function(s){s.lev={x:2,y:1};s.cal=true;s.unit='g'},kur:function(){var s=S();s.viKapali=true;s.unit='g';s.sp='bol'},
+ adim:[
+ {bolum:'Giriş',b:'Sıra sende!',html:'<p>Yeni bir referans standarttan <b>5,00 mg</b> tartıp <b>balon jojeye</b> aktaracaksın. Kabul aralığı <b>± 0,10 mg</b> (4,90–5,10 mg).</p><p><b>Bu bölümde adım adım komut yok.</b> Ne yapacağını önceki derslerden biliyorsun: işe başlamadan önceki kontrollerden toparlamaya kadar kendin karar ver, kendin uygula.</p><ul><li>Takılırsan sağdaki <b>💡 İpucu</b> düğmesine bas: ilk basışta ne yapman gerektiği <b>yazar</b>, ikinci basışta <b>sarı halka</b> nereye tıklayacağını gösterir.</li><li>Ciddi bir hata yaparsan durdurulursun; ne olduğuna bak, <b>↶ Geri al</b> ile düzelt.</li><li>Spatulanın ekleme biçimi (bol / az) ve fazlayı alma düğmesi panelde <b>Araçlar</b> altında.</li><li>Sonunda bir karne alırsın: ipucusuz ve hatasız bitirirsen ⭐⭐⭐.</li></ul><p>Hazırsan <b>Devam</b>’a bas.</p>'},
+ {bolum:'Uygulama',ask:'Yeni referans standarttan <b>5,00 mg</b> (± 0,10 mg) tart, kaydet, <b>balon jojeye</b> aktar ve tezgâhı toparla.',canli:function(s){return ekran(s)+(acik(s)?' · kapı açık':'')},
+  dugme:[[function(s){return (s.sp==='bol'?'✓ ':'')+'Bol (normal ekleme)'},function(){S().sp='bol';window.render()}],[function(s){return (s.sp==='az'?'✓ ':'')+'Az (hafif vur)'},function(){S().sp='az';window.render()}],['Fazlayı al',function(){window.removeExcess()}]],
+  sira:{
+   adim:[
+    {ad:'Seviyeyi kontrol edip teraziyi düzlemek',ipucu:'İşe başlamadan önce sağ üstteki ekranda <b>su terazisine</b> bak: kabarcık ortada mı? Değilse öndeki <b>ayaklara</b> tıklayıp çevir; kabarcık her zaman yüksek tarafa kaçar.',ok:function(s){return window.levelOk()||!!s.res},halka:function(){var f=document.getElementById('fpop'),g=window.sugg(),L=g&&g[0]==='L';if(g&&f&&!f.hidden&&document.getElementById('fpT').textContent.indexOf(L?'Sol':'Sağ')===0)return ['#'+(g[1]>0?'fpCW':'fpCCW'),0,0];return [L?'footL':'footR',0,44]}},
+    {ad:'İç kalibrasyonu yapmak',ipucu:'Terazi düzlenince (ayak çevrilince) kalibrasyon bozulur. Kapılar kapalı, kefe boşken <b>Ayarlar → ⚖ İç kalibrasyon</b>.',ok:function(s){return (s.cal&&!s.calRun)||!!s.res},halka:function(s){return s.calRun?null:acik(s)?[s.tR?'sensR':'sensL',0,44]:s.menu?['#smCal',0,0]:['keyc',0,40]}},
+    {ad:'Birimi mg yapmak',ipucu:'Ekran <b>gram</b> gösteriyor. Miligram tartımda önce birimi <b>mg</b> yap: <b>Ayarlar</b> → mg.',ok:function(s){return s.unit==='mg'},halka:function(s){return s.menu?['#smMg',0,0]:['keyc',0,40]}},
+    {ad:'Doğru tartım kayığını almak',ipucu:'Tezgâhtan bir <b>tartım kayığı</b> al. Hangisi statik yük tutmaz?',ok:function(s){return s.held==='al'||s.boat==='al'||!!s.ev.transfer},halka:['ital',-14,60]},
+    {ad:'Kayığı kefeye koymak',ipucu:'Kapıyı aç (<b>sağ sensör</b>) ve kayığı <b>tartım kefesine</b> koy.',ok:function(s){return s.boat==='al'||(s.held==='al'&&s.heldPow>0)||!!s.ev.transfer},halka:kapiYaHedef(['panHot',0,60])},
+    {ad:'Darayı almak',ipucu:'Kapıyı kapat, değer <b>● KARARLI</b> olunca <b>→T← Dara</b>.',ok:function(s){return !!s.ev.tare&&(s.boat==='al'||s.heldPow>0||!!s.ev.transfer)},halka:function(s){return acik(s)?[s.tR?'sensR':'sensL',0,44]:['keyt',0,40]}},
+    {ad:'Standart şişesini açmak',ipucu:'<b>Referans standart</b> şişesinin kapağını aç: boş elle şişeye tıkla.',ok:function(s){return !s.viKapali||s.powder>0||!!s.ev.transfer},halka:['itvi',0,60]},
+    {ad:'Temiz spatula almak',ipucu:'<b>Temiz spatula kabından</b> bir spatula al.',ok:function(s){return s.held==='sp'||s.powder>0||!!s.ev.transfer},halka:['itsh',0,60]},
+    {ad:'Spatulaya madde almak',ipucu:'Spatula elindeyken <b>standart şişesine</b> tıkla: spatulaya madde alırsın.',ok:function(s){return s.spLoad||s.powder>0||!!s.ev.transfer},halka:['itvi',0,60]},
+    {ad:'Hedefe (4,90–5,10 mg) ulaşmak',ipucu:'Kapıyı açıp <b>kayığa</b> tıklayarak madde ekle. Hedefe yaklaşınca Araçlar’dan <b>Az (hafif vur)</b> seç; aşarsan <b>Fazlayı al</b>. Kapıyı kapatıp <b>● KARARLI</b> değeri oku: 4,900–5,100 mg.',ok:function(s){return Math.abs(s.powder-5)<=.1||!!s.ev.transfer},
+     halka:function(s){if(!acik(s))return ['sensR',0,44];if(s.powder>5.1)return ['#dersP [data-dg="2"]',0,0];if(s.powder>3.6&&s.sp==='bol')return ['#dersP [data-dg="1"]',0,0];if(!s.spLoad&&s.held==='sp')return ['itvi',0,60];return ['panHot',0,60]}},
+    {ad:'Kullanılmış spatulayı kirli kaba bırakmak',ipucu:'İşi biten spatula yıkamaya gider: hangi kaba?',ok:function(s){return (s.kirN||0)>0},halka:['itkir',0,60]},
+    {ad:'Standart şişesini kapatmak',ipucu:'Standart şişesi açık kaldı: boş elle şişeye tıklayıp <b>kapat</b>.',ok:function(s){return s.viKapali&&(s.powder>0||!!s.ev.transfer)},halka:['itvi',0,60]},
+    {ad:'Kararlı değeri kaydetmek',ipucu:'Kapılar kapalı ve <b>● KARARLI</b> yazarken ekrandaki <b>Kaydet</b> tuşuna bas.',ok:function(s){return !!(s.res&&s.res.ok)},halka:function(s){return acik(s)?[s.tR?'sensR':'sensL',0,44]:['keys',0,40]}},
+    {ad:'Dolu kayığı kefeden almak',ipucu:'Kapıyı aç ve <b>kefeye</b> tıklayarak dolu kayığı al.',ok:function(s){return (s.held==='al'&&s.heldPow>0)||!!s.ev.transfer},halka:kapiYaHedef(['panHot',0,60])},
+    {ad:'Maddeyi balon jojeye aktarmak',ipucu:'Kalibrasyon çözeltisi kesin hacim ister: maddeyi <b>balon jojeye</b> aktar.',ok:function(s){return !!s.ev.transfer&&s.fl.vol>0},halka:['volMid',0,80]},
+    {ad:'Boş kayığı atmak',ipucu:'Kayık tek kullanımlık: boş kayığı <b>atık kutusuna</b> at.',ok:function(s){return (s.atikN||0)>0},halka:['itatik',0,60]},
+    {ad:'Kapıyı kapatmak',ipucu:'Terazinin <b>kapısını kapat</b> (sağ sensör).',ok:function(s){return !acik(s)},halka:['sensR',0,44]},
+    {ad:'Boş kefede ekranı sıfırlamak',ipucu:'Ekran eksi gösteriyor: kefe boşken <b>→0← Sıfırla</b>.',ok:function(s){return !s.boat&&!s.tare&&Math.abs(s.disp)<.05},halka:['keyz',0,40]}],
+   kritik:[
+    {id:'seviye',m:'Su terazisine bak: kabarcık <b>kırmızı</b>, ortada değil.',ders:'terkal',kotu:'Terazi düzlenmeden tartıma başlandı: eğik terazi yanlış tartar.',kosul:function(s){return s.powder>0&&!window.levelOk()}},
+    {id:'kal',m:'Tartıma başladın ama terazi bu yerinde, bu hâliyle <b>kalibre edilmedi</b>.',ders:'terkal',kotu:'Terazi düzlendikten sonra iç kalibrasyon yapılmadan tartıldı.',kosul:function(s){return s.powder>0&&!s.cal}},
+    {id:'plastik',m:'Ekrandaki değer yavaşça <b>kayıyor</b>; ● KARARLI gelmiyor.',ders:'ter10',kotu:'Plastik kayık kullanıldı: statik yük değeri kaydırır. Alüminyum kayık seçilir.',kosul:function(s){return s.boat==='pl'}},
+    {id:'dara',m:'Madde eklendi; ekran kayığın ağırlığını da tartıyor.',ders:'ter10',kotu:'Darası alınmadan madde eklendi: ekran kayık + madde gösterir.',kosul:function(s){return s.powder>0&&!!s.boat&&!s.ev.tare}},
+    {id:'dokme',m:'Madde <b>kefeye</b> döküldü.',ders:'ter10',kotu:'Madde kayık olmadan döküldü: kayıp ve kefe kirlendi.',kosul:function(s){return s.spill>0}},
+    {id:'temiz',m:'Temiz spatula kabı <b>kırmızıya</b> döndü.',ders:'ter10',kotu:'Kullanılmış spatula temiz kaba kondu: çapraz bulaşma.',kosul:function(s){return !!s.temizKirli}},
+    {id:'acik',m:'Kayıt <b>kırmızı</b> işaretlendi (KAYIT ⚠).',ders:'ter10',kotu:'Kapı açıkken kaydedildi: değer hava akımıyla oynuyordu.',kosul:function(s){return !!(s.res&&s.res.acik)}},
+    {id:'erlen',m:'Madde <b>erlene</b> boşaltıldı.',ders:'ter10',kotu:'Madde erlene aktarıldı: kalibrasyon çözeltisi kesin hacim ister, balon joje kullanılır.',kosul:function(s){return s.fl.erl>0}}],
+   kucuk:[
+    {id:'birim',ders:'ter10',kotu:'Tartıma gram biriminde başlandı: miligram tartımda birim önce mg yapılır.',kosul:function(s){return s.powder>0&&s.unit!=='mg'}},
+    {id:'kayitRed',ders:'ter10',kotu:'Kayıt bir kez kabul edilmedi (değer aralık dışındaydı ya da bir hazırlık eksikti).',kosul:function(s){return !!(s.res&&!s.res.ok&&!s.res.acik)}}]}}],
+ soru:[],
  bitti:function(){S().done.w10=1}}
 };
 /* rehberli derste her adımda yalnız yönlendirilen parça etkileşimli (adım metnine göre) */
@@ -254,8 +297,8 @@ ter10:{ad:'10,00 mg referans standart tartımı',ozet:'Birim, kayık, dara, spat
   ['<b>kayığa</b>','sens pan'],['Az (hafif vur)','sens pan'],['Kaydet</b>','key:s'],['dolu kayığı','sens pan'],['balon jojeye','item:vol'],['sensör','sens']];
  for(var k=0;k<M.length;k++)if(t.indexOf(M[k][0])>=0){a.izin=M[k][1]?M[k][1].split(' '):[];return}})});
 return {sayfa:'terazi_pilot.html',hazir:'__bal',ad:'ANALİTİK TERAZİ',model:'MY-Terazi µ6',adTam:'Analitik terazinin',
- acl:'Teraziyi üç kısa bölümde, adım adım öğrenin. Sırayla ilerlemeniz önerilir; her bölüm 3–6 dakika sürer.',
- GM:{parts:'terani',level:'terkal',w10:'ter10',w5:'ter10'},AD:AD,ADI:ADI,DERS:DERS,SIRA:['terani','terkal','ter10'],
+ acl:'Teraziyi üç kısa bölümde, adım adım öğrenin; sonunda <b>Sıra sende</b> bölümünde komutsuz kendin uygula. Sırayla ilerlemeniz önerilir; her bölüm 3–6 dakika sürer.',
+ GM:{parts:'terani',level:'terkal',w10:'ter10',w5:'ter10'},AD:AD,ADI:ADI,DERS:DERS,SIRA:['terani','terkal','ter10','tersira'],
  senkron:function(s,o){if(o.terani&&o.terani.bitti)s.done.parts=1;if(o.terkal&&o.terkal.bitti)s.done.level=1;if(o.ter10&&o.ter10.bitti)s.done.w10=1},
  /* derste ve görevde fareyle sensörün üstünde durmak kapıyı açmaz (sayfa window.__izin varken bekler); fare nesnenin adını gösterir */
  kur:function(){}};
@@ -347,6 +390,8 @@ var KAPAK=function(s){return s&&s.lid==='open'?['lid',0,70]:['lidH',-10,80]};
 function tupHalka(tur,yk){return function(s){var L=s.tray.filter(function(t){return (tur?tur.indexOf(t.kind)>=0:true)&&t.where==null}).map(function(t){return ['tubes.'+t.id,yk||-46,56]});
  var N=s.slots.length;if(s.sel){for(var k=0;k<N;k++){if(s.slots[k]&&!s.slots[(k+N/2)%N]){L.unshift(['slotHot.'+s.rotor+'.'+((k+N/2)%N)+'.hs',0,46]);break}}}return L.length?L:null}}
 /* ayar düğmesi açılır kutusu açıksa halka sağ/sol düğmede */
+/* seçili tüp için yuva: karşısı boş kalmış tüpün karşısı, yoksa karşısıyla birlikte boş ilk yuva */
+function yuvaHalka(s){var N=s.slots.length,h=N/2,k;for(k=0;k<N;k++){if(s.slots[k]&&!s.slots[(k+h)%N])return ['slotHot.'+s.rotor+'.'+((k+h)%N)+'.hs',0,46]}for(k=0;k<h;k++){if(!s.slots[k]&&!s.slots[k+h])return ['slotHot.'+s.rotor+'.'+k+'.hs',0,46]}return null}
 function dugmeHalka(yon){return function(){var k=document.getElementById('kpop');return k&&!k.hidden?['#'+(yon<0?'kL':'kR'),0,0]:['keys.knob',0,54]}}
 function ac_(){return {bolum:'Hazırlık',ask:'<b>Kapağa</b> tıklayarak kapağı açın.',oto:1,halka:KAPAK,izin:['lid'],ok:function(s){return s.lid==='open'}}}
 function kapat_(){return {bolum:'Çalıştırma',ask:'<b>Kapağa</b> tıklayarak (sarı halkanın gösterdiği yere) <b>kapağı kapatın</b>.',halka:KAPAK,izin:['lid'],ok:function(s){return s.lid==='closed'&&s.f.closed},
@@ -522,12 +567,50 @@ sensic:{ad:'Sıcaklık, ön soğutma ve kapak kontrolü',ozet:'Sıcaklığı 4 �
  ['Yöntemde “4 °C’de santrifüj edildi” yazıyorsa ne yapılır?',['Sıcaklık 4 °C’ye ayarlanır, hemen başlatılır','Ayar 4 °C; tüpler konmadan önce ön soğutma yapılır','Tüpler buzdolabında bekler, cihaz oda sıcaklığında çalışır'],1,'Soğumamış haznede numune ilk dakikalarda ısınır; analitler bozunabilir.'],
  ['Ön soğutma sırasında kapak nasıl olmalı?',['Açık','Kapalı'],1,'Açık haznede soğuk hava kaçar, hazne soğumaz.'],
  ['Kapağı gevşek bir tüp santrifüjlenirse ne olur?',['Bir şey olmaz; hazne kapağı tüpü bastırır','Kapak açılabilir; tüp sızdırır, hazne kirlenir','Tüp daha hızlı soğur, numune iyi korunur'],1,'Her tüpün kapağı santrifüjden önce kontrol edilir.'],
- ['Organik çözücülü tüpün gazı alındıktan sonra ne yapılır?',['Kapak gevşek bırakılır','Kapak yeniden sıkıca kapatılır'],1,'Gevşek kalan kapak santrifüjde sızdırır.']]}
+ ['Organik çözücülü tüpün gazı alındıktan sonra ne yapılır?',['Kapak gevşek bırakılır','Kapak yeniden sıkıca kapatılır'],1,'Gevşek kalan kapak santrifüjde sızdırır.']]},
+
+/* Sıra sende: komutsuz uygulama (ortak motor: adımda sira:{…}); ipucu yalnız istenince */
+sensira:{ad:'Sıra sende: kan tüplerini santrifüjle',ozet:'Komut yok: 5 kan tüpünü 4000 rpm, 10 dakika, 4 °C’de kendin santrifüjle. Takılırsan 💡 İpucu.',baslik:'SANTRİFÜJ · SIRA SENDE',mod:'use',gorev:'kan',
+ kur:function(){KUR('buc')();var s=S();s.lid='closed';s.tset=20;s.temp=22;s.cool=false;s.sel2='v';s.tray.forEach(function(t){t.cap=t.id!=='K3'})},
+ adim:[
+ {bolum:'Giriş',b:'Sıra sende!',html:'<p>Laboratuvara <b>5 kan tüpü</b> geldi (her biri 4,0 mL). Plazmayı ayırmak için onları <b>4000 rpm, 10 dakika, 4 °C</b>’de santrifüjle.</p><p><b>Bu bölümde adım adım komut yok.</b> Ne yapacağını önceki derslerden biliyorsun: kendin karar ver, kendin uygula.</p><ul><li>Takılırsan sağdaki <b>💡 İpucu</b> düğmesine bas: ilk basışta ne yapman gerektiği <b>yazar</b>, ikinci basışta <b>sarı halka</b> nereye tıklayacağını gösterir.</li><li>Ciddi bir hata yaparsan durdurulursun; ne olduğuna bak, <b>↶ Geri al</b> ile düzelt.</li><li>Denge tüpü, ön soğutma ve tüp kapağı için gereken düğmeler panelde <b>Araçlar</b> altında.</li><li>Sonunda bir karne alırsın: ipucusuz ve hatasız bitirirsen ⭐⭐⭐.</li></ul><p>Hazırsan <b>Devam</b>’a bas.</p>'},
+ {bolum:'Uygulama',ask:'Laboratuvara gelen <b>5 kan tüpünü</b> (4,0 mL) <b>4000 rpm · 10 dakika · 4 °C</b>’de santrifüjle ve sonuca bak.',canli:function(s){return ekran(s)+'\n'+sicak(s)},
+  dugme:[['❄ Ön soğutma (FAST TEMP)',function(){window.onSogutma()}],
+   ['Denge: 3,5 mL su',function(){window.makeBalance(3.5)}],['Denge: 4,0 mL su',function(){window.makeBalance(4)}],['Denge: 4,2 mL su',function(){window.makeBalance(4.2)}],['Denge: 4,5 mL su',function(){window.makeBalance(4.5)}],
+   [function(s){var t=s.sel&&tup(s.sel);return t?'🔒 '+t.n+': kapağı sık':'🔒 Seçili tüpün kapağını sık'},function(){var s=S();if(!s.sel){var y=document.getElementById('say');if(y)y.innerHTML='Önce rafta bir tüpe tıklayıp seç.';return}window.kapakSik(s.sel);s.sel=null;window.render()}]],
+  sira:{
+   adim:[
+    {ad:'Sıcaklığı 4 °C’ye ayarlamak',ipucu:'Önce sıcaklığı ayarla: <b>SELECT</b> ile ayar alanını sıcaklığa getir (ekranda °C), sonra ayar düğmesiyle <b>4 °C</b> yap.',ok:function(s){return s.tset===4||s.f.started},halka:function(s){return s.sel2==='c'?dugmeHalka(s.tset>4?-1:1)():['keys.select',0,40]}},
+    {ad:'Ön soğutmayı başlatmak',ipucu:'Kapak kapalıyken <b>❄ Ön soğutma</b>yı başlat: tüpler soğuk hazneye girsin.',ok:function(s){return s.cool||s.f.started||s.temp<=s.tset+.5},halka:function(s){return s.lid==='open'?KAPAK(s):['#dersP [data-dg="0"]',0,0]}},
+    {ad:'Haznenin soğumasını beklemek',ipucu:'Hazne <b>4 °C</b>’ye inene kadar bekle; panelde hazne sıcaklığını izle.',ok:function(s){return s.temp<=s.tset+.5||s.f.started},halka:null},
+    {ad:'Kapağı açmak',ipucu:'Hazne soğudu. <b>Kapağı aç</b>.',ok:function(s){return s.f.opened},halka:KAPAK},
+    {ad:'Gevşek kapaklı tüpü bulup sıkmak',ipucu:'Santrifüjden önce her tüpün kapağı kontrol edilir: <b>biri gevşek</b> (kapağı biraz yukarıda ve eğik). O tüpe tıklayıp seç, sonra Araçlar’da <b>🔒 kapağı sık</b>.',ok:function(s){return s.tray.every(function(t){return t.cap!==false})},halka:function(s){return s.sel==='K3'?['#dersP [data-dg="5"]',0,0]:['tubes.K3',-46,56]}},
+    {ad:'Kan tüplerini rotora dizmek',ipucu:'Kan tüplerini rotora yerleştir: tüpe tıkla, sonra bir yuvaya. Her tüpün <b>karşısına</b> (8 yuva ötesi) bir tüp gelsin.',ok:function(s){return s.tray.filter(function(t){return t.kind==='blood'}).every(function(t){return t.where!=null})},halka:function(s){var t=s.sel&&tup(s.sel);return t&&t.kind==='blood'&&t.where==null?yuvaHalka(s):tupHalka(['blood'])(s)}},
+    {ad:'Denge tüpüyle rotoru dengelemek',ipucu:'5 tek sayı: bir tüp karşısız kaldı. Araçlar’dan kanla <b>aynı ağırlıkta</b> su dolu denge tüpü hazırla (kan ≈ 1,06 g/mL) ve karşısız tüpün karşısına koy.',ok:function(s){return s.f.placed},
+     halka:function(s){var d=s.tray.filter(function(t){return t.kind==='water'})[0];if(!d)return ['#dersP [data-dg="3"]',0,0];if(d.where==null){if(s.sel!==d.id)return ['tubes.'+d.id,-46,56];var N=s.slots.length;for(var k=0;k<N;k++){if(s.slots[k]&&!s.slots[(k+N/2)%N])return ['slotHot.'+s.rotor+'.'+((k+N/2)%N)+'.hs',0,46]}}return null}},
+    {ad:'Kapağı kapatmak',ipucu:'Rotor dengeli. <b>Kapağı kapat</b>.',ok:function(s){return s.f.closed||s.f.started},halka:KAPAK},
+    {ad:'Hızı 4000 rpm’e ayarlamak',ipucu:'Ekrana bak: önceki kullanıcıdan kalan program duruyor. Ayar alanı <b>hız</b>dayken ayar düğmesiyle <b>4000 rpm</b> yap (kovalı rotor en fazla 4500 rpm).',ok:function(s){return (s.rpm>=4000&&s.rpm<=4500)||s.f.started},halka:function(s){return s.sel2==='v'?dugmeHalka(s.rpm>4500?-1:1)():['keys.select',0,40]}},
+    {ad:'Süreyi 10 dakikaya ayarlamak',ipucu:'<b>SELECT</b> ile süre alanına geç; süreyi <b>10:00</b> yap.',ok:function(s){return (s.sec>=600&&s.sec<=900)||s.f.started},halka:function(s){return s.sel2==='t'?dugmeHalka(s.sec>900?-1:1)():['keys.select',0,40]}},
+    {ad:'Başlatmak',ipucu:'Ayarlar tamam. Kırmızı <b>START/STOP</b> tuşuna bas.',ok:function(s){return s.phase!=='idle'||!!s.result},halka:['keys.start',0,40]},
+    {ad:'Rotorun durmasını beklemek',ipucu:'Santrifüj çalışıyor. Rotor <b>tamamen durana</b> kadar bekle; kapak ancak o zaman açılır.',ok:function(s){return !!s.result},halka:null},
+    {ad:'Kapağı açıp sonuca bakmak',ipucu:'Rotor durdu. <b>Kapağı aç</b> ve tüplere bak.',ok:function(s){return s.f.done},halka:KAPAK}],
+   kritik:[
+    {id:'imb',m:'Cihaz titreyip <b>durdu</b>; ekranda <b>Imb</b> yazıyor.',ders:'senkan',kotu:'Rotor dengesizken çalıştırıldı: cihaz titreyip durdu. Tüpler karşılıklı ve eşit ağırlıkta olmalı.',kosul:function(s){return s.phase==='error'||s.msg==='Imb'}},
+    {id:'hiz',m:'Cihaz <b>başlamadı</b>; ekranda <b>Err</b> yazıyor.',ders:'senkan',kotu:'Takılı rotorun sınırının (4500 rpm) üstünde bir hızla başlatma denendi.',kosul:function(s){return s.msg==='Err'&&s.rpm>4500}},
+    {id:'sizinti',m:'Haznede <b>sıvı</b> var: bir tüp sızdırmış.',ders:'sensic',kotu:'Kapağı gevşek tüp santrifüjlendi ve sızdırdı: numune kaybı, biyolojik tehlike.',kosul:function(s){return !!s.spill}},
+    {id:'ayrim',m:'Tüplere bak: plazma <b>bulanık</b>, hücreler tam çökmemiş.',ders:'senkan',kotu:'Hız ya da süre yetersizdi: plazma ayrılmadı.',kosul:function(s){return s.f.done&&s.tray.some(function(t){return t.kind==='blood'&&t.st&&t.st!=='ok'})}}],
+   kucuk:[
+    {id:'soguk',ders:'sensic',kotu:'Hazne soğumadan başlatıldı: numune ilk dakikalarda ısındı. Önce ön soğutma, hazne 4 °C olunca tüpler.',kosul:function(s){return s.f.started&&s.t0>s.tset+1}},
+    {id:'sicaklik',ders:'sensic',kotu:'Sıcaklık 4 °C’ye ayarlanmadan çalıştırıldı.',kosul:function(s){return s.f.started&&s.tset!==4}},
+    {id:'denge',ders:'senkan',kotu:'Denge tüpü kanla aynı ağırlıkta değildi: 4,0 mL kan ≈ 4,24 g, aynı ağırlık için ≈ 4,2 mL su.',kosul:function(s){var d=s.tray.filter(function(t){return t.kind==='water'})[0];return s.f.started&&!!d&&d.where!=null&&!/^4,2/.test(d.info)}}],
+   bitti:function(s){return !!s.result&&s.f.done}}}],
+ soru:[],
+ bitti:function(){S().done.kan=1}}
 
 };
 return {sayfa:'santrifuj_pilot.html',hazir:'__cen',sonucKarti:true,ad:'SANTRİFÜJ',model:'MY-Centri 320',adTam:'Santrifüjün',
- acl:'Cihazı beş kısa bölümde, adım adım öğrenin. Sırayla ilerlemeniz önerilir; her bölüm 4–6 dakika sürer.',
- GM:{parts:'sentani',kan:'senkan',lle:'senlle',epp:'senepp'},AD:AD,ADI:ADI,DERS:DERS,SIRA:['sentani','senkan','senlle','senepp','sensic'],
+ acl:'Cihazı beş kısa bölümde, adım adım öğrenin; sonunda <b>Sıra sende</b> bölümünde komutsuz kendin uygula. Sırayla ilerlemeniz önerilir; her bölüm 4–6 dakika sürer.',
+ GM:{parts:'sentani',kan:'senkan',lle:'senlle',epp:'senepp'},AD:AD,ADI:ADI,DERS:DERS,SIRA:['sentani','senkan','senlle','senepp','sensic','sensira'],
  senkron:function(s,o){['sentani:parts','senkan:kan','senlle:lle','senepp:epp'].forEach(function(x){x=x.split(':');if(o[x[0]]&&o[x[0]].bitti)s.done[x[1]]=1})},
  /* serbest kullanım sessiz sınavdır: uyarı ve sonuç kartı yok; her çalıştırma kaydedilir, ✅ İşi bitirdim ile rapor */
  serbest:{yerlesim:'kontrol',sessiz:true,
@@ -1207,6 +1290,12 @@ if(Q.get('gorev')&&C.GM[Q.get('gorev')]){Q.set('ders',C.GM[Q.get('gorev')]);Q.de
 var D=Q.get('ders')||'liste';
 var DERS=C.DERS,SIRA=C.SIRA;
 var L=DERS[D],ADIM=L?L.adim:[],SORU=L?L.soru:[];
+/* "Sıra sende" adımı (sira:{adim, kritik, kucuk, bitti}): komut ve halka yok; 💡 İpucu ilk basışta sıradaki alt hedefi yazar,
+   ikinci basışta halkayla gösterir. Kritik hata durdurur (↶ Geri al), küçük hatalar sonda karnede. Alt hedef = ok olmayan ilki. */
+ADIM.forEach(function(a){if(!a.sira)return;var R=a.sira;
+ a.ok=function(s){return (R.bitti?R.bitti(s):siraK(a,s)>=R.adim.length)&&!siraKritik(a,s)};
+ a.hata=function(){var k=siraKritik(a,S());if(!k)return '';SR.kritik[k.id]=k;return '<b>Dur!</b> '+k.m+' Bir şey ters gitti. Neden olduğunu düşün, sonra <b>↶ Geri al</b> ile geri dön ve düzelt.'};
+ a.halka=function(s){if(kH)return ['#dGeri',0,0];if(SR.sev<2)return null;var g=R.adim[siraK(a,s)];if(!g||!g.halka)return null;return typeof g.halka==='function'?g.halka(s):g.halka}});
 
 /* ---------- görünüm ---------- */
 var css=document.createElement('style');
@@ -1288,6 +1377,10 @@ css.textContent=
 '#dersP .liste button.bitti .no{background:#2DBE5B;color:#062126}'+
 '#dersP .liste b{display:block;font:700 17px "Barlow Condensed",sans-serif;letter-spacing:.02em}#dersP .liste small{display:block;font-weight:400;font-size:13px;color:#B9CBD0;line-height:1.35}'+
 '#dersP .liste em{font:600 11px "IBM Plex Mono",monospace;font-style:normal;color:#7FDCD0;white-space:nowrap}'+
+'#dersP .sraB{display:block;font:700 12px "IBM Plex Mono",monospace;color:#B7791F;letter-spacing:.1em;margin-bottom:3px}'+
+'#dersP .sraA{display:grid;gap:5px;background:#25333A;border-radius:12px;padding:8px 10px}#dersP .sraA>b{font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.08em;color:#9BB0B6}#dersP .sraA button.is{flex:1 1 45%;font-size:13px;padding:8px 8px}'+
+'#dersP button.sraI{background:#3A3520;color:#FFE45C;font-weight:700;font-size:14.5px;padding:10px}#dersP .sraY{font-size:30px;letter-spacing:4px}#dersP .sraK dd ul{margin:0 0 0 16px}#dersP button.sraD{display:inline;flex:none;padding:0 4px;color:#7FDCD0;text-decoration:underline}'+
+'#dersP .liste button.sira{border:1.5px solid #B7791F}'+
 '#dersHalka{position:fixed;z-index:12;pointer-events:none;border-radius:50%;border:4px solid #F2B632;box-shadow:0 0 0 3px rgba(242,182,50,.25),0 0 22px rgba(242,182,50,.9);transform:translate(-50%,-50%);animation:dersHal 1.1s infinite;display:none}'+
 '@keyframes dersHal{0%,100%{opacity:.55;scale:.92}50%{opacity:1;scale:1.06}}'+
 '@media (prefers-reduced-motion:reduce){#dersHalka{animation:none}}';
@@ -1395,7 +1488,7 @@ function liste(){
  var o=oku(),h='<div class="ust"><b>'+C.ad+'</b><span>'+C.model+'</span></div>';
  h+='<div class="acl">'+C.acl+'</div><div class="liste">';
  SIRA.forEach(function(id,k){var d=DERS[id],b=o[id]&&o[id].bitti;
-  h+='<button data-d="'+id+'" class="'+(b?'bitti':'')+'"><span class="no">'+(b?'✓':k+1)+'</span><span><b>'+d.ad+'</b><small>'+d.ozet+'</small></span><em>'+(b?'Tekrarla':'Başla ›')+'</em></button>'});
+  h+='<button data-d="'+id+'" class="'+(b?'bitti':'')+(d.adim.some(function(a){return a.sira})?' sira':'')+'"><span class="no">'+(b?'✓':k+1)+'</span><span><b>'+d.ad+'</b><small>'+d.ozet+'</small></span><em>'+(b&&o[id].yildiz?yildizY(o[id].yildiz)+'<br>':'')+(b?'Tekrarla':'Başla ›')+'</em></button>'});
  P.innerHTML=h+'</div>'+kdKart()+mkart('bekle','Merhaba, ben <b>'+(MK?MK.ad:'')+'</b>! Bir bölüm seç; derste yanında olacağım.')+cikis();cikisBagla();
  var kk=P.querySelector('#dKD');if(kk)kk.onclick=function(){kdAc(kk)};
  P.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){ac(b.dataset.d)}})}
@@ -1411,6 +1504,7 @@ function ciz(){
  h+='<div class="ust"><b>'+L.baslik+'</b><span>'+(i+1)+' / '+ADIM.length+'</span></div>';
  h+='<div class="bol">'+bolumler.map(function(b,k){return '<i class="'+(k<bi?'g':k===bi?'s':'')+'">'+b+'</i>'}).join('')+'</div>';
  if(a.test){h+=test()}
+ else if(a.sira){siraSR();h+=gecti?siraKarne(a):siraPanel(a)}
  else{
   var bek=!!a.ask&&!gecti;
   var km=gecti&&a.kotu?a.kotu(S()):'';
@@ -1427,7 +1521,8 @@ function ciz(){
  var g=P.querySelector('#dGeri'),n=P.querySelector('#dIleri');
  if(g)g.onclick=geriAl;if(n)n.onclick=function(){adimKaydi();git(i+1)};
  var kb=P.querySelector('#dKotu');if(kb)kb.onclick=kotuGeri;
- var ib=P.querySelector('#dIpucu');if(ib)ib.onclick=function(){ipucuDurum().acik=true;ciz()};
+ var ib=P.querySelector('#dIpucu');if(ib)ib.onclick=a.sira?siraIpucu:function(){ipucuDurum().acik=true;ciz()};
+ P.querySelectorAll('.sraD').forEach(function(b){b.onclick=function(){ac(b.dataset.ders)}});
  var t=P.querySelector('#dTut');if(t){t.addEventListener('pointerdown',function(e){e.preventDefault();try{t.setPointerCapture(e.pointerId)}catch(_){}window.startPress()});['pointerup','pointercancel'].forEach(function(ev){t.addEventListener(ev,function(){window.endPress()})})}
  P.querySelectorAll('[data-dg]').forEach(function(b){b.onclick=function(){if(GY){GY.once();GY.eylem()}dugmeler(a)[+b.dataset.dg][1]();if(dugmeler(a).some(function(d){return typeof d[0]==='function'}))ciz()}});
  P.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){if(cevap!==null)return;cevap=+b.dataset.c;if(cevap===SORU[sn][2])puan++;ciz()}});
@@ -1439,6 +1534,10 @@ function ciz(){
 function ruh(a){
  if(a.kocT!=null&&!gecti&&window.speKoc){var k=window.speKoc(a.kocT),ss=S(),lx=ss&&ss.log&&ss.log[0],sp=lx&&!lx.info&&ss.time-lx.t<150?(lx.ciddi?'':'⚠ ')+lx.msg:'';return [sp?'yanlis':k.ops?'bekle':k.h?'bak':'bekle',(sp?'<b style="color:#B3261E">'+sp+'</b><br>':'')+k.is]}
  if(a.test){if(sn>=SORU.length)return ['dogru','Tebrikler! Bölümü bitirdin.'];if(cevap===null)return ['bekle','Soruyu dikkatle oku, sonra yanıtla.'];return cevap===SORU[sn][2]?['dogru','Doğru!']:['yanlis','Olmadı; doğru yanıt işaretlendi. Açıklamayı oku.']}
+ if(a.sira){if(gecti){var yn=siraYildiz();return [yn===1?'bak':'dogru',yn===3?'Muhteşem! Tek başına, hatasız yaptın.':yn===2?'Aferin, bitirdin! Karnene bak.':'Bitirdin. Karnedeki notlara bak, sonra yeniden dene.']}
+  if(kH)return ['yanlis','Dur! Bir şey ters gitti. Ne olduğuna bak, sonra <b>↶ Geri al</b> ile düzelt.'];
+  if(SR.sev>=2)return ['bak','<b>Sarı halka</b> nereye dokunacağını gösteriyor.'];if(SR.sev===1)return ['bak','İpucunu oku. Hâlâ bulamazsan bir daha <b>💡</b>’ye bas.'];
+  return ['bak','Sıra sende! Ne yapacağını biliyorsun. Takılırsan <b>💡 İpucu</b>.']}
  if(uyari&&!gecti)return kH?['yanlis','Bu sık yapılan bir hata. Ne olduğunu gör, sonra <b>↶ Geri al</b> ile düzelt.']:['yanlis','Hmm… İpucunu okuyup bir daha dene.'];
  if(a.ask&&!gecti&&a.azIpucu&&ipucuDurum().acik&&!uyari)return ['bak','<b>Sarı halka</b> nereye dokunacağını gösteriyor.'];
  if(a.ask&&!gecti&&a.azIpucu&&!ipucuDurum().acik)return ['bak','Bu adımda halka yok: ne yapacağını görev metninden bul. Takılırsan <b>💡 İpucu göster</b>.'];
@@ -1517,7 +1616,7 @@ function git(n){if(n<0||n>=ADIM.length)return;GIRIS++;
  if(n<=UST&&i<UST){while(n<UST&&ADIM[n].oto)n++;i=n;gecti=n<UST?!!ADIM[n].ask:ustG;uyari='';hataM='';kH=false;ciz();return}
  ['tupTip','adTip','kpop'].forEach(function(id){var t=document.getElementById(id);if(t)t.hidden=true});if(window.__adimDegisti)try{window.__adimDegisti()}catch(e){}
  i=n;UST=Math.max(UST,n);ustG=false;gecti=false;uyari='';hataM='';kH=false;SONP=null;ciz()}
-function tamam(){var a=ADIM[i];if(a.oto){git(i+1);return}if(window.__adimDegisti)try{window.__adimDegisti()}catch(e){}gecti=true;if(i===UST)ustG=true;uyari='';ciz()}
+function tamam(){var a=ADIM[i];if(a.oto){git(i+1);return}if(window.__adimDegisti)try{window.__adimDegisti()}catch(e){}gecti=true;if(i===UST)ustG=true;uyari='';if(a.sira){siraSR();siraKaydet()}ciz()}
 function tik(){
  if(GY)geriGuncelle();
  if(SERB)return;var a=ADIM[i],s=S();if(!s||!a||a.test)return;
@@ -1525,6 +1624,7 @@ function tik(){
  if(a.ask&&!gecti){
   if(a.ok&&a.ok(s)){tamam();return}
   if(a.hata){var m=a.hata();if(m!==hataM){hataM=m;uyari=m;kH=!!m&&m.indexOf('↶ Geri al')>=0;ciz()}}
+  if(a.sira)siraTik(a,s);
   canli()}}
 /* parça tanıma: sayfanın kendi (gizlenmiş) açıklama balonundan hangi parçaya dokunulduğu okunur */
 function parcaTik(){
@@ -1551,6 +1651,35 @@ var IPUCU_GECIKME_SN=15,IPUCU_YANLIS=2,IP={i:-1,g:-1,t0:0,yanlis:0,acik:false};
 function ipucuDurum(){if(IP.i!==i||IP.g!==GIRIS)IP={i:i,g:GIRIS,t0:Date.now(),yanlis:0,acik:false};return IP}
 function ipucuVar(a){if(!a.azIpucu)return true;var p=ipucuDurum();if(!p.acik&&(p.yanlis>=IPUCU_YANLIS||Date.now()-p.t0>IPUCU_GECIKME_SN*1000)){p.acik=true;var b=document.getElementById('dIpucu');if(b)b.hidden=true;setTimeout(ciz,0)}return p.acik}
 document.addEventListener('pointerdown',function(e){if(!e.target.closest||!e.target.closest('#dIpucu'))ipucuDurum().t0=Date.now()},true);
+/* Sıra sende durumu: k şimdiki alt hedef, sev ipucu basamağı (0 yok, 1 yazı, 2 halka), ipucu basış sayısı, alt hedef başına en yüksek basamak,
+   kritik ve küçük hatalar (geri alınsa da karnede kalır) */
+var SR={i:-1,k:-1,sev:0,ipucu:0,ipK:{},kritik:{},kucuk:{}};
+function siraSR(){if(SR.i!==i)SR={i:i,k:-1,sev:0,ipucu:0,ipK:{},kritik:{},kucuk:{}};return SR}
+function siraK(a,s){var L2=a.sira.adim;for(var k=0;k<L2.length;k++){if(!L2[k].ok(s))return k}return L2.length}
+function siraKritik(a,s){var L2=a.sira.kritik||[];for(var k=0;k<L2.length;k++){if(L2[k].kosul(s))return L2[k]}return null}
+function siraTik(a,s){siraSR();var k=siraK(a,s);if(k!==SR.k){SR.k=k;SR.sev=0;ciz()}
+ (a.sira.kucuk||[]).forEach(function(x){if(!SR.kucuk[x.id]&&x.kosul(s))SR.kucuk[x.id]=x})}
+function siraIpucu(){var a=ADIM[i];siraSR();if(SR.sev>=2)return;SR.sev++;SR.ipucu++;SR.ipK[SR.k]=Math.max(SR.ipK[SR.k]||0,SR.sev);ciz()}
+function siraYildiz(){var h=Object.keys(SR.kritik).length+Object.keys(SR.kucuk).length;return h?1:SR.ipucu?2:3}
+function yildizY(n){return '⭐'.repeat(n)+'<span style="opacity:.3">'+'⭐'.repeat(3-n)+'</span>'}
+function siraPanel(a){var s=S(),g=a.sira.adim[SR.k],h='';
+ h+='<div class="ask"><b class="sraB">✋ SIRA SENDE</b>'+a.ask+(uyari?'<small>'+uyari+'</small>':'')+'</div>';
+ if(a.canli)h+='<div class="canli" id="dCanli"></div>';
+ if(a.dugme)h+='<div class="sraA"><b>ARAÇLAR</b><div class="alt">'+dugmeler(a).map(function(d,k){return '<button class="is" data-dg="'+k+'">'+(typeof d[0]==='function'?d[0](s):d[0])+'</button>'}).join('')+'</div></div>';
+ if(SR.sev>=1&&g)h+='<div class="not"><b class="nm">💡 İPUCU</b>'+g.ipucu+(SR.sev>=2?(g.halka?'<br><i>Sarı halka nereye tıklayacağını gösteriyor.</i>':''):'')+'</div>';
+ if(!kH&&g&&SR.sev<2)h+='<div class="alt"><button class="ince sraI" id="dIpucu">'+(SR.sev?'💡 Daha fazla ipucu: nereye tıklayacağımı göster':'💡 İpucu')+'</button></div>';
+ var gd=geriDurum();h+='<div class="alt"><button id="dGeri" class="geriAl"'+(gd?'':' disabled')+'>'+(gd==='al'?'↶ Geri al':'‹ Geri')+'</button><button class="p" id="dIleri" disabled>Devam ›</button></div>';
+ return h}
+function siraKarne(a){var n=siraYildiz(),R=a.sira,kendi=[],ipli=[];R.adim.forEach(function(g,k){(SR.ipK[k]?ipli:kendi).push(g.ad+(SR.ipK[k]===2?' (halkayla)':''))});
+ var hata=[].concat(Object.keys(SR.kritik).map(function(k){return SR.kritik[k]}),Object.keys(SR.kucuk).map(function(k){return SR.kucuk[k]}));
+ var h='<div class="kart sraK"><h4>Karne</h4><div class="sraY">'+yildizY(n)+'</div><p>'+(n===3?'Harika! Hiç ipucu almadan ve hatasız bitirdin.':n===2?'Hatasız bitirdin; '+SR.ipucu+' kez ipucu aldın. Bir dahaki sefere ipucusuz dene.':'Bitirdin, ama yolda hata yaptın. Aşağıdaki notlara bak ve yeniden dene.')+'</p>';
+ if(kendi.length)h+='<dl><div><dt>✓ KENDİN YAPTIKLARIN</dt><dd><ul>'+kendi.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></dd></div>';else h+='<dl>';
+ if(ipli.length)h+='<div><dt>💡 İPUCUYLA YAPTIKLARIN</dt><dd><ul>'+ipli.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></dd></div>';
+ if(hata.length)h+='<div><dt>⚠ DİKKAT ET</dt><dd><ul>'+hata.map(function(x){return '<li>'+x.kotu+(x.ders&&DERS[x.ders]?' <button class="ince sraD" data-ders="'+x.ders+'">↺ '+DERS[x.ders].ad+'</button>':'')+'</li>'}).join('')+'</ul></dd></div>';
+ h+='</dl></div>';var k2=SIRA.indexOf(D),sonra=SIRA[k2+1];
+ return h+'<div class="alt"><button id="dTekrar">↺ Tekrar dene</button><button class="p" id="dSonraki" data-d="'+(sonra||'liste')+'">'+(sonra?'Sonraki bölüm ›':'Bölümler ›')+'</button></div>'}
+function siraKaydet(){try{var o=oku(),e=o[D]||{},n=siraYildiz();o[D]={bitti:1,yildiz:Math.max(n,e.yildiz||0),son:n,t:Date.now()};localStorage.setItem(LS,JSON.stringify(o))}catch(e){}
+ if(L.bitti)try{L.bitti()}catch(e){}kdDugme();if(KDC&&window.KD&&window.KD.tebrikGerek(KDC.id))setTimeout(function(){window.KD.tebrik(KDC.id)},900)}
 /* rehberli derste her adımda yalnız o adımın parçasıyla etkileşim (sayfa onHot içinde sorar) */
 window.__izin=function(h){if(SERB||!L)return true;var a=ADIM[i];if(!a||a.test||!a.ask||gecti)return false;if(!a.izin)return true;
  return a.izin.some(function(p){return h===p||h.indexOf(p+':')===0})};

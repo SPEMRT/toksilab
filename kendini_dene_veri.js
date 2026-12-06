@@ -16,7 +16,7 @@ window.KD_VERI={
  /* gorevler boşsa cihaz "Yakında" görünür. Vorteks, ultrasonik banyo ve ultra saf su bilerek listede yok (kullanıcı kararı:
     ileride zincir görevlerin adımı olacaklar); listede olmayan cihazın sayfasında Kendini Dene düğmesi de çıkmaz. */
  cihazlar:[
-  {id:'santrifuj',ad:'Santrifüj',ic:'🌀',sayfa:'santrifuj_pilot.html',dersler:['sentani','senkan','senlle','senepp','sensic'],gorevler:['TL-01','TL-02','TL-03'],
+  {id:'santrifuj',ad:'Santrifüj',ic:'🌀',sayfa:'santrifuj_pilot.html',dersler:['sentani','senkan','senlle','senepp','sensic','sensira'],gorevler:['TL-01','TL-02','TL-03'],
    makaleOlcut:'rotor, hız, süre, sıcaklık',dersOlcut:'dengeleme, ön soğutma, kapak…'},
   {id:'terazi',ad:'Analitik terazi',ic:'⚖️',sayfa:'terazi_pilot.html',dersler:['terani','terkal','ter10'],gorevler:['TL-01-T','TL-02-T','TL-03-T'],
    makaleOlcut:'tartılan miktar, kayıt, balon jojeye aktarım',dersOlcut:'seviye, kalibrasyon, birim, kayık ve dara, spatula, kapılar…',
@@ -429,6 +429,6 @@ window.KD_VERI={
  /* ilgili derslerin adları (rapordaki kısayollar için) */
  /* başka sayfadaki dersler (rapordaki kısayol o sayfayı açar) */
  dersSayfa:{vorlle:'vorteks_pilot.html',phtani:'ph_pilot.html',pholc:'ph_pilot.html',phuyg:'ph_pilot.html'},
- dersAd:{vorlle:'Vorteks: sıvı-sıvı ekstraksiyon',pholc:'pH şeridi: ölçüm adımları',phuyg:'pH şeridi: üç çözelti',spetani:'Cihazı tanıma (SPE)',spesart:'Kartuş takma ve şartlandırma',speyuk:'Numune yükleme',speelu:'Yıkama, kurutma ve elüsyon',terani:'Cihazı tanıma (terazi)',terkal:'Seviye ve iç kalibrasyon',ter10:'10,00 mg referans standart tartımı',piptani:'Cihazı tanıma (pipet)',pipsu:'İleri pipetaj: 150 µL su',pipkan:'Ters pipetaj: 200 µL kan',pipstok:'Küçük hacim: 5 µL ara stok (P10)',pipdcm:'Organik çözücü: 100 µL DCM, ön ıslatma',senkan:'Kan: plazma ayırma',senlle:'Sıvı-sıvı ekstraksiyon',senepp:'Eppendorf: protein çöktürme',sensic:'Sıcaklık, ön soğutma ve kapak kontrolü',sentani:'Cihazı tanıma'}
+ dersAd:{vorlle:'Vorteks: sıvı-sıvı ekstraksiyon',pholc:'pH şeridi: ölçüm adımları',phuyg:'pH şeridi: üç çözelti',spetani:'Cihazı tanıma (SPE)',spesart:'Kartuş takma ve şartlandırma',speyuk:'Numune yükleme',speelu:'Yıkama, kurutma ve elüsyon',terani:'Cihazı tanıma (terazi)',terkal:'Seviye ve iç kalibrasyon',ter10:'10,00 mg referans standart tartımı',piptani:'Cihazı tanıma (pipet)',pipsu:'İleri pipetaj: 150 µL su',pipkan:'Ters pipetaj: 200 µL kan',pipstok:'Küçük hacim: 5 µL ara stok (P10)',pipdcm:'Organik çözücü: 100 µL DCM, ön ıslatma',senkan:'Kan: plazma ayırma',senlle:'Sıvı-sıvı ekstraksiyon',senepp:'Eppendorf: protein çöktürme',sensic:'Sıcaklık, ön soğutma ve kapak kontrolü',sensira:'Sıra sende: kan tüplerini santrifüjle',sentani:'Cihazı tanıma'}
 };
 })();
