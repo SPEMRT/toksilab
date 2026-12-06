@@ -186,9 +186,12 @@ const LIQ={su:{n:'Tip I su',c:'#9FD3E6',ro:.998},kan:{n:'Tam kan',c:'#7A0F18',ro
 /* gravimetrik kontrol: terazi kütleyi (mg) gösterir; hacim = kütle ÷ yoğunluk (g/mL = mg/µL) */
 /* Sıra sende (derste komutsuz görev): hedef tüp birikimli, hedeften geri çekilebilir */
 const SIRA=()=>S&&S.task==='sira'&&!KDG;
+/* 2. durakta çekilen fazlalık: derste %5 (kullanıcı kararı; 500 µL'de 25 µL), Kendini Dene'de eskisi gibi %20 */
+const FAZ=()=>KDG?1.2:1.05;
 const roT=()=>{const t=TASKS.find(x=>x.id===(S&&S.task));return (t&&LIQ[t.liq]||LIQ.su).ro};
 const mgDp=()=>S&&S.task==='stok'?2:1;
-window.__mg=v=>fmt(v*roT(),mgDp())+' mg';
+/* terazi hedef tüpteki sıvıyı doğrudan µL gösterir (kullanıcı kararı: mg/yoğunluk yok; ad eski kalsın, derslerde kullanılıyor) */
+window.__mg=v=>fmt(v,mgDp())+' µL';
 const TASKS=[{id:'parts',t:'Parçaları tanı',d:'Fareyi parçaların üzerine getir (8 parça).'},
  {id:'su',t:'150 µL su aktar',d:'İleri pipetaj · uygun pipet',vol:150,liq:'su',pip:'P200',mode:'ileri'},
  {id:'kan',t:'200 µL kan aktar',d:'Viskoz numune · doğru teknik',vol:200,liq:'kan',pip:'P200',mode:'ters'},
@@ -289,19 +292,19 @@ function setDepth(d,fast){const prev=S.depth;d=Math.max(0,Math.min(1.2,d));if(Ma
 function release(ctx,fast){const t=S.tip;if(!t)return;const Sv=S.vol;
  /* C2: piston, uç sıvıya girmeden havada bırakıldı: uç hava çekti (uçta sıvı yok) */
  if(!(S.loc==='src'&&S.imm)&&S.loc!=='dst'&&t.liq<=0&&!(t.del>0)&&ctx.max>=.95){t.hava=true;say('Piston havada bırakıldı: uç <b>hava çekti</b>, uçta sıvı yok.');return}
- if(S.loc==='src'&&S.imm){if(t.liq>0)return;const a=ctx.max;let A=a>=1.15?Sv*1.2:a>=.95?Sv:Sv*a;if(a<.95)S.flags.push('Pistona 1. durağa kadar basılmadı: eksik çekildi.');
+ if(S.loc==='src'&&S.imm){if(t.liq>0)return;const a=ctx.max;let A=a>=1.15?Sv*FAZ():a>=.95?Sv:Sv*a;if(a<.95)S.flags.push('Pistona 1. durağa kadar basılmadı: eksik çekildi.');
   if(fast){A*=.95;t.bub=true;S.flags.push('Piston hızlı bırakıldı: uçta hava kabarcığı, eksik hacim.')}
   if(!SIRA())S.dst=0;else if(S.dst>.01)S.ev.ekleme=1;S.res=null;$('#res').innerHTML='';t.del=0;t.film=false;t.air=0;t.drip=false;t.hedeften=false;
   t.liq=A;t.kind=S.src.liq;t.arm=a;t.out=!!S.deepSrc;S.src.v-=A;S.ev.asp=!fast&&a>=.95;if(KDG)kdCekti(t);
   if(!fast&&!KDG&&S.src.liq==='dcm'){say((t.pw||0)>=2?'DCM çekildi; uç ön ıslatıldığı için damlatmaz. Yine de oyalanma: ucu çıkar ve <b>hedef tüpe</b> geç.':'DCM çekildi. <b>Dikkat:</b> organik çözücüler uçucudur; uç havada beklerse çözücü damlar. Ya hızlı ol ya da önce ucu <b>2 kez ön ıslat</b>: daldırılmışken pistona dokun (kaynağa ver), sonra tekrar dokun (çek).');return}
   say(fast?'<b>Hızlı bıraktın!</b> Sıvı uca sıçradı, içeride hava kabarcığı var ve hacim eksik. Pistonu her zaman yavaş bırak.':`Sıvı uca çekildi${a>=1.15?' (ters pipetajda ayarlanandan biraz fazla çekilir, bu normal)':''}. Kaynak tüpe tekrar dokunarak <b>ucu çıkar</b>, sonra <b>hedef tüpe</b> dokun.`);return}
- if(SIRA()&&S.loc==='dst'&&S.imm&&t.liq<=0&&!(t.del>0)){const a=ctx.max;const A=Math.min(a>=1.15?Sv*1.2:a>=.95?Sv:Sv*a,S.dst);if(!(A>0)){say('Hedef tüpte çekilecek sıvı yok.');return}
+ if(SIRA()&&S.loc==='dst'&&S.imm&&t.liq<=0&&!(t.del>0)){const a=ctx.max;const A=Math.min(a>=1.15?Sv*FAZ():a>=.95?Sv:Sv*a,S.dst);if(!(A>0)){say('Hedef tüpte çekilecek sıvı yok.');return}
   t.liq=A;t.kind=T().liq;t.hedeften=true;t.film=false;S.dst-=A;VOL.tube[S.task]=S.dst;S.ev.geriCek=1;if(S.ev.fin)evaluate();
   say(`Hedef tüpten ${fmt(A,Sv<10?1:0)} µL çektin; terazi azaldı. Uçtaki sıvıyı <b>uç atığına</b> at ya da tüpe geri ver.`);render();return}
  if(S.loc==='dst'&&S.imm&&t.del>0){t.geri=true;const back=t.del*.3;t.del-=back;S.dst-=back;TUBE-=back;t.liq+=back;S.flags.push('Piston uç sıvıdayken bırakıldı: sıvının bir kısmı geri çekildi.');say('<b>Hata:</b> pistonu uç hâlâ sıvıdayken bıraktın; sıvının bir kısmı uca geri çekildi. Önce ucu çıkar, sonra bırak.');if(KDG)kdAktar();return}
  if(S.loc==='dst'&&!S.imm&&t.del>0){S.ev.fin=true;if(KDG){kdAktar();return}evaluate();return}}
 function dispense(){const t=S.tip,m=S.press.max,Sv=S.vol,blood=t.kind==='kan',rev=t.arm>=1.15;const L0=t.liq+t.del;let tgt;
- if(m<.95)tgt=Math.min(L0,Sv*m);else if(m<1.15)tgt=rev?Math.min(L0,Sv):L0*(blood?.92:.97);else tgt=L0*(blood?.96:1);
+ if(m<.95)tgt=Math.min(L0,Sv*m);else if(m<1.15)tgt=rev?Math.min(L0,Sv):L0*(blood?.92:.97);else tgt=rev?L0:L0*(blood?.96:1);
  if(!S.imm)tgt*=.98;if(tgt>t.del){const add=tgt-t.del,ver=add;t.del=tgt;t.liq=Math.max(0,L0-tgt);S.dst+=ver+(t.out?Sv*.02:0);TUBE+=ver+(t.out?Sv*.02:0);t.out=false;
   if(blood&&!rev&&m>=.95)t.film=true;t.bub=false;S.ev.disp=true;
   if(KDG&&rev&&m>=1.15&&S.flags.indexOf('Ters pipetajda 2. durağa basıldı: fazladan çekilen sıvı da verildi.')<0)S.flags.push('Ters pipetajda 2. durağa basıldı: fazladan çekilen sıvı da verildi.');
@@ -312,14 +315,14 @@ let prevSayKey='';
 /* doğru işlem tam hacmi verir (kullanıcı kararı: rastgele sapma yok); sonuç terazideki değerdir, sonradan değiştirilmez */
 function evaluate(){const t=T();
  /* hacim, terazinin GÖSTERDİĞİ (yuvarlanmış) mg değerinden hesaplanır: öğrencinin elle yaptığı hesap da aynı sonucu verir */
- const mgR=ot()?S.dst:Math.round(S.dst*LIQ[t.liq].ro*Math.pow(10,mgDp()))/Math.pow(10,mgDp()),D=ot()?S.dst:mgR/LIQ[t.liq].ro,err=(D-t.vol)/t.vol*100;const f=[...S.flags];if(ot()){otKaydet(t,D,err);return}
+ const D=ot()?S.dst:Math.round(S.dst*Math.pow(10,mgDp()))/Math.pow(10,mgDp()),err=(D-t.vol)/t.vol*100;const f=[...S.flags];if(ot()){otKaydet(t,D,err);return}
  if(S.pip!==t.pip&&!SIRA())f.push(`${t.vol} µL için en uygun pipet ${t.pip}; ${S.pip} ${PIP[S.pip].max<t.vol?'bu hacmi çekemez':'ile doğruluk düşer'}.`);
  if(S.tip&&S.tip.film)f.push('Kan ileri pipetajla aktarıldı: uç duvarında kalan film hacmi azalttı. Viskoz sıvılarda ters pipetaj kullanılır.');
  if(S.tip&&S.tip.arm>=1.15&&S.tip.liq<.01)f.push('Ters pipetajda 2. durağa basılıp fazlalık da verildi.');
  if(S.tip&&S.tip.dripped)f.push((S.tip.pw||0)>=2?'Uç ön ıslatıldı ama havada '+DAMLAMA_GECIKME_SN+' sn’den uzun bekledi; çözücü damladı. Ucu çıkarınca oyalanmadan hedefe geç.':'Organik çözücü ön ıslatılmamış uçtan damladı: hacim kaybı. Ucu 2–3 kez ön ıslat ve hızlı çalış.');
  if(S.deepSrc)f.push('Uç derin daldırıldı: dışına yapışan sıvı hedefe fazladan gitti.');
- const ro=LIQ[t.liq].ro,dp=t.vol<10?2:1,donusum=`${fmt(D*ro,dp)} mg ÷ ${fmt(ro,ro===.998?3:2)} mg/µL = ${fmt(D,dp)} µL`;if(SIRA()&&f.length)S.ev.teknik=[...new Set((S.ev.teknik||[]).concat(f))];const ok=Math.abs(err)<=2&&(SIRA()||!f.length);S.res={D,err,ok,donusum,neden:ok?'':f.length?f.join(' '):'Teslim edilen hacim kabul sınırının (±2 %) dışında.'};S.flags=[];S.deepSrc=false;if(ok)S.done[t.id]=1;S.tip&&(S.tip.used=true);
- $('#res').innerHTML=`<div class="card res ${ok?'ok':'bad'}"><b class="big">${ok?'Doğru aktarım ✓':'Aktarım hatalı'}</b><div class="kv"><span>Hedef</span><b>${fmt(t.vol,t.vol<10?1:0)} µL</b><span>Terazi (kütle)</span><b>${fmt(D*ro,dp)} mg</b><span>Teslim edilen hacim</span><b>${donusum}</b><span>Hata</span><b style="color:${Math.abs(err)<=2?'#2DBE5B':'#E5484D'}">${err>0?'+':''}${fmt(err,1)} %</b><span>Kabul sınırı</span><b>±2 %</b></div>${f.length?`<ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="hint">Sonuç kabul sınırı içinde. Teknik doğru.</p>'}<div class="acts"><button class="bt" id="again">Aynı görevi tekrar dene</button></div></div>`;
+ const ro=LIQ[t.liq].ro,dp=t.vol<10?2:1,donusum=`${fmt(D,dp)} µL`;if(SIRA()&&f.length)S.ev.teknik=[...new Set((S.ev.teknik||[]).concat(f))];const ok=Math.abs(err)<=2&&(SIRA()||!f.length);S.res={D,err,ok,donusum,neden:ok?'':f.length?f.join(' '):'Teslim edilen hacim kabul sınırının (±2 %) dışında.'};S.flags=[];S.deepSrc=false;if(ok)S.done[t.id]=1;S.tip&&(S.tip.used=true);
+ $('#res').innerHTML=`<div class="card res ${ok?'ok':'bad'}"><b class="big">${ok?'Doğru aktarım ✓':'Aktarım hatalı'}</b><div class="kv"><span>Hedef</span><b>${fmt(t.vol,t.vol<10?1:0)} µL</b><span>Hedef tüpte</span><b>${donusum}</b><span>Hata</span><b style="color:${Math.abs(err)<=2?'#2DBE5B':'#E5484D'}">${err>0?'+':''}${fmt(err,1)} %</b><span>Kabul sınırı</span><b>±2 %</b></div>${f.length?`<ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="hint">Sonuç kabul sınırı içinde. Teknik doğru.</p>'}<div class="acts"><button class="bt" id="again">Aynı görevi tekrar dene</button></div></div>`;
  $('#again').onclick=()=>{reset(t.id);S.mode='use';render()};
  say(ok?'Mükemmel! Şimdi <b>uç atığına</b> dokun ve pipetin <b>ejektör düğmesine</b> basarak ucu at.':'Sonuç kabul sınırının dışında ya da teknikte hata var. Aşağıdaki notları oku; önce ucu atığa at, sonra tekrar dene.')}
 function finishIfDone(){}
