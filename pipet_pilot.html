@@ -381,7 +381,12 @@ function svgY(e){const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;retu
    Ön ıslatılmamış uç 1 sn sonra, ön ıslatılmış uç DAMLAMA_GECIKME_SN sonra damlar. Uç sıvıdayken kayıp yok. */
 const DAMLAMA_GECIKME_SN=8;
 setInterval(()=>{const t=S&&S.tip;if(!t||t.kind!=='dcm'||KDG||!(t.liq>0)||S.imm||S.mode!=='use')return;if(window.__dersOkuma&&window.__dersOkuma())return;t.air=(t.air||0)+.25;const onset=(t.pw||0)>=2?DAMLAMA_GECIKME_SN:1;
- if(t.air<onset)return;const loss=Math.min(t.liq,S.vol*.035*.25);t.liq-=loss;{const x=KDG&&kdCur()?kdCur().x:LOCX[S.loc]||0;const sp=S.spills.find(o=>Math.abs(o.x-x)<20);if(sp)sp.v+=loss;else S.spills.push({x,v:loss})}if(!t.drip){t.drip=true;t.dripped=true;say('<b>Uçtan damlıyor!</b> DCM uçucu ve yüzey gerilimi düşük; uçtaki hava ısınıp genleşir ve çözücüyü dışarı iter. Hızlı çalış ya da ucu ön ıslat.')}render()},250);
+ if(t.air<onset)return;
+ /* saniyede bir damla; damla ucun altındaki kaba düşer: hedef tüpün üstündeyse terazi her damlada artar, kaynağın üstündeyse kaynağa, başka yerde tezgâha */
+ if(t.drip&&(t.air-onset)%1>=.25){render();return}
+ const loss=Math.min(t.liq,S.vol*.035);t.liq-=loss;t.damla=(t.damla||0)+1;
+ if(S.loc==='dst'){S.dst+=loss;TUBE+=loss}else if(S.loc==='src'&&S.src)S.src.v+=loss;
+ else{const x=KDG&&kdCur()?kdCur().x:LOCX[S.loc]||0;const sp=S.spills.find(o=>Math.abs(o.x-x)<20);if(sp)sp.v+=loss;else S.spills.push({x,v:loss})}if(!t.drip){t.drip=true;t.dripped=true;say('<b>Uçtan damlıyor!</b> DCM uçucu ve yüzey gerilimi düşük; uçtaki hava ısınıp genleşir ve çözücüyü dışarı iter.'+(S.loc==='dst'?' Damlalar hedef tüpe düşüyor: terazideki değere bak.':'')+' Bu aktarım artık doğru hacmi vermez; baştan yapılır.')}render()},250);
 let relT=null;function slowRelease(){clearInterval(relT);relT=setInterval(()=>{const d=S.depth-.06;if(d<=0){clearInterval(relT);setDepth(0,false)}else setDepth(d,false)},40)}
 /* ===== Kendini Dene (kendini_dene.js + kendini_dene_veri.js): pipet görevi =====
    Tezgâhta tek kaynak/tek hedef yerine bir raf: numune tüpleri, hedef tüpler ve reaktif şişeleri (S.kap, soldan sağa).
