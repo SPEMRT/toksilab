@@ -341,7 +341,11 @@ function build(){const renderer=new THREE.WebGLRenderer({antialias:true});render
  const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
  const pick=e=>{const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);const hs=ray.intersectObjects(HOT.filter(o=>visibleDeep(o)),false).filter(h=>!(S.lidA<.5&&h.object.userData.hot.startsWith('slot')));let hit=hs[0];
   /* raf ile raftaki tüp aynı ışında ise tüp seçilir (rafın tıklama alanı tüplerin alt kısmını örtüyordu) */
-  if(hit&&hit.object.userData.hot==='rack'){const t=hs.find(h=>h.object.userData.hot.startsWith('tube:'));if(t)hit=t}return hit?hit.object.userData.hot:null};
+  if(hit&&hit.object.userData.hot==='rack'){const t=hs.find(h=>h.object.userData.hot.startsWith('tube:'));if(t)hit=t;
+   /* ışın tüpü ıskaladı ama tüpün durduğu deliğe yakın: o tüp seçilir (raf kenarındaki tüplerde tıklama alanı kayıyordu) */
+   else{let en=null,ed=2.3;S.tray.forEach(tb=>{const o=K.tubes[tb.id];if(tb.where!=null||!o)return;const dd=Math.hypot(o.position.x-hit.point.x,o.position.z-hit.point.z);if(dd<ed){ed=dd;en=tb}});if(en)return 'tube:'+en.id}}
+  /* elde tüp varken: rotordaki komşu tüp boş yuvanın tıklama alanını örtüyorsa boş yuva seçilir (yoksa dolu tüp alınıyordu) */
+  if(hit&&S.sel&&hit.object.userData.hot.startsWith('tube:')){const tb=S.tray.find(x=>'tube:'+x.id===hit.object.userData.hot);if(tb&&tb.where!=null){const y=hs.find(h=>{const q=h.object.userData.hot;return q.startsWith('slot:')&&!S.slots[+q.split(':')[1]]});if(y)hit=y}}return hit?hit.object.userData.hot:null};
  renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
  renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const m=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(m<10){const h=pick(e);if(S.mode==='parts'){tipAt(h,e);if(h&&/^key:(prog|rcf|select|knob)$/.test(h)&&(!window.__izin||window.__izin(h)))onHot(h);return}if(h){onHot(h);/* tıklamadan sonra ipucu yeni durumu gösterir (ör. "Yuva 12 · Denge (su)") */if(e.pointerType==='mouse')tupTipAt(pick(e),e);else tupTipAt(null)}}});
  renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||down){if(down)hideTip();return}const h=pick(e);renderer.domElement.style.cursor=h?'pointer':'grab';if(S.mode==='parts'){tipAt(h,e);/* derste #tip gizli: adı ayrı küçük etiket gösterir */if(getComputedStyle($('#tip')).visibility==='hidden')tupTipAt(h,e)}else tupTipAt(h,e)});

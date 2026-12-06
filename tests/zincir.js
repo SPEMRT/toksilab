@@ -11,7 +11,7 @@ const { sunucuAc, tarayiciAc, yonlendir } = require('./ortak.js');
 const { SPEYARD } = require('./spe_yardim.js');
 const { PIPYARD, TERYARD } = require('./yardim.js');
 
-const DERSLER = ['sentani', 'senkan', 'senlle', 'senepp', 'sensic', 'sensira', 'piptani', 'pipsu', 'pipkan', 'pipstok', 'pipdcm', 'spetani', 'spesart', 'speyuk', 'speelu', 'terani', 'terkal', 'ter10'];
+const DERSLER = ['sentani', 'senkan', 'senlle', 'senepp', 'sensic', 'sensira', 'piptani', 'pipsu', 'pipkan', 'pipstok', 'pipdcm', 'spetani', 'spesart', 'speyuk', 'speelu', 'terani', 'terkal', 'ter10', 'tersira'];
 const defter = (s, zid) => s.evaluate(z => JSON.parse(localStorage.getItem('toksilab_zincir_v1')).z[z], zid);
 
 async function sahne(tarayici, port, zid, govde) {

@@ -217,6 +217,13 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   **Azalan ipucu** (`cihaz_ders.js`, adımda `azIpucu:1`; ter10 Kayıt/Aktarım/Toparlama): halka başta yok, `IPUCU_GECIKME_SN` (15) sn
   işlem yapılmazsa, `IPUCU_YANLIS` (2) yanlış tıklamada ya da "💡 İpucu göster" ile çıkar. Seviye adımı: ipucu ve tek ayak halkası
   2 çevirmeden sonra (`S.levTik`), önce iki ayakta halka; kural ("kabarcık yüksek tarafa kaçar") önceki adımda anlatılır.
+  **Sıra sende** (her cihazın son dersi; santrifüj `sensira`, terazi `tersira`; pipet sonra yapılacak): adımda
+  `sira:{adim:[{ad,ipucu,ok(s),halka}],kritik:[{id,m,ders,kotu,kosul(s)}],kucuk:[...],bitti?(s)}`. Panelde yalnız hedef +
+  ARAÇLAR + 💡 İpucu (1. basış yazı, 2. basış sarı halka); geçerli alt hedef = `ok`'u yanlış olan ilki, bu yüzden `ok`'lar birikimli
+  yazılır (`||s.f.started`). Kritik hata "Dur!" + ↶ Geri al (neden söylenmez); küçük hatalar karnede. Karne: ⭐⭐⭐ ipucusuz ve
+  hatasız, ⭐⭐ ipucu, ⭐ hata; en iyi yıldız `toksilab_ders_v1`'de. Arada Devam yok, iş bitince karne açılır. Terazi `ws` görevi
+  (5,00 mg, `gizli`): seviye bozuk {x:2,y:0} başlar (x+y çift olmalı, yoksa kabarcık ortalanamaz). Robot sira adımında araç
+  düğmelerine basmaz; halka yoksa 💡 İpucu'na basar.
   Ayrıca: fare nesnenin üstüne gelince adı yazar (`adTipAt`, `#adTip`; derste/görevde sensör fareyle açılmaz, `window.__izin`
   varken), parça tanımada sensör/kapı tıklanınca kapı açılır ve yakın ekran kutusu görünür, "−0,000" yazılmaz (`fmt`), seviye
   bozukken KARARLI işareti soluk, alüminyum kayık açık gri, plastik kayık mavi saydam, toz sarımsı, Az = 0,10–0,20 mg, Fazlayı al 0,05–0,10 mg (kullanıcı kararı; kabul aralığı 0,20 mg genişliğinde, vuruş aralığın üstünden atlamaz), tıklama toleransı 10 piksel. Terazi Kendini Dene "Yakında": TL-02 zinciri `gizli:true` (kullanıcı isteği).

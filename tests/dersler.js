@@ -170,6 +170,7 @@ async function dersOynat(tarayici, port, hedef) {
           tut: !!q('#dTut'),
           ipucu: !!q('#dIpucu') && !q('#dIpucu').hidden,
           sira: !!q('.sraB'),
+          ipucuYazi: ((q('.not') || {}).innerText || '').slice(0, 200),
           canli: (q('#dCanli') || {}).textContent || '',
           halkalar,
         };
@@ -192,7 +193,9 @@ async function dersOynat(tarayici, port, hedef) {
         if (sonuc.kayma && d.ileri) { sonuc.uyarilar.push('Halkanın ortası tutmadı, kenarına tıklayınca geçti: ' + sonuc.kayma); }
         sonuc.kayma = ''; sonAnahtar = anahtar; adimBasi = Date.now(); deneme = 0; if (process.env.AYRINTI) console.log('   ·', anahtar, JSON.stringify(d.halkalar), d.dugme, d.tut); }
       // Canlı gösterge değişiyorsa (rotor dönüyor, sıvı akıyor) adım ilerliyor demektir; takılmış sayma.
-      if (d.canli !== sonCanli) { sonCanli = d.canli; adimBasi = Date.now(); }
+      // Sıra sende: bütün iş tek adımda; ipucu yazısı değişiyorsa (yeni alt hedef) öğrenci ilerliyor demektir.
+      const ilerleme = d.canli + (d.sira ? '|' + d.ipucuYazi : '');
+      if (ilerleme !== sonCanli) { if (process.env.AYRINTI && d.sira && d.ipucuYazi && !sonCanli.endsWith('|' + d.ipucuYazi)) console.log('     ipucu:', d.ipucuYazi.split('\n')[1]); sonCanli = ilerleme; adimBasi = Date.now(); }
       sonuc.adim = `${d.no} ${d.ask}`.trim();
       if (Date.now() - adimBasi > ADIM_SURESI) {
         hatalar.push('Adımda takıldı: ' + sonuc.adim);
@@ -206,7 +209,7 @@ async function dersOynat(tarayici, port, hedef) {
       else if (d.secenek) await bas('#dersP [data-c]');
       else if (d.ileri) await bas('#dIleri');
       // Son tıklamadan sonra canlı gösterge değiştiyse işlem sürüyor: yeniden tıklama, bekle.
-      else if (sonTik && d.canli !== canliTik && Date.now() - sonTik < 60000) { canliTik = d.canli; sonTik = Date.now(); }
+      else if (!d.sira && sonTik && d.canli !== canliTik && Date.now() - sonTik < 60000) { canliTik = d.canli; sonTik = Date.now(); } // Sıra sende: canlı satır sürekli değişebilir (terazi ekranı); orada halkaya göre ilerlenir
       // Ders düğmeleri bütün bir işlemi başlatır (kafa iner, raf değişir): sonrasında daha uzun bekle.
       else if (Date.now() - sonTik > (d.dugme && !d.sira ? 8000 : 1500)) {
         canliTik = d.canli;
@@ -219,7 +222,7 @@ async function dersOynat(tarayici, port, hedef) {
         else if (coz) { const [x, y] = d.halkalar[0] || []; if (x != null) await sayfa.mouse.click(x, y); }
         else if (d.ipucu && !d.halkalar.length) await bas('#dIpucu'); // azalan ipucu: halka yoksa öğrenci gibi 💡 İpucu göster
         else if (d.sira && !d.halkalar.length) { /* Sıra sende: ipucu da halka da yok → beklenen bir şey var (soğuma, rotor), araçlara rastgele basma */ }
-        else if (d.dugme) await bas(`#dersP [data-dg="${(deneme - 1) % d.dugme}"]`);
+        else if (d.dugme && !d.sira) await bas(`#dersP [data-dg="${(deneme - 1) % d.dugme}"]`); // Sıra sende: araçlara yalnız halka gösterirse basılır
         else if (d.tut) {
           const b = await sayfa.locator('#dTut').boundingBox();
           await sayfa.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
