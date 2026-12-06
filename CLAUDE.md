@@ -431,6 +431,9 @@ Testler `tests/` klasöründe; ayrıntı `tests/README.md`. İlk kullanımda bir
   `⚠ Halka ekranın dışında` ise gerçek bir sorundur.
 
 ## Çalışma şekli
+- Mesajlaşma düzeni (kullanıcı isteği, her işte): başta kısaca ne anlaşıldığı ve yapılacaklar listesi; çalışırken yalnız kısa
+  yüzdelik ilerleme notları (ör. "%30: kod tamam, test sürüyor"), uzun açıklama yok; iş bitince çekme isteği açılır ve tek mesajda
+  özet (ne değişti, testler, sorunlar). Önemli değişikliklerde taslak onayı yine önce istenir. Kullanıcıyla sade Türkçe.
 - Değişiklikler ayrı dalda yapılır, kullanıcı GitHub'da çekme isteğini onaylayarak `main`'e alır.
 - Birleştirmeden önce önizleme: `https://raw.githack.com/SPEMRT/toksilab/<dal>/<sayfa>.html`
   (sayfalar arası geçişler canlı siteye gider; o kısımlar ancak birleştirince denenebilir).
