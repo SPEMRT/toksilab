@@ -223,7 +223,7 @@ function drawLoupe(){const L=$('#loupe'),lg=S.mode==='use'||(S.mode==='parts'&&d
   <rect x="16" y="90" width="44" height="18" rx="5" fill="#9AA4A9"/>${[0,1,2,3,4,5,6].map(i=>`<line x1="${20+i*6}" y1="92" x2="${20+i*6}" y2="106" stroke="#6E787D"/>`).join('')}
   <rect x="12" y="108" width="52" height="42" rx="8" fill="url(#lw)" stroke="#AEB8BD"/><rect x="20" y="118" width="36" height="16" rx="3" fill="#2C3A40"/><text x="38" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="#EAF6F8" font-family="IBM Plex Mono,monospace">${bos?'—':dispTxt()}</text>
   <rect x="10" y="${cy}" width="56" height="22" rx="10" fill="url(#lc)" stroke="${p.col[1]}"/><ellipse cx="38" cy="${cy+5}" rx="18" ry="3.5" fill="#fff" opacity=".35"/>`;
- $('#lread').textContent=window.__mg(tartiV())}
+ $('#lread').textContent=fmt(tartiV(),mgDp())}
 /* terazi yalnız hedef tüpteki sıvıyı tartar (başka yere damlayan, uçta kalan sayılmaz) */
 function tartiV(){return S.mode==='use'&&!KDG?TUBE:S.dst}
 function hint(){if(document.body.classList.contains('cders'))return null;/* rehberli derste sarı halka, serbest kullanımda hiçbir ipucu */ if(S.mode!=='use'||S.task==='parts'||S.anim)return null;const e=S.ev,t=S.tip;
@@ -305,7 +305,7 @@ function release(ctx,fast){const t=S.tip;if(!t)return;const Sv=S.vol;
  if(S.loc==='dst'&&!S.imm&&t.del>0){S.ev.fin=true;if(KDG){kdAktar();return}evaluate();return}}
 function dispense(){const t=S.tip,m=S.press.max,Sv=S.vol,blood=t.kind==='kan',rev=t.arm>=1.15;const L0=t.liq+t.del;let tgt;
  if(m<.95)tgt=Math.min(L0,Sv*m);else if(m<1.15)tgt=rev?Math.min(L0,Sv):L0*(blood?.92:.97);else tgt=rev?L0:L0*(blood?.96:1);
- if(!S.imm)tgt*=.98;if(tgt>t.del){const add=tgt-t.del,ver=add;t.del=tgt;t.liq=Math.max(0,L0-tgt);S.dst+=ver+(t.out?Sv*.02:0);TUBE+=ver+(t.out?Sv*.02:0);t.out=false;
+ if(!S.imm)tgt*=.98;if(tgt>t.del){const add=tgt-t.del,ver=add;t.del=tgt;t.liq=Math.max(0,L0-tgt);const dis=t.out&&!SIRA()?Sv*.02:0;S.dst+=ver+dis;TUBE+=ver+dis;t.out=false;
   if(blood&&!rev&&m>=.95)t.film=true;t.bub=false;S.ev.disp=true;
   if(KDG&&rev&&m>=1.15&&S.flags.indexOf('Ters pipetajda 2. durağa basıldı: fazladan çekilen sıvı da verildi.')<0)S.flags.push('Ters pipetajda 2. durağa basıldı: fazladan çekilen sıvı da verildi.');
   if(rev&&m>=1.15&&!S.kab)S.kab={loc:'dst',t:Date.now()};
@@ -819,7 +819,7 @@ function sync(t){const now=performance.now(),dt=Math.min(.1,(now-lastF)/1000);la
  {const on=!!S.src&&!KDG&&S.mode==='use';siviDolgu(K.srcD,on?Math.max(.02,srcTop()-.15):0,on?ucRenk(S.src.liq):null,dt)}
  const tv=S.mode==='use'&&!KDG?TUBE:0;siviDolgu(K.dstD,dstH(tv),tv>0?ucRenk(T().liq||'su'):null,dt);
  {const bp=tipKutuPip();K.tipBoxM.color.set(bp?PIP[bp].col[1]:'#9AA4A9');K.tipRackM.color.set(bp?TIPC[bp]:'#F4F6F7')}
- {const txt=window.__mg(tartiV());{const lr=$('#lread');if(lr&&lr.textContent!==txt)lr.textContent=txt}if(K.balTxt!==txt){K.balTxt=txt;const c=K.balC.getContext('2d');c.fillStyle='#1B2428';c.fillRect(0,0,512,128);c.fillStyle='#7CF2D8';c.font='700 72px "IBM Plex Mono",monospace';c.textAlign='right';c.fillText(txt,490,92);c.font='600 26px "IBM Plex Mono",monospace';c.textAlign='left';c.fillStyle='#9BB0B6';c.fillText('TARTI',16,40);K.balT.needsUpdate=true}}
+ {const txt=fmt(tartiV(),mgDp());{const lr=$('#lread');if(lr&&lr.textContent!==txt)lr.textContent=txt}if(K.balTxt!==txt){K.balTxt=txt;const c=K.balC.getContext('2d');c.fillStyle='#1B2428';c.fillRect(0,0,512,128);c.fillStyle='#7CF2D8';c.font='700 72px "IBM Plex Mono",monospace';c.textAlign='right';c.fillText(txt,490,92);c.font='600 26px "IBM Plex Mono",monospace';c.textAlign='left';c.fillStyle='#9BB0B6';c.fillText('TARTI',16,40);K.balT.needsUpdate=true}}
  {const kb=S.mode==='use'&&!KDG?S.kab:null;K.kopuk.visible=!!kb;K.kabM.forEach(m=>m.visible=false);
   if(kb){const src=kb.loc==='src',x=src?LOCX.src:LOCX.dst,r=src?1.25:.56,top=src?Math.max(.3,srcTop()-.15)+.1:1.85+dstH(TUBE),el=(Date.now()-kb.t)/1000;
    K.kopuk.position.set(x,top,LZ);K.kopuk.scale.set(r*.82,r*.82,src?1:.6);
