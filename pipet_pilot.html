@@ -191,7 +191,9 @@ const TASKS=[{id:'parts',t:'Parçaları tanı',d:'Fareyi parçaların üzerine g
  {id:'su',t:'150 µL su aktar',d:'İleri pipetaj · uygun pipet',vol:150,liq:'su',pip:'P200',mode:'ileri'},
  {id:'kan',t:'200 µL kan aktar',d:'Viskoz numune · doğru teknik',vol:200,liq:'kan',pip:'P200',mode:'ters'},
  {id:'stok',t:'5 µL ara stok aktar',d:'Çok küçük hacim · uygun pipet',vol:5,liq:'stok',pip:'P10',mode:'ileri'},
- {id:'dcm',t:'100 µL organik çözücü (DCM) aktar',d:'Uçucu çözücü · ön ıslatma · hız',vol:100,liq:'dcm',pip:'P200',mode:'ileri'}];
+ {id:'dcm',t:'100 µL organik çözücü (DCM) aktar',d:'Uçucu çözücü · ön ıslatma · hız',vol:100,liq:'dcm',pip:'P200',mode:'ileri'},
+ /* Sıra sende (derste, komutsuz): görev listesinde gizli */
+ {id:'sira',t:'Sıra sende: 500 µL kan',d:'Komutsuz aktarım',vol:500,liq:'kan',pip:'P1000',mode:'ters',gizli:1}];
 const PARTS=[['cap','Kontrol düğmesi (piston)','Pipetlemeyi yapar. 1. durak ayarlanan hacmi ölçer, 2. durak (boşaltma) uçta kalanı üfler. Rengi pipetin hacim aralığını gösterir.',0,11],
  ['ring','Hacim ayar halkası','Çevirerek hacmi ayarlarsın. Aralığın dışına zorlamak pipetin mekanizmasını bozar.',0,79],
  ['ej','Uç atma (ejektör) düğmesi','Turuncu düğme. Ucu elle dokunmadan atar; kanlı uç doğrudan tıbbi atığa gider.',28,70],
@@ -232,7 +234,7 @@ function seePart(id){S.part=id;S.seen[id]=1;const p=PARTS.find(x=>x[0]===id);say
 /* ---------- panel ---------- */
 function panel(){const p=P(),t=T(),use=S.mode==='use';
  $('#mParts').classList.toggle('on',!use);$('#mUse').classList.toggle('on',use);
- $('#tasks').innerHTML=TASKS.map((x,i)=>`<button class="task${S.task===x.id?' on':''}${S.done[x.id]?' done':''}" data-t="${x.id}"><span>${S.done[x.id]?'✓':i+1}</span><div>${x.t}<small>${x.d}</small></div></button>`).join('');
+ $('#tasks').innerHTML=TASKS.filter(x=>!x.gizli).map((x,i)=>`<button class="task${S.task===x.id?' on':''}${S.done[x.id]?' done':''}" data-t="${x.id}"><span>${S.done[x.id]?'✓':i+1}</span><div>${x.t}<small>${x.d}</small></div></button>`).join('');
  $('#tasks').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{$('#tdlg').close();reset(b.dataset.t);if(b.dataset.t!=='parts'){S.mode='use';render()}else{S.mode='parts';render()}});
  $('#tName').textContent=T().t;
  $('#pipT').textContent='MY-Pipet '+S.pip;$('#pipS').textContent=`${p.n} · düğme rengi: ${p.cap}`;
@@ -270,7 +272,7 @@ function immerse(kind){if(!S.tip){if(KDG&&(S.loc==='src'||S.loc==='dst')){tapLoc
  else say(S.tip.liq>0?`Ucu hedef tüpün iç duvarına değdirdin. Şimdi ${T().mode==='ters'?'<b>yalnız 1. durağa</b>':'<b>1. durağa</b>, ardından <b>2. durağa</b>'} bas.`:'Uçta sıvı yok.');
  render()}
 function withdraw(){if(!S.imm)return;S.imm=null;if(KDG&&S.loc==='dst')kdAktar();if(S.loc==='dst'&&S.tip&&S.tip.del>0&&S.depth>0)say('Ucu pistonu bırakmadan çıkardın, çok iyi. Şimdi pistona dokunarak bırak.');render()}
-function eject(){if(!S.tip)return;S.ej=1;render();setTimeout(()=>{S.ej=0;const ok=S.loc==='waste';S.tip=null;if(ok){S.ev.ejt=true;say(S.res?'Ucu ejektörle doğrudan atığa attın. Görev tamamlandı! Başka bir görev seçebilirsin.':'Ucu atığa attın.');finishIfDone()}else{if(KDG){const c=kdCur();kdHata('ucAtik',S.loc==='src'||S.loc==='dst'?(c?c.etiket+' kabına':''):'tezgâha');kn('Uç atık kabının dışına düştü.')}else S.flags.push('Uç atık kabının dışına atıldı.');if(ot())OT.disari++;say(`<b>Uç ${S.loc==='src'?'kaynak tüpe':S.loc==='dst'?'hedef tüpe':'tezgaha'} düştü!</b> Ucu her zaman atık kabının üstünde at.`)}render()},350)}
+function eject(){if(!S.tip)return;S.ej=1;render();setTimeout(()=>{S.ej=0;const ok=S.loc==='waste';S.tip=null;if(ok){S.ev.ejt=true;say(S.res?'Ucu ejektörle doğrudan atığa attın. Görev tamamlandı! Başka bir görev seçebilirsin.':'Ucu atığa attın.');finishIfDone()}else{if(KDG){const c=kdCur();kdHata('ucAtik',S.loc==='src'||S.loc==='dst'?(c?c.etiket+' kabına':''):'tezgâha');kn('Uç atık kabının dışına düştü.')}else{S.flags.push('Uç atık kabının dışına atıldı.');S.ev.ucDisari=1}if(ot())OT.disari++;say(`<b>Uç ${S.loc==='src'?'kaynak tüpe':S.loc==='dst'?'hedef tüpe':'tezgaha'} düştü!</b> Ucu her zaman atık kabının üstünde at.`)}render()},350)}
 /* ---------- piston ---------- */
 function setDepth(d,fast){const prev=S.depth;d=Math.max(0,Math.min(1.2,d));if(Math.abs(d-prev)<.001)return;S.depth=d;
  if(d>prev){if(!S.press){S.press={max:d,imm:S.imm,loc:S.loc};if(S.loc==='src'&&S.imm&&S.tip&&!S.tip.liq){S.flags.push('Uç numunedeyken pistona basıldı: numuneye hava üflendi.');S.kab={loc:'src',t:Date.now()};say('<b>Hata:</b> uç numunedeyken pistona bastın; numuneye hava kabarcığı üfledin. Pistona daldırmadan <b>önce</b> basılır.')}}
@@ -577,7 +579,7 @@ function hot(o,id){o.userData.hot=id;HOT.push(o);return o}
 let M,add;
 /* uç kutusunun pipeti: derste pipet daha seçilmemişse (standda) o bölümün pipeti */
 /* 4.–5. bölümde (ara stok, DCM) pipeti öğrenci seçer: seçime kadar kutu nötr (null), cevabı vermez */
-const SECIM_SERBEST=['stok','dcm'];
+const SECIM_SERBEST=['stok','dcm','sira'];
 function tipKutuPip(){const t=T();if(!KDG&&S.loc==='rest'&&t&&t.pip&&PIP[t.pip]&&document.body.classList.contains('cders'))return SECIM_SERBEST.includes(t.id)?null:t.pip;return S.pip}
 const srcTop=()=>.2+6.0*Math.min(1,(S.src?S.src.v:0)/1500);
 /* sıvı dolgusu: uç, kaynak ve hedef tüpte ortak. Seviye hedefe ~0,7 sn'de yumuşakça ulaşır; üstte ince menisküs çizgisi */
@@ -885,7 +887,7 @@ function tekrarDugme(el,yon,adim,izinli){let t=null,atla=false;
 tekrarDugme($('#vpM'),-1,vStep,()=>vOpen&&izin('ring'));tekrarDugme($('#vpP'),1,vStep,()=>vOpen&&izin('ring'));
 window.__adimDegisti=()=>{if(vOpen&&S.mode!=='parts'){vOpen=false;$('#vpop').hidden=true}$('#adTip').hidden=true};
 
-function choosePip(n){if(S.mode!=='use')return;if(S.tip){say('Pipet değiştirmeden önce ucu at.');return}S.loc='ready';S.pip=n;if(SLOTS.indexOf(n)>=0)S.standOn=SLOTS.indexOf(n);const p=P();S.vol=Math.min(p.max,Math.max(p.min,S.vol));
+function choosePip(n){if(S.mode!=='use')return;if(S.tip){say('Pipet değiştirmeden önce ucu at.');return}if(S.task==='sira'&&n!==T().pip)S.ev.yanlisPip=n;S.loc='ready';S.pip=n;if(SLOTS.indexOf(n)>=0)S.standOn=SLOTS.indexOf(n);const p=P();S.vol=Math.min(p.max,Math.max(p.min,S.vol));
  {const t=T();if(t.vol&&n!==t.pip&&document.body.classList.contains('cders')){S.vol=Math.round(Math.min(p.max,Math.max(p.min,t.vol))/p.step)*p.step;vOpen=true}}checkSetup();
  const t=T();if(t.vol){say(t.vol>p.max?`${S.pip} en fazla ${fmt(p.max)} µL çeker; ${t.vol} µL için daha büyük bir pipet gerek.`:t.vol<p.min?`${S.pip}’nin alt sınırı ${fmt(p.min,p.dp)} µL; ${t.vol} µL bu pipetle ölçülemez.`:S.pip===t.pip?`Doğru seçim: ${t.vol} µL, ${S.pip}’nin aralığında. Şimdi hacmi ayarla.`:`${S.pip} bu hacmi çekebilir ama ${t.vol} µL aralığın alt kısmında kalır; doğruluk düşer. Daha küçük pipet var mı?`)}render()}
 /* girişler */
@@ -893,7 +895,7 @@ $('#mTasks').onclick=$('#tOpen').onclick=()=>$('#tdlg').showModal();$('#tClose')
 function goLab(e){if(e&&e.preventDefault)e.preventDefault();const ret=new URLSearchParams(location.search).get('ret');location.href=(/github\.io$/.test(location.hostname)?'':'https://spemrt.github.io/toksilab/')+'lab_giris.html'+(ret?'#'+ret:'')}
 $('#mHome').onclick=goLab;{const a=document.getElementById('hLab');if(a)a.onclick=goLab}$('#mReset').onclick=()=>{VOL.src={su:1500,kan:1500,stok:1500,dcm:1500};VOL.tube={};S.done={};S.seen={};reset('parts');S.mode='parts';render()};
 $('#mParts').onclick=()=>{if(S.task!=='parts')reset('parts');S.mode='parts';render()};$('#mUse').onclick=()=>{if(S.task==='parts'){reset('su')}S.mode='use';render()};
-function setVol(v){const p=P();if(v>p.max+1e-9||v<p.min-1e-9){if(KDG){kdHata('aralik',S.pip+': '+fmt(v,p.dp)+' µL');kn(S.pip+' hacim halkası aralığın ('+fmt(p.min,p.dp)+'–'+fmt(p.max)+' µL) dışına zorlandı!')}if(ot()){const m=S.pip+' hacim halkası aralığının ('+fmt(p.min,p.dp)+'–'+fmt(p.max)+' µL) dışına zorlandı';if(OT.tehlike.indexOf(m)<0)OT.tehlike.push(m)}say(`<b>Dur!</b> ${S.pip}’nin aralığı ${fmt(p.min,p.dp)}–${fmt(p.max)} µL. Halkayı aralığın dışına zorlamak pipetin mekanizmasını bozar ve kalibrasyonu kaydırır.`);v=Math.min(p.max,Math.max(p.min,v))}S.vol=Math.round(v/p.step)*p.step;checkSetup();if(S.ev.vol)say(`Hacim ${fmt(S.vol,p.dp)} µL. Göstergeyi karşıdan okuyarak kontrol ettin. Şimdi <b>uç kutusuna</b> git ve uç tak.`);render()}
+function setVol(v){const p=P();if(v>p.max+1e-9||v<p.min-1e-9){if(KDG){kdHata('aralik',S.pip+': '+fmt(v,p.dp)+' µL');kn(S.pip+' hacim halkası aralığın ('+fmt(p.min,p.dp)+'–'+fmt(p.max)+' µL) dışına zorlandı!')}if(ot()){const m=S.pip+' hacim halkası aralığının ('+fmt(p.min,p.dp)+'–'+fmt(p.max)+' µL) dışına zorlandı';if(OT.tehlike.indexOf(m)<0)OT.tehlike.push(m)}say(`<b>Dur!</b> ${S.pip}’nin aralığı ${fmt(p.min,p.dp)}–${fmt(p.max)} µL. Halkayı aralığın dışına zorlamak pipetin mekanizmasını bozar ve kalibrasyonu kaydırır.`);v=Math.min(p.max,Math.max(p.min,v))}const v0=S.vol;S.vol=Math.round(v/p.step)*p.step;if(S.task==='sira'&&S.tip&&S.vol!==v0)S.ev.ucAyar=1;checkSetup();if(S.ev.vol)say(`Hacim ${fmt(S.vol,p.dp)} µL. Göstergeyi karşıdan okuyarak kontrol ettin. Şimdi <b>uç kutusuna</b> git ve uç tak.`);render()}
 tekrarDugme($('#vM'),-1,vStep);tekrarDugme($('#vP'),1,vStep);
 $('#vI').onchange=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isNaN(v))setVol(v);else render()};
 $('#p1').onclick=()=>setDepth(1);$('#p2').onclick=()=>setDepth(1.2);$('#rS').onclick=slowRelease;$('#rF').onclick=()=>{clearInterval(relT);setDepth(0,true)};

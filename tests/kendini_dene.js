@@ -6,7 +6,7 @@
 const { chromium } = require('playwright');
 const { sunucuAc, tarayiciAc, yonlendir } = require('./ortak.js');
 
-const DERSLER = ['sentani', 'senkan', 'senlle', 'senepp', 'sensic', 'sensira', 'piptani', 'pipsu', 'pipkan', 'pipstok', 'pipdcm', 'terani', 'terkal', 'ter10', 'tersira', 'spetani', 'spesart', 'speyuk', 'speelu'];
+const DERSLER = ['sentani', 'senkan', 'senlle', 'senepp', 'sensic', 'sensira', 'piptani', 'pipsu', 'pipkan', 'pipstok', 'pipdcm', 'pipsira', 'terani', 'terkal', 'ter10', 'tersira', 'spetani', 'spesart', 'speyuk', 'speelu'];
 const { PIPYARD, TERYARD } = require('./yardim.js');
 
 /* SPE: sayfa içinde çalışan yardımcılar. Süre 60× hızlıdır; akış ve kurutma simülasyon zamanıyla ölçülür. */

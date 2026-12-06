@@ -217,7 +217,7 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   **Azalan ipucu** (`cihaz_ders.js`, adımda `azIpucu:1`; ter10 Kayıt/Aktarım/Toparlama): halka başta yok, `IPUCU_GECIKME_SN` (15) sn
   işlem yapılmazsa, `IPUCU_YANLIS` (2) yanlış tıklamada ya da "💡 İpucu göster" ile çıkar. Seviye adımı: ipucu ve tek ayak halkası
   2 çevirmeden sonra (`S.levTik`), önce iki ayakta halka; kural ("kabarcık yüksek tarafa kaçar") önceki adımda anlatılır.
-  **Sıra sende** (her cihazın son dersi; santrifüj `sensira`, terazi `tersira`; pipet sonra yapılacak): adımda
+  **Sıra sende** (her cihazın son dersi; santrifüj `sensira`, terazi `tersira`, pipet `pipsira`): adımda
   `sira:{adim:[{ad,ipucu,ok(s),halka}],kritik:[{id,m,ders,kotu,kosul(s)}],kucuk:[...],bitti?(s)}`. Panelde yalnız hedef +
   ARAÇLAR + 💡 İpucu (1. basış yazı, 2. basış sarı halka); geçerli alt hedef = `ok`'u yanlış olan ilki, bu yüzden `ok`'lar birikimli
   yazılır (`||s.f.started`). Kritik hata "Dur!" + ↶ Geri al (neden söylenmez); küçük hatalar karnede. Karne: ⭐⭐⭐ ipucusuz ve
@@ -277,6 +277,13 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   Pipet alınınca yuvası öne gelir. Derste halka istenen pipet önde değilse önce oku gösterir (`window.__standHalka(P)`). Ara stok ve DCM
   bölümlerinde (`aktarim` `serbest:true`) görev yalnız hacmi söyler, pipeti öğrenci seçer; yanlış seçim C1 (aralığın altında kalan hacim
   için "en az … µL" mesajı); uç kutusu seçime kadar nötr gri (`SECIM_SERBEST`, cevabı vermesin).
+  **Sıra sende** (`pipsira`, 6. bölüm; sayfada gizli görev `sira`: 500 µL tam kan, P1000, ters): stand önünde P200 başlar
+  (`kur`: `standOn=2`), pipet seçimi ve teknik öğrencide; 15 alt hedef (pipet seç → hacim 500 → uç → havada 2. durak → daldır →
+  bırak → çıkar → hedefte duvar → 1. durak → çıkar → bırak → uç atığa → kan tüpü kapağı → hacim 1000 → standa as). Kritik:
+  kaynakta kabarcık (`S.kab` src), uç hava çekti (`tip.hava`), hedefte 2. durak (`S.kab` dst), piston uç sıvıdayken bırakıldı
+  (`tip.geri`), sonuç ±2 % dışında (`res.ok` yanlış; karnede `res.neden`; yeni uçla aktarım baştan yapılınca da düzelir). Küçük
+  (sayfa `S.ev` izleri, yalnız `sira` görevinde): `yanlisPip` (önce yanlış pipet alındı), `ucAyar` (hacim uç takılıyken
+  değişti), `ucDisari` (uç atık dışına). Kendini Dene kilidine eklendi (`KD_VERI` pipet `dersler`).
 - **Performans modu hep açık** (kullanıcı kararı, Aralık 2026; 11 sayfa: ana sayfa, lab turu, bütün cihaz sayfaları): `toksilab_perf`
   okunmaz, `PERF.on` true başlar (gölgeler kapalı, çözünürlük/kare hızı düşük); ⚡ Performans düğmeleri (`#mPerf`, SPE `#btnPerf`, ana
   sayfa `#perf`) `display:none`, kodları duruyor. "Nasıl kullanılır?" ipucu ve SSS buna göre yazıldı ("hafif mod"). Pipet "Uç yakın
