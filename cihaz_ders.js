@@ -857,9 +857,13 @@ pipsira:{ad:'Sıra sende: 500 µL tam kan',ozet:'Komut yok: 500 µL kanı uygun 
     {id:'ucAyar',ders:'pipsu',kotu:'Hacim, uç takılıyken değiştirildi. Hacim uç takılmadan önce ayarlanır.',kosul:function(s){return !!s.ev.ucAyar}},
     {id:'ucDisari',ders:'pipsu',kotu:'Uç atık kabının dışına atıldı. Ejektöre yalnız uç atığının üstündeyken basılır.',kosul:function(s){return !!s.ev.ucDisari}},
     /* tüpü düzeltme (sayfa: tüp birikimli, hedeften geri çekilebilir); teknik hatalar iş durmadan not düşülür */
+    {id:'kapakAcik',ders:'pipkan',kotu:'Pipet asıldığında kan tüpünün kapağı açıktı. İş biter bitmez kaynak tüp kapatılır.',kosul:function(s){return topla(s)&&s.loc==='rest'&&!s.srcKapali}},
+    {id:'hacimUst',ders:'pipsu',kotu:'Pipet en üst hacme (1000 µL) getirilmeden asıldı. Pipet en üst hacimde saklanır: yay gevşek kalır.',kosul:function(s){return topla(s)&&s.loc==='rest'&&!(s.pip===PS&&Math.abs(s.vol-1000)<1e-6)}},
     {id:'geriCek',ders:'pipkan',kotu:'Fazla verildi, fazlası hedef tüpten geri çekildi. Gerçekte kan gibi numunelerde fazla geri çekilmez: ilk aktarım doğru yapılır, olmazsa baştan yapılır.',kosul:function(s){return !!s.ev.geriCek}},
     {id:'ekleme',ders:'pipkan',kotu:'Eksik verildi, ikinci bir aktarımla tamamlandı. Hacim tek aktarımda doğru verilir.',kosul:function(s){return !!s.ev.ekleme}},
-    {id:'teknik',ders:'pipkan',kotu:'Teknik hata.',kosul:function(s){var L=s.ev.teknik;if(!(L&&L.length))return false;this.kotu='Teknik hata: '+L.join(' ');return true}}]}})()}],
+    {id:'teknik',ders:'pipkan',kotu:'Teknik hata.',kosul:function(s){var L=s.ev.teknik;if(!(L&&L.length))return false;this.kotu='Teknik hata: '+L.join(' ');return true}}],
+   /* iş biter: hacim doğru, uç atıldı, pipet standda (kapak ve hacim unutulursa karnede not; karne yine açılır) */
+   bitti:function(s){return topla(s)&&s.loc==='rest'}}})()}],
  soru:[],
  bitti:function(){S().done.sira=1}}
 };
@@ -1689,7 +1693,7 @@ function git(n){if(n<0||n>=ADIM.length)return;GIRIS++;
  if(n<=UST&&i<UST){while(n<UST&&ADIM[n].oto)n++;i=n;gecti=n<UST?!!ADIM[n].ask:ustG;uyari='';hataM='';kH=false;ciz();return}
  ['tupTip','adTip','kpop'].forEach(function(id){var t=document.getElementById(id);if(t)t.hidden=true});if(window.__adimDegisti)try{window.__adimDegisti()}catch(e){}
  i=n;UST=Math.max(UST,n);ustG=false;gecti=false;uyari='';hataM='';kH=false;SONP=null;ciz()}
-function tamam(){var a=ADIM[i];if(a.oto){git(i+1);return}if(window.__adimDegisti)try{window.__adimDegisti()}catch(e){}gecti=true;if(i===UST)ustG=true;uyari='';if(a.sira){siraSR();siraKaydet()}ciz()}
+function tamam(){var a=ADIM[i];if(a.oto){git(i+1);return}if(window.__adimDegisti)try{window.__adimDegisti()}catch(e){}gecti=true;if(i===UST)ustG=true;uyari='';if(a.sira){siraSR();siraTik(a,S());siraKaydet()}ciz()}/* son durumdaki küçük hatalar da karneye girsin */
 function tik(){
  if(GY)geriGuncelle();
  if(SERB)return;var a=ADIM[i],s=S();if(!s||!a||a.test)return;
@@ -1751,7 +1755,7 @@ function siraPanel(a){var s=S(),g=a.sira.adim[SR.k],h='';
  if(!kH&&g&&SR.sev<2)h+='<div class="alt"><button class="ince sraI" id="dIpucu">'+(SR.sev?'💡 Daha fazla ipucu: nereye tıklayacağımı göster':'💡 İpucu')+'</button></div>';
  var gd=geriDurum();h+='<div class="alt"><button id="dGeri" class="geriAl"'+(gd?'':' disabled')+'>'+(gd==='al'?'↶ Geri al':'‹ Geri')+'</button></div>';
  return h}
-function siraKarne(a){var n=siraYildiz(),R=a.sira,kendi=[],ipli=[];R.adim.forEach(function(g,k){(SR.ipK[k]?ipli:kendi).push(g.ad+(SR.ipK[k]===2?' (halkayla)':''))});
+function siraKarne(a){var n=siraYildiz(),R=a.sira,kendi=[],ipli=[];var s9=S();R.adim.forEach(function(g,k){if(!g.ok(s9))return;/* yapılmadan biten adım listelenmez */(SR.ipK[k]?ipli:kendi).push(g.ad+(SR.ipK[k]===2?' (halkayla)':''))});
  var hata=[].concat(Object.keys(SR.kritik).map(function(k){return SR.kritik[k]}),Object.keys(SR.kucuk).map(function(k){return SR.kucuk[k]}));
  var h='<div class="kart sraK"><h4>Karne</h4><div class="sraY">'+yildizY(n)+'</div><p>'+(n===3?'Harika! Hiç ipucu almadan ve hatasız bitirdin.':n===2?'Hatasız bitirdin; '+SR.ipucu+' kez ipucu aldın. Bir dahaki sefere ipucusuz dene.':'Bitirdin, ama yolda hata yaptın. Aşağıdaki notlara bak ve yeniden dene.')+'</p>';
  if(kendi.length)h+='<dl><div><dt>✓ KENDİN YAPTIKLARIN</dt><dd><ul>'+kendi.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></dd></div>';else h+='<dl>';
