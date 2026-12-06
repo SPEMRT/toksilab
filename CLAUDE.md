@@ -248,9 +248,10 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   ileri pipetajda "ucu çıkarın" adımı açıklama kartı gösterir. Derste hedef tüp hacmi `S.dst`'ye uyar (geri alınca tüp de döner).
   **Parça 2 (metin ve quiz):** pipet seçimi açıklaması bölüme göre (`aktarim` `o.secim`); tanıtımda 5 pipet (P10, P20, P200, P1000,
   P5000; standdaki P100 Parça 5'te kalkacak); P10 bölümünde daldırma 1–2 mm (`o.derin`) ve uç notu "MeOH/EtOH da uçucu" (`o.ucNot`).
-  Terazi **mg** gösterir (`LIQ.ro`: su 0,998, kan 1,06, ara stok 0,79, DCM 1,33; `window.__mg`); sonuç kartında "133,0 mg ÷ 1,33 mg/µL =
-  100,0 µL" ve kabul sınırı; doğru işlem **tam** hacmi verir (kullanıcı kararı: rastgele sapma kaldırıldı;
-  eskiden sapma sonradan eklendiği için terazi piston bırakılınca kendiliğinden atlıyordu); terazi aktarımdan sonra değişmez; sonuçtaki hacim terazinin gösterdiği yuvarlanmış mg'dan hesaplanır (`evaluate`). Bitirmede yeni adım: standa asmadan önce hacim
+  Terazi hedef tüpteki sıvıyı doğrudan **µL** gösterir (kullanıcı kararı, Aralık 2026: mg ve yoğunluk hesabı kaldırıldı; öğrenciler
+  mg'ı hacim sanıyordu; `window.__mg` adı kaldı ama µL döndürür, `LIQ.ro` kullanılmıyor). Doğru işlem tam hacmi verir (rastgele sapma
+  yok); terazi aktarımdan sonra değişmez; sonuç tüpteki hacimdir (`evaluate`). 2. durakta çekilen fazlalık derste %5 (`FAZ()`,
+  500 µL'de 25 µL; Kendini Dene'de %20); ters pipetajda hedefte 2. durağa basılırsa fazlalığın hepsi verilir. Bitirmede yeni adım: standa asmadan önce hacim
   en üst değere (`MX`; kanda zaten 200 µL → yalnız açıklama). Quizler: kan "uçla birlikte tıbbi atığa", P10 sorusunda P20 seçeneği,
   piptani 3. soru "Sıvı çekmeden önce pistona nerede basılır?", seçenekler benzer uzunlukta (doğru yanıt en uzun seçenek değil).
   **Parça 3 (kontrollü hatalar):** hata adımı geçirmez, panel turuncu (ortak motorda `kH`: hata metninde "↶ Geri al" varsa), maskot
@@ -289,8 +290,7 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   Kullanıcı isteğiyle tüp düzeltilebilir (sayfada `SIRA()`): hedef tüp birikimli (yeni çekiş tüpü sıfırlamaz, `S.ev.ekleme`), boş uçla
   havada basıp hedef sıvıda bırakınca hedeften çekilir (`t.hedeften`, `S.ev.geriCek`; sonuç hemen yeniden hesaplanır); sonuç tüpteki
   toplam ±2 % (teknik bayraklar işi durdurmaz, `S.ev.teknik` karnede not). `sonuc` kritiği `duzelir:1`: düzeltilince karnede küçük
-  hataya döner ("Sonra düzeltildi"; ortak motor `siraTik`). Yanlış pipet notu yalnız ilk aktarım bitmeden. Doğru aktarım tam hacim verir
-  (rastgele sapma yok, kullanıcı kararı).
+  hataya döner ("Sonra düzeltildi"; ortak motor `siraTik`). Yanlış pipet notu yalnız ilk aktarım bitmeden.
 - **Performans modu hep açık** (kullanıcı kararı, Aralık 2026; 11 sayfa: ana sayfa, lab turu, bütün cihaz sayfaları): `toksilab_perf`
   okunmaz, `PERF.on` true başlar (gölgeler kapalı, çözünürlük/kare hızı düşük); ⚡ Performans düğmeleri (`#mPerf`, SPE `#btnPerf`, ana
   sayfa `#perf`) `display:none`, kodları duruyor. "Nasıl kullanılır?" ipucu ve SSS buna göre yazıldı ("hafif mod"). Pipet "Uç yakın
