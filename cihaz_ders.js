@@ -249,7 +249,7 @@ ter10:{ad:'10,00 mg referans standart tartımı',ozet:'Birim, kayık, dara, spat
 
 /* Sıra sende: komutsuz 5,00 mg tartım (ortak motor: sira:{…}); seviye biraz bozuk gelir */
 tersira:{ad:'Sıra sende: 5,00 mg tart',ozet:'Komut yok: yeni bir standarttan 5,00 mg’ı kendin tart, balon jojeye aktar ve toparla. Takılırsan 💡 İpucu.',baslik:'TERAZİ · SIRA SENDE',mod:'use',gorev:'ws',
- once:function(s){s.lev={x:2,y:1};s.cal=true;s.unit='g'},kur:function(){var s=S();s.viKapali=true;s.unit='g';s.sp='bol'},
+ once:function(s){s.lev={x:2,y:0};s.cal=true;s.unit='g'},kur:function(){var s=S();s.viKapali=true;s.unit='g';s.sp='bol'},
  adim:[
  {bolum:'Giriş',b:'Sıra sende!',html:'<p>Yeni bir referans standarttan <b>5,00 mg</b> tartıp <b>balon jojeye</b> aktaracaksın. Kabul aralığı <b>± 0,10 mg</b> (4,90–5,10 mg).</p><p><b>Bu bölümde adım adım komut yok.</b> Ne yapacağını önceki derslerden biliyorsun: işe başlamadan önceki kontrollerden toparlamaya kadar kendin karar ver, kendin uygula.</p><ul><li>Takılırsan sağdaki <b>💡 İpucu</b> düğmesine bas: ilk basışta ne yapman gerektiği <b>yazar</b>, ikinci basışta <b>sarı halka</b> nereye tıklayacağını gösterir.</li><li>Ciddi bir hata yaparsan durdurulursun; ne olduğuna bak, <b>↶ Geri al</b> ile düzelt.</li><li>Spatulanın ekleme biçimi (bol / az) ve fazlayı alma düğmesi panelde <b>Araçlar</b> altında.</li><li>Sonunda bir karne alırsın: ipucusuz ve hatasız bitirirsen ⭐⭐⭐.</li></ul><p>Hazırsan <b>Devam</b>’a bas.</p>'},
  {bolum:'Uygulama',ask:'Yeni referans standarttan <b>5,00 mg</b> (± 0,10 mg) tart, kaydet, <b>balon jojeye</b> aktar ve tezgâhı toparla.',canli:function(s){return ekran(s)+(acik(s)?' · kapı açık':'')},
