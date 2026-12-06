@@ -248,7 +248,9 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   **Parça 2 (metin ve quiz):** pipet seçimi açıklaması bölüme göre (`aktarim` `o.secim`); tanıtımda 5 pipet (P10, P20, P200, P1000,
   P5000; standdaki P100 Parça 5'te kalkacak); P10 bölümünde daldırma 1–2 mm (`o.derin`) ve uç notu "MeOH/EtOH da uçucu" (`o.ucNot`).
   Terazi **mg** gösterir (`LIQ.ro`: su 0,998, kan 1,06, ara stok 0,79, DCM 1,33; `window.__mg`); sonuç kartında "133,0 mg ÷ 1,33 mg/µL =
-  100,0 µL" ve kabul sınırı; doğru işlemde sonuca ±0,3–0,8 % rastgele sapma (`evaluate`). Bitirmede yeni adım: standa asmadan önce hacim
+  100,0 µL" ve kabul sınırı; doğru işlemde ±0,3–0,8 % rastgele sapma **çekişte** uca girer (`t.f`, yalnız derste),
+  terazi verileni baştan bu değerle tartar ve aktarımdan sonra değişmez (eskiden sapma sonradan eklendiği için terazi piston bırakılınca
+  kendiliğinden atlıyordu; kullanıcı bulgusu); sonuçtaki hacim terazinin gösterdiği yuvarlanmış mg'dan hesaplanır (`evaluate`). Bitirmede yeni adım: standa asmadan önce hacim
   en üst değere (`MX`; kanda zaten 200 µL → yalnız açıklama). Quizler: kan "uçla birlikte tıbbi atığa", P10 sorusunda P20 seçeneği,
   piptani 3. soru "Sıvı çekmeden önce pistona nerede basılır?", seçenekler benzer uzunlukta (doğru yanıt en uzun seçenek değil).
   **Parça 3 (kontrollü hatalar):** hata adımı geçirmez, panel turuncu (ortak motorda `kH`: hata metninde "↶ Geri al" varsa), maskot
