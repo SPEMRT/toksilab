@@ -286,6 +286,11 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   (`tip.geri`), sonuç ±2 % dışında (`res.ok` yanlış; karnede `res.neden`; yeni uçla aktarım baştan yapılınca da düzelir). Küçük
   (sayfa `S.ev` izleri, yalnız `sira` görevinde): `yanlisPip` (önce yanlış pipet alındı), `ucAyar` (hacim uç takılıyken
   değişti), `ucDisari` (uç atık dışına). Kendini Dene kilidine eklendi (`KD_VERI` pipet `dersler`).
+  Kullanıcı isteğiyle tüp düzeltilebilir (sayfada `SIRA()`): hedef tüp birikimli (yeni çekiş tüpü sıfırlamaz, `S.ev.ekleme`), boş uçla
+  havada basıp hedef sıvıda bırakınca hedeften çekilir (`t.hedeften`, `S.ev.geriCek`; sonuç hemen yeniden hesaplanır); sonuç tüpteki
+  toplam ±2 % (teknik bayraklar işi durdurmaz, `S.ev.teknik` karnede not). `sonuc` kritiği `duzelir:1`: düzeltilince karnede küçük
+  hataya döner ("Sonra düzeltildi"; ortak motor `siraTik`). Yanlış pipet notu yalnız ilk aktarım bitmeden. Doğru aktarım tam hacim verir
+  (rastgele sapma yok, kullanıcı kararı).
 - **Performans modu hep açık** (kullanıcı kararı, Aralık 2026; 11 sayfa: ana sayfa, lab turu, bütün cihaz sayfaları): `toksilab_perf`
   okunmaz, `PERF.on` true başlar (gölgeler kapalı, çözünürlük/kare hızı düşük); ⚡ Performans düğmeleri (`#mPerf`, SPE `#btnPerf`, ana
   sayfa `#perf`) `display:none`, kodları duruyor. "Nasıl kullanılır?" ipucu ve SSS buna göre yazıldı ("hafif mod"). Pipet "Uç yakın
