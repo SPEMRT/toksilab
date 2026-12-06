@@ -21,7 +21,7 @@ window.KD_VERI={
   {id:'terazi',ad:'Analitik terazi',ic:'⚖️',sayfa:'terazi_pilot.html',dersler:['terani','terkal','ter10','tersira'],gorevler:['TL-01-T','TL-02-T','TL-03-T'],
    makaleOlcut:'tartılan miktar, kayıt, balon jojeye aktarım',dersOlcut:'seviye, kalibrasyon, birim, kayık ve dara, spatula, kapılar…',
    gorevMetni:'Makalede fosforlu kalemle işaretlenen tartım adımını laboratuvar tezgâhında uygulayın. Referans standartlar ve malzemeler tezgâhta hazır.'},
-  {id:'pipet',ad:'Otomatik pipet',ic:'💧',sayfa:'pipet_pilot.html',dersler:['piptani','pipsu','pipkan','pipstok','pipdcm'],gorevler:['TL-01-P','TL-02-P','TL-03-P'],
+  {id:'pipet',ad:'Otomatik pipet',ic:'💧',sayfa:'pipet_pilot.html',dersler:['piptani','pipsu','pipkan','pipstok','pipdcm','pipsira'],gorevler:['TL-01-P','TL-02-P','TL-03-P'],
    makaleOlcut:'hacimler, ekleme sırası, bütün tüpler',dersOlcut:'pipet seçimi, teknik, uç, doğru tüp, kapak…',
    gorevMetni:'Makalede fosforlu kalemle işaretlenen pipetleme adımlarını laboratuvar tezgâhında uygulayın. Örnekleriniz ve reaktifleriniz tezgâhta hazır.'},
   {id:'gaz',ad:'Gaz tüp odası',ic:'🧯',sayfa:'gaz_pilot.html',dersler:['gaztani','gazoku','gazhe','gazar'],gorevler:[]},
@@ -429,6 +429,6 @@ window.KD_VERI={
  /* ilgili derslerin adları (rapordaki kısayollar için) */
  /* başka sayfadaki dersler (rapordaki kısayol o sayfayı açar) */
  dersSayfa:{vorlle:'vorteks_pilot.html',phtani:'ph_pilot.html',pholc:'ph_pilot.html',phuyg:'ph_pilot.html'},
- dersAd:{vorlle:'Vorteks: sıvı-sıvı ekstraksiyon',pholc:'pH şeridi: ölçüm adımları',phuyg:'pH şeridi: üç çözelti',spetani:'Cihazı tanıma (SPE)',spesart:'Kartuş takma ve şartlandırma',speyuk:'Numune yükleme',speelu:'Yıkama, kurutma ve elüsyon',terani:'Cihazı tanıma (terazi)',terkal:'Seviye ve iç kalibrasyon',ter10:'10,00 mg referans standart tartımı',tersira:'Sıra sende: 5,00 mg tart',piptani:'Cihazı tanıma (pipet)',pipsu:'İleri pipetaj: 150 µL su',pipkan:'Ters pipetaj: 200 µL kan',pipstok:'Küçük hacim: 5 µL ara stok (P10)',pipdcm:'Organik çözücü: 100 µL DCM, ön ıslatma',senkan:'Kan: plazma ayırma',senlle:'Sıvı-sıvı ekstraksiyon',senepp:'Eppendorf: protein çöktürme',sensic:'Sıcaklık, ön soğutma ve kapak kontrolü',sensira:'Sıra sende: kan tüplerini santrifüjle',sentani:'Cihazı tanıma'}
+ dersAd:{vorlle:'Vorteks: sıvı-sıvı ekstraksiyon',pholc:'pH şeridi: ölçüm adımları',phuyg:'pH şeridi: üç çözelti',spetani:'Cihazı tanıma (SPE)',spesart:'Kartuş takma ve şartlandırma',speyuk:'Numune yükleme',speelu:'Yıkama, kurutma ve elüsyon',terani:'Cihazı tanıma (terazi)',terkal:'Seviye ve iç kalibrasyon',ter10:'10,00 mg referans standart tartımı',tersira:'Sıra sende: 5,00 mg tart',piptani:'Cihazı tanıma (pipet)',pipsu:'İleri pipetaj: 150 µL su',pipkan:'Ters pipetaj: 200 µL kan',pipstok:'Küçük hacim: 5 µL ara stok (P10)',pipsira:'Sıra sende: 500 µL tam kan',pipdcm:'Organik çözücü: 100 µL DCM, ön ıslatma',senkan:'Kan: plazma ayırma',senlle:'Sıvı-sıvı ekstraksiyon',senepp:'Eppendorf: protein çöktürme',sensic:'Sıcaklık, ön soğutma ve kapak kontrolü',sensira:'Sıra sende: kan tüplerini santrifüjle',sentani:'Cihazı tanıma'}
 };
 })();
