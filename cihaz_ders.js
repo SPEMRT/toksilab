@@ -719,6 +719,10 @@ function aktarim(o){var P=o.pip,V=o.vol,ters=o.ters,hac=V+' µL',MX={P10:10,P20:
   b:'İş bitti',html:'<p>Kullanılmayan pipet standda <b>dik</b> durur. Yatırılırsa uçta kalan sıvı pipetin içine akar ve pistonu bozar.</p><p>Sırayı aklınızda tutun:</p><ul>'+o.ozet+'</ul>'},
  {bolum:'Kontrol',test:1}];
  /* uçucu çözücü: çektikten sonra uç 2 kez ön ıslatılır (sıvı kaynağa verilip yeniden çekilir) */
+var YENIDEN=['Aktarımı yeniden yap',function(A){for(var k=0;k<A.length;k++)if(A[k].b==='Uç takıldı')return k+1;return 0}];
+function damlaDur(s){var t=s.tip;if(!t||!t.dripped||t.del>0)return '';
+ return '<b>Dur: DCM damladı!</b> Uç havada fazla bekledi; uçtaki hava ısınıp genleşti ve çözücüyü uçtan itti.'+(s.loc==='dst'?' Damlalar <b>hedef tüpe</b> düştü: terazideki değer her damlada arttı.':'')+
+  ' Uçta artık ayarlanan hacim yok, bu aktarım <b>geçersiz</b>. Gerçek çalışmada da damlayan aktarım baştan yapılır. Yeniden yaparken ucu çıkardıktan sonra <b>oyalanmadan</b> hedef tüpe geç ve ucu hemen tüpün duvarına değdir.'}
 function onC6(s){return !!(s.tip&&!s.imm&&s.tip.liq>0&&(s.tip.pw||0)<2)}
  if(o.onIslat){var k=0;while(k<A.length&&A[k].b!=='Sıvı uçta')k++;
   A.splice(k+1,0,{bolum:'Çekme',ask:'Ucu <b>2 kez ön ıslatın</b>: pistona <b>bir kez tıklayın</b> (DCM kaynağa geri verilir), sonra <b>⬆ BIRAK</b> (yeniden çekilir). Bunu iki kez yapın.',
@@ -728,6 +732,11 @@ function onC6(s){return !!(s.tip&&!s.imm&&s.tip.liq>0&&(s.tip.pw||0)<2)}
    hata:function(){var s=S();if(onC6(s))return '<b>Uçtan damlıyor.</b> Ön ıslatma yapılmadan uç çıkarıldı: uçtaki hava DCM buharıyla doymadı; çözücü buharlaşıp havayı genişletiyor ve sıvıyı uçtan itiyor. Ön ıslatma uçtaki havayı buharla doyurur. <b>↶ Geri al</b> ile ucu sıvıya geri sokun ve 2 kez ön ıslatın.';
     return s.depth>=1.15?'Piston 2. durağa indi. Ön ıslatmada yalnız <b>1. durağa</b> basılır; <b>⬆ BIRAK</b> ile bırakın.':''},
    b:'Uç ön ıslatıldı',html:'<p>DCM gibi organik çözücüler <b>uçucudur</b> ve yüzey gerilimleri düşüktür. Uçtaki hava çözücü buharıyla doymamışsa, çözücü buharlaşır, hava genleşir ve sıvıyı uçtan <b>damlatır</b>.</p><p>Ön ıslatmada uç 2–3 kez aynı sıvıyla doldurulup boşaltılır; uçtaki hava buharla doyar ve damlama durur.</p><p>Yine de oyalanmayın: ucu çıkarıp <b>hızla</b> hedefe geçin.</p>'})}
+ /* uçucu çözücü: uç havadayken damlarsa aktarım geçersiz; ders durur, neden anlatılır, "Aktarımı yeniden yap" uç takıldıktan sonrasına döner */
+ if(o.onIslat){var d0=0,d1=0;while(d0<A.length&&A[d0].b!=='Uç ön ıslatıldı')d0++;d1=d0;while(d1<A.length&&A[d1].b!=='Uç duvarda')d1++;
+  for(var j=d0+1;j<=d1&&j<A.length;j++)(function(a){var ok0=a.ok,h0=a.halka;
+   a.dur=damlaDur;a.kotuGeri=YENIDEN;a.ok=function(s){return !damlaDur(s)&&ok0(s)};
+   a.halka=function(s){return damlaDur(s)?['#dKotu',0,0]:typeof h0==='function'?h0(s):h0}})(A[j])}
  /* Bölüm 4–5: azalan ipucu (halka 15 sn sonra, 2 yanlış tıklamada ya da 💡 ile) */
  if(o.azIpucu)A.forEach(function(a){if(a.ask)a.azIpucu=1});
  return A}
@@ -798,7 +807,7 @@ pipdcm:{ad:'Organik çözücü: 100 µL DCM, ön ıslatma',ozet:'Uçucu çözüc
  soru:[
  ['DCM neden uçtan damlar?',['Viskozitesi çok yüksektir; uç duvarına yapışıp akar','Uçucudur: buharlaşan çözücü uçtaki havayı genişletir','Uç plastiğini çözer ve ucun ağzında delik açar'],1,'Ön ıslatma uçtaki havayı buharla doyurur.'],
  ['Ön ıslatma nasıl yapılır?',['Ucu önce suyla yıkayıp iyice kurutarak','Aynı sıvıyı 2–3 kez çekip kaynağa vererek','Ucu bir süre avuçta tutup ısıtarak'],1,'Sonra hacim yeniden çekilir ve hızlıca hedefe verilir.'],
- ['DCM ile nerede çalışılır?',['Açık tezgâhta','Çeker ocakta','Buzdolabında'],1,'Buharı solunmamalıdır.']],
+ ['Ön ıslatılmış uçtan DCM hedefe giderken damlarsa ne yapılır?',['Kalan sıvı verilir, sonuç kabul edilir','Aktarım baştan yapılır: hacim artık doğru değil','Terazideki değerden damlalar çıkarılır'],1,'Damlayan aktarım geçersizdir; ucu çıkarınca oyalanmadan hedefe geçilir.']],
  bitti:function(){S().done.dcm=1}}
 };
 return {sayfa:'pipet_pilot.html',hazir:'__pip',ad:'OTOMATİK PİPET',model:'MY-Pipet P10 · P200 · P1000',adTam:'Otomatik pipetin',
@@ -1516,7 +1525,7 @@ function ciz(){
  else if(a.sira){siraSR();h+=gecti?siraKarne(a):siraPanel(a)}
  else{
   var bek=!!a.ask&&!gecti;
-  var km=gecti&&a.kotu?a.kotu(S()):'';
+  var km=gecti&&a.kotu?a.kotu(S()):!gecti&&a.dur?a.dur(S()):'';
   if(km)h+='<div class="ask kotu">⚠ '+km+(a.kotuGeri?'<div class="alt" style="margin-top:8px"><button class="is" id="dKotu">↺ '+a.kotuGeri[0]+'</button></div>':'')+'</div>';
   else if(a.ask)h+='<div class="ask'+(gecti?' tamam':kH&&uyari?' kotu':'')+'">'+(gecti?(a.bekle?'✓ Açıklamayı okuyun, sonra devam edin.':'✓ Doğru. Açıklamayı okuyun, sonra devam edin.'):a.ask)+(uyari?'<small>'+uyari+'</small>':'')+'</div>';
   else if(uyari)h+='<div class="ask"><small style="margin-top:0">'+uyari+'</small></div>';
@@ -1547,6 +1556,7 @@ function ruh(a){
   if(kH)return ['yanlis','Dur! Bir şey ters gitti. Ne olduğuna bak, sonra <b>↶ Geri al</b> ile düzelt.'];
   if(SR.sev>=2)return ['bak','<b>Sarı halka</b> nereye dokunacağını gösteriyor.'];if(SR.sev===1)return ['bak','İpucunu oku. Hâlâ bulamazsan bir daha <b>💡</b>’ye bas.'];
   return ['bak','Sıra sende! Ne yapacağını biliyorsun. Takılırsan <b>💡 İpucu</b>.']}
+ if(!gecti&&a.dur){var dm=a.dur(S());if(dm)return ['yanlis','Damlama oldu: bu aktarım sayılmaz. <b>↺ '+a.kotuGeri[0]+'</b> ile yeniden dene.']}
  if(uyari&&!gecti)return kH?['yanlis','Bu sık yapılan bir hata. Ne olduğunu gör, sonra <b>↶ Geri al</b> ile düzelt.']:['yanlis','Hmm… İpucunu okuyup bir daha dene.'];
  if(a.ask&&!gecti&&a.azIpucu&&ipucuDurum().acik&&!uyari)return ['bak','<b>Sarı halka</b> nereye dokunacağını gösteriyor.'];
  if(a.ask&&!gecti&&a.azIpucu&&!ipucuDurum().acik)return ['bak','Bu adımda halka yok: ne yapacağını görev metninden bul. Takılırsan <b>💡 İpucu göster</b>.'];
@@ -1634,7 +1644,9 @@ function tik(){
   if(a.ok&&a.ok(s)){tamam();return}
   if(a.hata){var m=a.hata();if(m!==hataM){hataM=m;uyari=m;kH=!!m&&m.indexOf('↶ Geri al')>=0;ciz()}}
   if(a.sira)siraTik(a,s);
+  if(a.dur){var dm=!!a.dur(s);if(dm!==durM){durM=dm;ciz()}}
   canli()}}
+var durM=false;
 /* parça tanıma: sayfanın kendi (gizlenmiş) açıklama balonundan hangi parçaya dokunulduğu okunur */
 function parcaTik(){
  if(SERB)return;var a=ADIM[i];if(!a||!a.parca||gecti)return;
