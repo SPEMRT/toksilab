@@ -850,12 +850,16 @@ pipsira:{ad:'Sıra sende: 500 µL tam kan',ozet:'Komut yok: 500 µL kanı uygun 
     {id:'hava',m:'Piston bırakıldı ama uçta <b>sıvı yok</b>.',ders:'pipsu',kotu:'Piston, uç sıvıya girmeden havada bırakıldı: uç hava çekti. Önce havada bas, sonra daldır, sonra bırak.',kosul:function(s){return !!(s.tip&&s.tip.hava)}},
     {id:'durak2',m:'Hedef tüpte <b>köpük</b> var; uçta hiç kan kalmadı.',ders:'pipkan',kotu:'Ters pipetajda hedefte 2. durağa basıldı: fazladan çekilen kan da verildi. Hedefte yalnız 1. durağa basılır.',kosul:function(s){return !!(s.kab&&s.kab.loc==='dst')}},
     {id:'geri',m:'Hedef tüpe verilen kanın bir kısmı <b>uca geri çekildi</b>.',ders:'pipsu',kotu:'Piston, uç hedefteki sıvının içindeyken bırakıldı. Önce ucu çıkar, sonra pistonu bırak.',kosul:function(s){return !!(s.tip&&s.tip.geri)}},
-    {id:'sonuc',m:'Terazideki değer tutmuyor: aktarılan hacim <b>500 µL değil</b>. (Ucu atıp aktarımı yeni uçla baştan da yapabilirsin.)',ders:'pipkan',kotu:'Aktarılan hacim kabul sınırının (± 2 %) dışındaydı.',
-     kosul:function(s){if(!(s.res&&!s.res.ok))return false;this.kotu='Aktarılan hacim kabul sınırının (± 2 %) dışındaydı ('+(s.res.err>0?'+':'')+s.res.err.toFixed(1).replace('.',',')+' %). '+(s.res.neden||'');return true}}],
+    {id:'sonuc',duzelir:1,m:'Terazideki değer tutmuyor: hedef tüpteki hacim <b>500 µL değil</b>. (İstersen tüpü düzeltebilirsin: eksikse ekle, fazlaysa bir pipetle hedef tüpten geri çek.)',ders:'pipkan',kotu:'Hedef tüpteki hacim kabul sınırının (± 2 %) dışındaydı.',
+     kosul:function(s){if(!(s.res&&!s.res.ok))return false;this.kotu='Hedef tüpteki hacim kabul sınırının (± 2 %) dışındaydı ('+(s.res.err>0?'+':'')+s.res.err.toFixed(1).replace('.',',')+' %). '+(s.res.neden||'');this.kotu=this.kotu.replace(/ ?Teslim edilen hacim kabul sınırının \(±2 %\) dışında\./,'');return true}}],
    kucuk:[
     {id:'pipet',ders:'pipstok',kotu:'Önce yanlış pipet alındı. 500 µL için hacmi ölçebilen en küçük pipet <b>P1000</b>’dir (100–1000 µL); P200 en fazla 200 µL çeker.',kosul:function(s){return !!s.ev.yanlisPip}},
     {id:'ucAyar',ders:'pipsu',kotu:'Hacim, uç takılıyken değiştirildi. Hacim uç takılmadan önce ayarlanır.',kosul:function(s){return !!s.ev.ucAyar}},
-    {id:'ucDisari',ders:'pipsu',kotu:'Uç atık kabının dışına atıldı. Ejektöre yalnız uç atığının üstündeyken basılır.',kosul:function(s){return !!s.ev.ucDisari}}]}})()}],
+    {id:'ucDisari',ders:'pipsu',kotu:'Uç atık kabının dışına atıldı. Ejektöre yalnız uç atığının üstündeyken basılır.',kosul:function(s){return !!s.ev.ucDisari}},
+    /* tüpü düzeltme (sayfa: tüp birikimli, hedeften geri çekilebilir); teknik hatalar iş durmadan not düşülür */
+    {id:'geriCek',ders:'pipkan',kotu:'Fazla verildi, fazlası hedef tüpten geri çekildi. Gerçekte kan gibi numunelerde fazla geri çekilmez: ilk aktarım doğru yapılır, olmazsa baştan yapılır.',kosul:function(s){return !!s.ev.geriCek}},
+    {id:'ekleme',ders:'pipkan',kotu:'Eksik verildi, ikinci bir aktarımla tamamlandı. Hacim tek aktarımda doğru verilir.',kosul:function(s){return !!s.ev.ekleme}},
+    {id:'teknik',ders:'pipkan',kotu:'Teknik hata.',kosul:function(s){var L=s.ev.teknik;if(!(L&&L.length))return false;this.kotu='Teknik hata: '+L.join(' ');return true}}]}})()}],
  soru:[],
  bitti:function(){S().done.sira=1}}
 };
@@ -1360,7 +1364,7 @@ var L=DERS[D],ADIM=L?L.adim:[],SORU=L?L.soru:[];
    ikinci basışta halkayla gösterir. Kritik hata durdurur (↶ Geri al), küçük hatalar sonda karnede. Alt hedef = ok olmayan ilki. */
 ADIM.forEach(function(a){if(!a.sira)return;var R=a.sira;
  a.ok=function(s){return (R.bitti?R.bitti(s):siraK(a,s)>=R.adim.length)&&!siraKritik(a,s)};
- a.hata=function(){var k=siraKritik(a,S());if(!k)return '';SR.kritik[k.id]=k;return '<b>Dur!</b> '+k.m+' Bir şey ters gitti. Neden olduğunu düşün, sonra <b>↶ Geri al</b> ile geri dön ve düzelt.'};
+ a.hata=function(){var k=siraKritik(a,S());if(!k)return '';SR.kritik[k.id]=k;return '<b>Dur!</b> '+k.m+' Bir şey ters gitti. Neden olduğunu düşün (bulamazsan <b>💡 Neden durdum?</b>), sonra <b>↶ Geri al</b> ile geri dön ve düzelt.'};
  a.halka=function(s){if(kH)return ['#dGeri',0,0];if(SR.sev<2)return null;var g=R.adim[siraK(a,s)];if(!g||!g.halka)return null;return typeof g.halka==='function'?g.halka(s):g.halka}});
 
 /* ---------- görünüm ---------- */
@@ -1588,6 +1592,7 @@ function ciz(){
  var g=P.querySelector('#dGeri'),n=P.querySelector('#dIleri');
  if(g)g.onclick=geriAl;if(n)n.onclick=function(){adimKaydi();git(i+1)};
  var kb=P.querySelector('#dKotu');if(kb)kb.onclick=kotuGeri;
+ var nb=P.querySelector('#dNeden');if(nb)nb.onclick=function(){var k=siraKritik(ADIM[i],S());if(!k)return;SR.neden[k.id]=1;SR.ipucu++;ciz()};
  var ib=P.querySelector('#dIpucu');if(ib)ib.onclick=a.sira?siraIpucu:function(){ipucuDurum().acik=true;ciz()};
  P.querySelectorAll('.sraD').forEach(function(b){b.onclick=function(){ac(b.dataset.ders)}});
  var t=P.querySelector('#dTut');if(t){t.addEventListener('pointerdown',function(e){e.preventDefault();try{t.setPointerCapture(e.pointerId)}catch(_){}window.startPress()});['pointerup','pointercancel'].forEach(function(ev){t.addEventListener(ev,function(){window.endPress()})})}
@@ -1724,11 +1729,13 @@ document.addEventListener('pointerdown',function(e){if(!e.target.closest||!e.tar
 /* Sıra sende durumu: k şimdiki alt hedef, sev ipucu basamağı (0 yok, 1 yazı, 2 halka), ipucu basış sayısı, alt hedef başına en yüksek basamak,
    kritik ve küçük hatalar (geri alınsa da karnede kalır) */
 var SR={i:-1,k:-1,sev:0,ipucu:0,ipK:{},kritik:{},kucuk:{}};
-function siraSR(){if(SR.i!==i)SR={i:i,k:-1,sev:0,ipucu:0,ipK:{},kritik:{},kucuk:{}};return SR}
+function siraSR(){if(SR.i!==i)SR={i:i,k:-1,sev:0,ipucu:0,ipK:{},kritik:{},kucuk:{},neden:{}};return SR}
 function siraK(a,s){var L2=a.sira.adim;for(var k=0;k<L2.length;k++){if(!L2[k].ok(s))return k}return L2.length}
 function siraKritik(a,s){var L2=a.sira.kritik||[];for(var k=0;k<L2.length;k++){if(L2[k].kosul(s))return L2[k]}return null}
 function siraTik(a,s){siraSR();var k=siraK(a,s);if(k!==SR.k){SR.k=k;SR.sev=0;ciz()}
- (a.sira.kucuk||[]).forEach(function(x){if(!SR.kucuk[x.id]&&x.kosul(s))SR.kucuk[x.id]=x})}
+ (a.sira.kucuk||[]).forEach(function(x){if(!SR.kucuk[x.id]&&x.kosul(s))SR.kucuk[x.id]=x});
+ /* duzelir: kritik hata (ör. tüpteki hacim) öğrenci düzeltince karnede küçük hataya döner */
+ (a.sira.kritik||[]).forEach(function(x){var k=SR.kritik[x.id];if(x.duzelir&&k&&!x.kosul(s)){delete SR.kritik[x.id];SR.kucuk[x.id]={id:x.id,ders:x.ders,kotu:k.kotu+' Sonra düzeltildi.'}}})}
 function siraIpucu(){var a=ADIM[i];siraSR();if(SR.sev>=2)return;SR.sev++;SR.ipucu++;SR.ipK[SR.k]=Math.max(SR.ipK[SR.k]||0,SR.sev);ciz()}
 function siraYildiz(){var h=Object.keys(SR.kritik).length+Object.keys(SR.kucuk).length;return h?1:SR.ipucu?2:3}
 function yildizY(n){return '⭐'.repeat(n)+'<span style="opacity:.3">'+'⭐'.repeat(3-n)+'</span>'}
@@ -1737,6 +1744,10 @@ function siraPanel(a){var s=S(),g=a.sira.adim[SR.k],h='';
  if(a.canli)h+='<div class="canli" id="dCanli"></div>';
  if(a.dugme)h+='<div class="sraA"><b>ARAÇLAR</b><div class="alt">'+dugmeler(a).map(function(d,k){return '<button class="is" data-dg="'+k+'">'+(typeof d[0]==='function'?d[0](s):d[0])+'</button>'}).join('')+'</div></div>';
  if(SR.sev>=1&&g)h+='<div class="not"><b class="nm">💡 İPUCU</b>'+(typeof g.ipucu==='function'?g.ipucu(s):g.ipucu)+(SR.sev>=2?(g.halka?'<br><i>Sarı halka nereye tıklayacağını gösteriyor.</i>':''):'')+'</div>';
+ /* kritik hatada 💡 nedeni söyler (ipucu sayılır); söylenmeden önce yalnız "Dur!" */
+ var kk=kH?siraKritik(a,s):null;
+ if(kk){if(SR.neden[kk.id])h+='<div class="not"><b class="nm">💡 NEDEN DURDUN?</b>'+kk.kotu+' <b>↶ Geri al</b> ile hatadan önceki ana dön.</div>';
+  else h+='<div class="alt"><button class="ince sraI" id="dNeden">💡 Neden durdum? (ipucu sayılır)</button></div>'}
  if(!kH&&g&&SR.sev<2)h+='<div class="alt"><button class="ince sraI" id="dIpucu">'+(SR.sev?'💡 Daha fazla ipucu: nereye tıklayacağımı göster':'💡 İpucu')+'</button></div>';
  var gd=geriDurum();h+='<div class="alt"><button id="dGeri" class="geriAl"'+(gd?'':' disabled')+'>'+(gd==='al'?'↶ Geri al':'‹ Geri')+'</button></div>';
  return h}

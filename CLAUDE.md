@@ -220,7 +220,8 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   **Sıra sende** (her cihazın son dersi; santrifüj `sensira`, terazi `tersira`, pipet `pipsira`): adımda
   `sira:{adim:[{ad,ipucu,ok(s),halka}],kritik:[{id,m,ders,kotu,kosul(s)}],kucuk:[...],bitti?(s)}`. Panelde yalnız hedef +
   ARAÇLAR + 💡 İpucu (1. basış yazı, 2. basış sarı halka); geçerli alt hedef = `ok`'u yanlış olan ilki, bu yüzden `ok`'lar birikimli
-  yazılır (`||s.f.started`). Kritik hata "Dur!" + ↶ Geri al (neden söylenmez); küçük hatalar karnede. Karne: ⭐⭐⭐ ipucusuz ve
+  yazılır (`||s.f.started`). Kritik hata "Dur!" + ↶ Geri al; neden kendiliğinden söylenmez, "💡 Neden durdum?" düğmesi (`#dNeden`, kullanıcı isteği) kritiğin
+  `kotu` metnini gösterir ve ipucu sayılır (`SR.neden`, `SR.ipucu`); küçük hatalar karnede. Karne: ⭐⭐⭐ ipucusuz ve
   hatasız, ⭐⭐ ipucu, ⭐ hata; en iyi yıldız `toksilab_ders_v1`'de. Arada Devam yok, iş bitince karne açılır. Terazi `ws` görevi
   (5,00 mg, `gizli`): seviye bozuk {x:2,y:0} başlar (x+y çift olmalı, yoksa kabarcık ortalanamaz). Robot sira adımında araç
   düğmelerine basmaz; halka yoksa 💡 İpucu'na basar.
@@ -248,9 +249,8 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   **Parça 2 (metin ve quiz):** pipet seçimi açıklaması bölüme göre (`aktarim` `o.secim`); tanıtımda 5 pipet (P10, P20, P200, P1000,
   P5000; standdaki P100 Parça 5'te kalkacak); P10 bölümünde daldırma 1–2 mm (`o.derin`) ve uç notu "MeOH/EtOH da uçucu" (`o.ucNot`).
   Terazi **mg** gösterir (`LIQ.ro`: su 0,998, kan 1,06, ara stok 0,79, DCM 1,33; `window.__mg`); sonuç kartında "133,0 mg ÷ 1,33 mg/µL =
-  100,0 µL" ve kabul sınırı; doğru işlemde ±0,3–0,8 % rastgele sapma **çekişte** uca girer (`t.f`, yalnız derste),
-  terazi verileni baştan bu değerle tartar ve aktarımdan sonra değişmez (eskiden sapma sonradan eklendiği için terazi piston bırakılınca
-  kendiliğinden atlıyordu; kullanıcı bulgusu); sonuçtaki hacim terazinin gösterdiği yuvarlanmış mg'dan hesaplanır (`evaluate`). Bitirmede yeni adım: standa asmadan önce hacim
+  100,0 µL" ve kabul sınırı; doğru işlem **tam** hacmi verir (kullanıcı kararı: rastgele sapma kaldırıldı;
+  eskiden sapma sonradan eklendiği için terazi piston bırakılınca kendiliğinden atlıyordu); terazi aktarımdan sonra değişmez; sonuçtaki hacim terazinin gösterdiği yuvarlanmış mg'dan hesaplanır (`evaluate`). Bitirmede yeni adım: standa asmadan önce hacim
   en üst değere (`MX`; kanda zaten 200 µL → yalnız açıklama). Quizler: kan "uçla birlikte tıbbi atığa", P10 sorusunda P20 seçeneği,
   piptani 3. soru "Sıvı çekmeden önce pistona nerede basılır?", seçenekler benzer uzunlukta (doğru yanıt en uzun seçenek değil).
   **Parça 3 (kontrollü hatalar):** hata adımı geçirmez, panel turuncu (ortak motorda `kH`: hata metninde "↶ Geri al" varsa), maskot
@@ -286,6 +286,11 @@ Toksikoloji laboratuvarı eğitim simülatörü. Derleme yok: düz HTML/JS, GitH
   (`tip.geri`), sonuç ±2 % dışında (`res.ok` yanlış; karnede `res.neden`; yeni uçla aktarım baştan yapılınca da düzelir). Küçük
   (sayfa `S.ev` izleri, yalnız `sira` görevinde): `yanlisPip` (önce yanlış pipet alındı), `ucAyar` (hacim uç takılıyken
   değişti), `ucDisari` (uç atık dışına). Kendini Dene kilidine eklendi (`KD_VERI` pipet `dersler`).
+  Kullanıcı isteğiyle tüp düzeltilebilir (sayfada `SIRA()`): hedef tüp birikimli (yeni çekiş tüpü sıfırlamaz, `S.ev.ekleme`), boş uçla
+  havada basıp hedef sıvıda bırakınca hedeften çekilir (`t.hedeften`, `S.ev.geriCek`; sonuç hemen yeniden hesaplanır); sonuç tüpteki
+  toplam ±2 % (teknik bayraklar işi durdurmaz, `S.ev.teknik` karnede not). `sonuc` kritiği `duzelir:1`: düzeltilince karnede küçük
+  hataya döner ("Sonra düzeltildi"; ortak motor `siraTik`). Yanlış pipet notu yalnız ilk aktarım bitmeden. Doğru aktarım tam hacim verir
+  (rastgele sapma yok, kullanıcı kararı).
 - **Performans modu hep açık** (kullanıcı kararı, Aralık 2026; 11 sayfa: ana sayfa, lab turu, bütün cihaz sayfaları): `toksilab_perf`
   okunmaz, `PERF.on` true başlar (gölgeler kapalı, çözünürlük/kare hızı düşük); ⚡ Performans düğmeleri (`#mPerf`, SPE `#btnPerf`, ana
   sayfa `#perf`) `display:none`, kodları duruyor. "Nasıl kullanılır?" ipucu ve SSS buna göre yazıldı ("hafif mod"). Pipet "Uç yakın
