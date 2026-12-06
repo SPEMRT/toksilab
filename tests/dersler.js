@@ -209,7 +209,7 @@ async function dersOynat(tarayici, port, hedef) {
       else if (d.secenek) await bas('#dersP [data-c]');
       else if (d.ileri) await bas('#dIleri');
       // Son tıklamadan sonra canlı gösterge değiştiyse işlem sürüyor: yeniden tıklama, bekle.
-      else if (sonTik && d.canli !== canliTik && Date.now() - sonTik < 60000) { canliTik = d.canli; sonTik = Date.now(); }
+      else if (!d.sira && sonTik && d.canli !== canliTik && Date.now() - sonTik < 60000) { canliTik = d.canli; sonTik = Date.now(); } // Sıra sende: canlı satır sürekli değişebilir (terazi ekranı); orada halkaya göre ilerlenir
       // Ders düğmeleri bütün bir işlemi başlatır (kafa iner, raf değişir): sonrasında daha uzun bekle.
       else if (Date.now() - sonTik > (d.dugme && !d.sira ? 8000 : 1500)) {
         canliTik = d.canli;
