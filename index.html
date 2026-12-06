@@ -362,7 +362,7 @@ const H=(ad,url)=>({ad,url});
 const KAT=[
  {id:'beceri',ic:'🧤',ad:'Temel beceriler',acik:'Her analizin temelindeki el becerileri ve güvenlik.',it:[
   {ic:'🥼',ad:'KKD ve laboratuvar güvenliği',d:'Önlük, nitril eldiven, gözlük; kan ve çözücülerle güvenli çalışma.',dr:'h',s:[H('Doğru KKD seçimi'),H('Kan ve çözücülerle güvenli çalışma'),H('Dökülme ve atık')]},
-  {ic:'⚖️',ad:'Analitik terazi',d:'Rehberli ders: cihazı adım adım, açıklamalarıyla öğrenin. 3 bölüm, her biri 3–6 dk.',dr:'h',s:[H('Cihazı tanıma'),H('Seviye ve iç kalibrasyon'),H('10,00 mg referans standart tartımı')]},
+  {ic:'⚖️',ad:'Analitik terazi',d:'Rehberli ders: cihazı adım adım, açıklamalarıyla öğrenin; sonda Sıra sende: komutsuz kendin uygula. 4 bölüm, her biri 3–6 dk.',dr:'h',s:[H('Cihazı tanıma'),H('Seviye ve iç kalibrasyon'),H('10,00 mg referans standart tartımı'),H('Sıra sende: 5,00 mg tart')]},
   {ic:'💧',ad:'Otomatik pipet',d:'Doğru pipet seçimi, ileri ve ters pipetleme.',dr:'h',s:[H('Parçaları tanı','pipet_pilot.html?gorev=parts'),H('150 µL su aktarımı','pipet_pilot.html?gorev=su'),H('200 µL kan: ters pipetleme','pipet_pilot.html?gorev=kan'),H('5 µL ara stok','pipet_pilot.html?gorev=stok'),H('Organik çözücü (DCM)','pipet_pilot.html?gorev=dcm')]},
   {ic:'🌈',ad:'pH indikatör şeridi',d:'Rehberli ders: 4 pedli şeritle pH ölçümü, kutunun iki yüzlü renk skalası. 3 bölüm, her biri 2–4 dk.',dr:'h',s:[H('pH şeridini tanıma'),H('Ölçüm adımları'),H('Uygulama: üç çözelti')]},
   {ic:'🌀',ad:'Vorteks',d:'Rehberli ders: cihazı adım adım, açıklamalarıyla öğrenin. 3 bölüm, her biri 3–5 dk.',dr:'h',s:[H('Cihazı tanıma'),H('İlk karıştırma: HS viali'),H('Sıvı-sıvı ekstraksiyon')]},
@@ -421,7 +421,7 @@ function panelAc(tur,kat){const P=$('#pn');P.classList.add('on');P.setAttribute(
    İlerleme tarayıcıdaki kayıtlardan: cihaz ve HS-GC-MS dersleri (toksilab_ders_v1), kalibrasyon dersi (toksilab_kalibrasyon_v1),
    analiz modülü (eğitim çubuğu, T). Kaydı olmayan konular (metot geliştirme, atık suda SPE) hesaba katılmaz. */
 const RENK={beceri:['#1F7A6F','#134640'],kalib:['#2E63B0','#1B3866'],ornek:['#7E52BB','#472A6E'],cihaz:['#BC6A2B','#6A3A17'],modul:['#B83B4A','#661F29']};
-const IZ={'KKD ve laboratuvar güvenliği':['mod','kkd'],'Analitik terazi':['d','terani terkal ter10'],'Otomatik pipet':['d','piptani pipsu pipkan pipstok pipdcm'],'pH indikatör şeridi':['d','phtani pholc phuyg'],'Vorteks':['d','vortani vorkul vorlle'],
+const IZ={'KKD ve laboratuvar güvenliği':['mod','kkd'],'Analitik terazi':['d','terani terkal ter10 tersira'],'Otomatik pipet':['d','piptani pipsu pipkan pipstok pipdcm'],'pH indikatör şeridi':['d','phtani pholc phuyg'],'Vorteks':['d','vortani vorkul vorlle'],
  'Santrifüj':['d','sentani senkan senlle senepp sensic sensira'],'Ultrasonik banyo':['d','ulttani ultdeg'],'Ultra saf su':['d','sutani sudol susiz'],'Gaz tüp odası':['d','gaztani gazoku gazhe gazar'],
  'Kalibrasyon çözeltisi hazırlama':['kal'],'Headspace vial hazırlama':['mod','hazirlama'],'Katı faz ekstraksiyonu (SPE)':['d','spetani spesart speyuk speelu'],
  'HS-GC-MS sistemi':['d','sistani hsyukle hstus gctus pctani pcsekans hsbaslat hsgctest'],'Veri analizi (Data Analysis)':['d','datani dakrom dasonuc'],'Kanda alkol analizi (HS-GC-MS)':['modul','etanol']};
